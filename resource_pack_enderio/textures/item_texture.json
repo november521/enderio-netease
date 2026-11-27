@@ -1,0 +1,15 @@
+{
+  "resource_pack_name": "enderio",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "enderio_binder_composite": {
+      "textures": "textures/items/binder_composite"
+    },
+    "enderio_conduit_binder": {
+      "textures": "textures/items/conduit_binder"
+    },
+    "enderio_pulsating_iron_nugget": {
+      "textures": "textures/items/pulsating_iron_nugget"
+    }
+  }
+}
