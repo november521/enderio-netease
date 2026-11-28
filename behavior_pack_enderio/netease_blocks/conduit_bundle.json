@@ -1,0 +1,149 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:conduit_bundle",
+      "menu_category": {
+        "category": "construction"
+      },
+      "states": {
+        "enderio:connected_down": [0, 1],
+        "enderio:connected_up": [0, 1],
+        "enderio:connected_north": [0, 1],
+        "enderio:connected_south": [0, 1],
+        "enderio:connected_west": [0, 1],
+        "enderio:connected_east": [0, 1]
+      }
+    },
+    "components": {
+      "netease:solid": {
+        "value": false
+      },
+      "netease:render_layer": {
+        "value": "alpha"
+      },
+      "netease:tier": {
+        "digger": "pickaxe"
+      },
+      "netease:block_entity": {
+        "tick": false,
+        "movable": false
+      },
+      "netease:neighborchanged_sendto_script": {
+        "value": true
+      },
+      "netease:listen_block_remove": {
+        "value": true
+      },
+      "netease:connection": {
+        "blocks": [
+          "enderio:conduit_bundle"
+        ]
+      },
+      "netease:aabb": {
+        "clip": [
+          {
+            "min": [0.40625, 0.40625, 0.40625],
+            "max": [0.59375, 0.59375, 0.59375]
+          },
+          {
+            "enable": "query.is_connect(0)",
+            "min": [0.4375, 0.0, 0.4375],
+            "max": [0.5625, 0.40625, 0.5625]
+          },
+          {
+            "enable": "query.is_connect(1)",
+            "min": [0.4375, 0.59375, 0.4375],
+            "max": [0.5625, 1.0, 0.5625]
+          },
+          {
+            "enable": "query.is_connect(2)",
+            "min": [0.4375, 0.4375, 0.0],
+            "max": [0.5625, 0.5625, 0.40625]
+          },
+          {
+            "enable": "query.is_connect(3)",
+            "min": [0.4375, 0.4375, 0.59375],
+            "max": [0.5625, 0.5625, 1.0]
+          },
+          {
+            "enable": "query.is_connect(4)",
+            "min": [0.0, 0.4375, 0.4375],
+            "max": [0.40625, 0.5625, 0.5625]
+          },
+          {
+            "enable": "query.is_connect(5)",
+            "min": [0.59375, 0.4375, 0.4375],
+            "max": [1.0, 0.5625, 0.5625]
+          }
+        ],
+        "collision": [
+          {
+            "min": [0.40625, 0.40625, 0.40625],
+            "max": [0.59375, 0.59375, 0.59375]
+          },
+          {
+            "enable": "query.is_connect(0)",
+            "min": [0.4375, 0.0, 0.4375],
+            "max": [0.5625, 0.40625, 0.5625]
+          },
+          {
+            "enable": "query.is_connect(1)",
+            "min": [0.4375, 0.59375, 0.4375],
+            "max": [0.5625, 1.0, 0.5625]
+          },
+          {
+            "enable": "query.is_connect(2)",
+            "min": [0.4375, 0.4375, 0.0],
+            "max": [0.5625, 0.5625, 0.40625]
+          },
+          {
+            "enable": "query.is_connect(3)",
+            "min": [0.4375, 0.4375, 0.59375],
+            "max": [0.5625, 0.5625, 1.0]
+          },
+          {
+            "enable": "query.is_connect(4)",
+            "min": [0.0, 0.4375, 0.4375],
+            "max": [0.40625, 0.5625, 0.5625]
+          },
+          {
+            "enable": "query.is_connect(5)",
+            "min": [0.59375, 0.4375, 0.4375],
+            "max": [1.0, 0.5625, 0.5625]
+          }
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.5
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:geometry": {
+        "identifier": "geometry.enderio.conduit_bundle",
+        "bone_visibility": {
+          "arm_down": "query.block_state('enderio:connected_down') == 1",
+          "arm_up": "query.block_state('enderio:connected_up') == 1",
+          "arm_north": "query.block_state('enderio:connected_north') == 1",
+          "arm_south": "query.block_state('enderio:connected_south') == 1",
+          "arm_west": "query.block_state('enderio:connected_west') == 1",
+          "arm_east": "query.block_state('enderio:connected_east') == 1"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "enderio:conduit_bundle",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:item_visual": {
+        "geometry": "geometry.enderio.conduit_item",
+        "material_instances": {
+          "*": {
+            "texture": "enderio:conduit_bundle",
+            "render_method": "alpha_test"
+          }
+        }
+      }
+    }
+  }
+}
