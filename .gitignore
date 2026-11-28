@@ -1,1 +1,4 @@
 /EnderIO-Materials-*.zip
+/EnderIO-Conduit-*.zip
+__pycache__/
+*.pyc
