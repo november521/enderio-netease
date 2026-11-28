@@ -1,0 +1,25 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enderio:conduit_ports",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/enderio_conduit_ports"
+      },
+      "geometry": {
+        "default": "geometry.enderio.conduit_ports"
+      },
+      "scripts": {
+        "initialize": [
+          "variable.enderio_ports = 0.0;"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.enderio.conduit_ports"
+      ]
+    }
+  }
+}

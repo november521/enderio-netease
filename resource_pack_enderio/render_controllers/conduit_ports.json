@@ -1,0 +1,90 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.enderio.conduit_ports": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "part_visibility": [
+        {
+          "port_down_plate": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) > 0.0"
+        },
+        {
+          "port_down_insert": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 1.0"
+        },
+        {
+          "port_down_extract": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 2.0"
+        },
+        {
+          "port_down_both": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 3.0"
+        },
+        {
+          "port_up_plate": "math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) > 0.0"
+        },
+        {
+          "port_up_insert": "math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) == 1.0"
+        },
+        {
+          "port_up_extract": "math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) == 2.0"
+        },
+        {
+          "port_up_both": "math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) == 3.0"
+        },
+        {
+          "port_north_plate": "math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) > 0.0"
+        },
+        {
+          "port_north_insert": "math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) == 1.0"
+        },
+        {
+          "port_north_extract": "math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) == 2.0"
+        },
+        {
+          "port_north_both": "math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) == 3.0"
+        },
+        {
+          "port_south_plate": "math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) > 0.0"
+        },
+        {
+          "port_south_insert": "math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) == 1.0"
+        },
+        {
+          "port_south_extract": "math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) == 2.0"
+        },
+        {
+          "port_south_both": "math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) == 3.0"
+        },
+        {
+          "port_west_plate": "math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) > 0.0"
+        },
+        {
+          "port_west_insert": "math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) == 1.0"
+        },
+        {
+          "port_west_extract": "math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) == 2.0"
+        },
+        {
+          "port_west_both": "math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) == 3.0"
+        },
+        {
+          "port_east_plate": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) > 0.0"
+        },
+        {
+          "port_east_insert": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 1.0"
+        },
+        {
+          "port_east_extract": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 2.0"
+        },
+        {
+          "port_east_both": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 3.0"
+        }
+      ]
+    }
+  }
+}

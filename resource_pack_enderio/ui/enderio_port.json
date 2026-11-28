@@ -1,0 +1,46 @@
+{
+  "namespace": "enderio_port",
+  "main": {
+    "type": "screen",
+    "is_showing_menu": true,
+    "render_game_behind": true,
+    "button_mappings": [
+      {"from_button_id": "button.menu_inventory_cancel", "to_button_id": "#enderio_port_close", "mapping_type": "global"},
+      {"from_button_id": "button.menu_cancel", "to_button_id": "#enderio_port_close", "mapping_type": "global"}
+    ],
+    "controls": [
+      {
+        "panel": {
+          "type": "panel",
+          "size": [206, 103],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "controls": [
+            {"background": {"type": "image", "texture": "textures/ui/enderio/conduit", "uv": [0, 0], "uv_size": [206, 100], "size": [206, 100], "anchor_from": "top_left", "anchor_to": "top_left", "layer": 0}},
+            {"bottom": {"type": "image", "texture": "textures/ui/enderio/conduit", "uv": [0, 191], "uv_size": [206, 3], "size": [206, 3], "anchor_from": "bottom_left", "anchor_to": "bottom_left", "layer": 0}},
+            {"icon": {"type": "image", "texture": "textures/ui/enderio/item", "size": [16, 16], "offset": [83, -31], "layer": 2}},
+            {"title": {"type": "label", "text": "物品导管", "offset": [0, -31], "color": [0.16, 0.16, 0.16], "layer": 3}},
+            {"insert@enderio_port.action": {"$label_text": "存入", "offset": [-47, 0]}},
+            {"extract@enderio_port.action": {"$label_text": "提取", "offset": [47, 0]}},
+            {"close@enderio_port.action": {"$label_text": "关闭", "size": [56, 18], "offset": [0, 29]}}
+          ]
+        }
+      }
+    ]
+  },
+  "action@common.button": {
+    "size": [82, 22],
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "layer": 2,
+    "default_control": "default",
+    "hover_control": "hover",
+    "pressed_control": "pressed",
+    "controls": [
+      {"default": {"type": "image", "texture": "textures/ui/button_borderless_light", "size": ["100%", "100%"]}},
+      {"hover": {"type": "image", "texture": "textures/ui/button_borderless_lighthover", "size": ["100%", "100%"]}},
+      {"pressed": {"type": "image", "texture": "textures/ui/button_borderless_lightpressed", "size": ["100%", "100%"]}},
+      {"label": {"type": "label", "text": "$label_text", "color": [0.16, 0.16, 0.16], "text_alignment": "center", "layer": 3}}
+    ]
+  }
+}
