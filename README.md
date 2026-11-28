@@ -1,6 +1,6 @@
 # 末影接口
 
-面向网易《我的世界》基岩版 ModSDK 的末影接口模组。当前版本包含三种材料、对应配方和空壳物品导管。玩家可见的名称和界面文本使用简体中文。
+面向网易《我的世界》基岩版 ModSDK 的末影接口模组。0.4.5 包含三种材料、物品导管、逐面配置界面和基础物品搬运。玩家可见的名称和界面文本使用简体中文。
 
 ## 移植基准
 
@@ -14,7 +14,15 @@
 
 0.2.5 的实机色标显示，四个水平连接臂的顶面把原贴图的 V 起点放到了两臂中缝。0.2.6 仅在这四个面用负 V 范围翻转取样，让贴图深边回到管芯端。回归时检查东西、南北直线的顶面中缝。
 
-0.3.0 将 `query.is_connect` 放入 `minecraft:geometry.bone_visibility`，游戏日志记录表达式解析失败并拒绝注册方块。0.3.1 恢复了注册，实机显示的新版世界模型只有管芯。0.3.2 将管芯和六个连接臂写入同一个世界模型。服务端在放置、拆除、邻接发生变化或区块加载后刷新 `enderio:connected_*` 方块状态。模型通过 `query.block_state` 读取这些状态，选中框和碰撞盒继续通过网易 `netease:aabb` 查同种导管的邻接关系。
+方块状态记录六个方向的管间连接，共 64 种。端板和箭头来自上游 `conduit_connector.json`、`conduit_connection_box.json` 和 `models/block/io/` 下的模型。接头各面的贴图由原版像素合成并预旋转，单层表面同时显示底色和箭头。客户端按已加载的区块同步端口状态。若模型还未就绪，会缓存状态并在模型加载时重新设置 Molang。端板模型按网易方块实体的原点转换，点击范围从转换后的几何生成。端口的短接臂沿用上游第一帧贴图，原生管身使用翻页动画。
+
+重新生成端口资源时，在项目目录运行以下命令。
+
+```powershell
+$upstream = (Resolve-Path '../Ender IO upstream 1.21.1/enderio/src/main/resources/assets/enderio').Path
+python tools/convert_port_models.py $upstream
+./tools/build_port_atlas.ps1 -Upstream $upstream -Resources (Resolve-Path resource_pack_enderio).Path
+```
 
 ## 文件结构
 
@@ -22,15 +30,24 @@
 behavior_pack_enderio/
   EnderIOScripts/
     modMain.py             ModSDK 模组入口
-    server.py              服务端事件和方块实体读写
+    server.py              服务端事件、连接显示和搬运周期
+    port_menu.py           服务端端口会话和配置提交
+    client.py              客户端界面注册和状态同步
+    port_display.py        客户端端口渲染和点击处理
+    port_screen.py         存入、提取控件
     conduits/
       bundle.py            导管束的存档格式和默认部件
+      ports.py             六面配置及相邻端口定位
+      port_views.py        按区块同步端口外观
+      picking.py           根据端口几何进行射线点选
+      item_transfer.py     连通分量、物品结算和退回记录
   netease_blocks/          方块及其组件
   netease_items_beh/       物品行为
   netease_recipes/         合成和烧制配方
 resource_pack_enderio/
   blocks.json              方块外观与声音
   models/blocks/           基岩版方块几何和独立 3D 物品模型
+  ui/                      导管端口配置界面
   netease_items_res/       物品显示属性
   textures/                物品、方块和对应图集
   texts/                   简中显示文本
@@ -41,6 +58,8 @@ resource_pack_enderio/
 ## 在 MC Studio 中测试
 
 将 `behavior_pack_enderio/` 和 `resource_pack_enderio/` 放在导入 ZIP 的根目录。打包前在行为包中创建空的 `entities/` 目录，并确认 ZIP 保留 `behavior_pack_enderio/entities/` 目录条目。将两套包加载到同一个测试世界。
+
+在同一测试世界启用工业模组通用前置库 IML 0.1.5。导管通过 API v1 查询相邻方块接触面的 `item` 能力。箱子、木桶、潜影盒和其他通过 IML 注册的物品端口都走这套查询。搬运会重新取得各面的实际端口，按源库存每秒最多搬运 32 个物品。
 
 新版 ZIP 通过本地检查后，清理项目目录里的旧版验收 ZIP。
 
@@ -55,4 +74,7 @@ resource_pack_enderio/
 /give @s enderio:conduit_bundle
 ```
 
-在同一验收包中确认 `enderio:conduit_bundle` 的注册日志、物品栏和快捷栏里的立体管芯图标、手持显示和世界连接。在生存模式放置一根，确认只显示方块中央的导管芯。在中央导管的上下、东西、南北依次放置相邻导管，确认每次仅对应的两段管臂朝彼此伸出，准心选中范围和碰撞范围随外观改变。拆掉任一邻居后，对应方向应收回，其余方向应保持连接。用一对横跨区块边界的导管重复连接检查，保存重进后再确认连接，并用镐拆除、捡回和再次放置。这一阶段的连接臂用于外观与碰撞，搬运逻辑随后接入。
+1. 摆「木桶 → 三段物品导管 → 潜影盒」。容器和导管的方块格需要共用一个面。两侧端口默认开启「提取」、关闭「存入」。先看端板是否贴近容器、短接臂是否和管芯对齐。
+2. 空手从斜侧点端板上缘、角落和接头，确认打开的是正确一侧的设置。源端只开启「提取」，目标端只开启「存入」。在木桶放入 10 个苹果，待下一搬运周期，核对木桶减少 10 个、潜影盒增加 10 个。点容器的其他面确认仍可打开容器界面。
+3. 同时开启同一侧的「存入」和「提取」，确认连接头显示双向箭头。同时关闭后，确认该侧端板、接头和朝箱子的管臂都收起。要重新配置隐藏端口，空手右键管芯靠箱子的那一侧。
+4. 保存重进，确认端板外观和逐面配置恢复。检查导管与导管的六向连接、原有碰撞和立体物品栏模型。启动日志应显示导管注册成功且只有 64 种方块状态。
