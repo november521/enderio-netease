@@ -3,7 +3,6 @@
   "enderio:conduit_bundle": {
     "textures": "enderio:conduit_bundle",
     "sound": "metal",
-    "netease_model": "enderio:conduit_bundle_base",
     "client_entity": {
       "identifier": "enderio:conduit_ports",
       "hand_model_use_client_entity": false

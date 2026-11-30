@@ -5,7 +5,8 @@ import mod.client.extraClientApi as clientApi
 from EnderIOScripts.conduits.bundle import BUNDLE_BLOCK_ID
 from EnderIOScripts.conduits.picking import pick_port
 from EnderIOScripts.conduits.port_views import (
-    EMPTY_APPEARANCE, EXTRACT_COLOR_VARIABLE, INSERT_COLOR_VARIABLE, INTEREST_EVENT, PORT_VARIABLE, REACH, chunk_key,
+    ARMS_VARIABLE, EMPTY_APPEARANCE, EXTRACT_COLOR_VARIABLE, INSERT_COLOR_VARIABLE, INTEREST_EVENT, PORT_VARIABLE,
+    REACH, chunk_key,
 )
 from EnderIOScripts.port_actors import PortActors
 
@@ -75,13 +76,12 @@ class PortDisplay(object):
         cells = self.chunks.get(chunk)
         if cells is None:
             return
-        received = {tuple(row[:3]): (row[3], 0, 0) if len(row) == 4 else tuple(row[3:])
-                    for row in args["ports"]}
+        received = {tuple(row[:3]): tuple(row[3:]) + EMPTY_APPEARANCE[len(row) - 3:] for row in args["ports"]}
         if args.get("snapshot"):
             for old in set(cells) - set(received):
                 received[old] = EMPTY_APPEARANCE
         for position, appearance in received.items():
-            if appearance[0]:
+            if appearance[0] or appearance[3]:
                 cells[position] = appearance
             else:
                 cells.pop(position, None)
@@ -92,8 +92,9 @@ class PortDisplay(object):
         self.rendered.discard(entry)
         if chunk[0] != self.game.GetCurrentDimension():
             return
-        mask, insert_colors, extract_colors = appearance
-        if mask and entry not in self.fallback and self.actors.enabled:
+        mask, insert_colors, extract_colors, arms = appearance
+        visible = mask or arms
+        if visible and entry not in self.fallback and self.actors.enabled:
             if self.actors.update(entry, appearance):
                 self.rendered.add(entry)
                 self.pending.pop(entry, None)
@@ -106,9 +107,9 @@ class PortDisplay(object):
             retries = 5
 
         self.actors.remove(entry)
-        if mask or entry in self.fallback:
+        if visible or entry in self.fallback:
             variables = ((INSERT_COLOR_VARIABLE, insert_colors), (EXTRACT_COLOR_VARIABLE, extract_colors),
-                         (PORT_VARIABLE, mask))
+                         (PORT_VARIABLE, mask), (ARMS_VARIABLE, arms))
             self.fallback.add(entry)
             if not all(self.blocks.SetBlockEntityMolangValue(position, variable, float(value))
                        for variable, value in variables):
@@ -118,7 +119,7 @@ class PortDisplay(object):
                     self.pending.pop(entry, None)
                     self.report("render setup failed", chunk, position, mask)
                 return
-            if mask:
+            if visible:
                 self.rendered.add(entry)
                 self.report("block renderer ready", chunk, position, mask)
             else:
@@ -148,10 +149,6 @@ class PortDisplay(object):
     def on_right_click(self, args):
         if args.get("cancel") or not self.client.ready or self.client.panel is not None:
             return
-        player = clientApi.GetLocalPlayerId()
-        held = self.factory.CreateItem(player).GetCarriedItem() or {}
-        if held.get("newItemName", held.get("itemName", "minecraft:air")) != "minecraft:air":
-            return
         origin, forward = self.camera.GetPosition(), self.camera.GetForward()
         if origin is None or forward is None:
             return
@@ -171,9 +168,15 @@ class PortDisplay(object):
         x1, z1 = int(floor(origin[0] + limit)) // 16, int(floor(origin[2] + limit)) // 16
         cells = ((position, appearance[0]) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)
                  for position, appearance in self.chunks.get((dimension, x, z), {}).items()
-                 if ((dimension, x, z), position) in self.rendered)
+                 if appearance[0] and ((dimension, x, z), position) in self.rendered)
         picked = pick_port(origin, direction, cells, limit)
-        if picked is not None:
-            position, face = picked
-            args["cancel"] = True
-            self.client.NotifyToServer("ConduitPortAction", {"option": "open", "position": list(position), "face": face})
+        if picked is None:
+            return
+        player = clientApi.GetLocalPlayerId()
+        held = self.factory.CreateItem(player).GetCarriedItem() or {}
+        if (held.get("newItemName", held.get("itemName", "minecraft:air")) != "minecraft:air"
+                and self.factory.CreatePlayer(player).isSneaking()):
+            return
+        position, face = picked
+        args["cancel"] = True
+        self.client.NotifyToServer("ConduitPortAction", {"option": "open", "position": list(position), "face": face})

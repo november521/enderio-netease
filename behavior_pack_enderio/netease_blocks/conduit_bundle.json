@@ -27,6 +27,9 @@
       "netease:listen_block_remove": {
         "value": true
       },
+      "netease:redstone": {
+        "type": "consumer"
+      },
       "netease:connection": {
         "blocks": [
           "enderio:conduit_bundle"
@@ -110,6 +113,15 @@
         "seconds_to_destroy": 1.5
       },
       "minecraft:light_dampening": 0,
+      "minecraft:geometry": {
+        "identifier": "geometry.enderio.conduit_bundle"
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "enderio:conduit_bundle",
+          "render_method": "alpha_test"
+        }
+      },
       "minecraft:item_visual": {
         "geometry": "geometry.enderio.conduit_item",
         "material_instances": {

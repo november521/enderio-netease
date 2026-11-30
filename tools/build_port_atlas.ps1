@@ -104,3 +104,27 @@ foreach ($dye in $dyeColors.GetEnumerator()) {
         $atlas.Dispose()
     }
 }
+
+$flipbook = @(Get-Content -LiteralPath (Join-Path $Resources 'textures/flipbook_textures.json') -Raw | ConvertFrom-Json)
+$frames = @($flipbook[0].frames | Sort-Object -Unique)
+$stripPath = Join-Path $Resources ($flipbook[0].flipbook_texture + '.png')
+$strip = [Drawing.Bitmap]::new($stripPath)
+try {
+    if ($strip.Width -ne $tile -or $strip.Height -ne (($frames[-1] + 1) * $tile)) {
+        throw 'Unexpected conduit animation strip size.'
+    }
+    $armDirectory = Join-Path $directory 'conduit_arms'
+    New-Item -ItemType Directory -Path $armDirectory -Force | Out-Null
+    # Frame zero is already present as the terrain texture.
+    foreach ($frame in $frames | Where-Object { $_ -gt 0 }) {
+        $region = [Drawing.Rectangle]::new(0, ($frame * $tile), $tile, $tile)
+        $bitmap = $strip.Clone($region, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
+        try {
+            $bitmap.Save((Join-Path $armDirectory ('{0:00}.png' -f $frame)), [Drawing.Imaging.ImageFormat]::Png)
+        } finally {
+            $bitmap.Dispose()
+        }
+    }
+} finally {
+    $strip.Dispose()
+}

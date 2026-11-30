@@ -50,6 +50,81 @@
         }
       ]
     },
+    "controller.render.enderio.conduit_arms": {
+      "geometry": "Geometry.arms",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.arm_frames": [
+            "Texture.arm_frame_00",
+            "Texture.arm_frame_01",
+            "Texture.arm_frame_02",
+            "Texture.arm_frame_03",
+            "Texture.arm_frame_04",
+            "Texture.arm_frame_05",
+            "Texture.arm_frame_06",
+            "Texture.arm_frame_07",
+            "Texture.arm_frame_08",
+            "Texture.arm_frame_09",
+            "Texture.arm_frame_10",
+            "Texture.arm_frame_11",
+            "Texture.arm_frame_12",
+            "Texture.arm_frame_13",
+            "Texture.arm_frame_14",
+            "Texture.arm_frame_15",
+            "Texture.arm_frame_16",
+            "Texture.arm_frame_17",
+            "Texture.arm_frame_18",
+            "Texture.arm_frame_19",
+            "Texture.arm_frame_18",
+            "Texture.arm_frame_17",
+            "Texture.arm_frame_16",
+            "Texture.arm_frame_15",
+            "Texture.arm_frame_14",
+            "Texture.arm_frame_13",
+            "Texture.arm_frame_12",
+            "Texture.arm_frame_11",
+            "Texture.arm_frame_10",
+            "Texture.arm_frame_09",
+            "Texture.arm_frame_08",
+            "Texture.arm_frame_07",
+            "Texture.arm_frame_06",
+            "Texture.arm_frame_05",
+            "Texture.arm_frame_04",
+            "Texture.arm_frame_03",
+            "Texture.arm_frame_02",
+            "Texture.arm_frame_01"
+          ]
+        }
+      },
+      "textures": [
+        "Array.arm_frames[math.mod(math.floor(query.time_stamp / 2.0), 38.0)]"
+      ],
+      "part_visibility": [
+        {
+          "arm_down": "math.mod(math.floor(variable.enderio_arms / 1.0), 2.0) > 0.0"
+        },
+        {
+          "arm_up": "math.mod(math.floor(variable.enderio_arms / 2.0), 2.0) > 0.0"
+        },
+        {
+          "arm_north": "math.mod(math.floor(variable.enderio_arms / 4.0), 2.0) > 0.0"
+        },
+        {
+          "arm_south": "math.mod(math.floor(variable.enderio_arms / 8.0), 2.0) > 0.0"
+        },
+        {
+          "arm_west": "math.mod(math.floor(variable.enderio_arms / 16.0), 2.0) > 0.0"
+        },
+        {
+          "arm_east": "math.mod(math.floor(variable.enderio_arms / 32.0), 2.0) > 0.0"
+        }
+      ]
+    },
     "controller.render.enderio.conduit_arrow_down_insert": {
       "geometry": "Geometry.down_insert",
       "materials": [

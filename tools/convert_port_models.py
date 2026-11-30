@@ -1,4 +1,4 @@
-"""Convert the original EIO endpoint models into a client-side overlay."""
+"""Convert the original EIO connector and arm models into client render resources."""
 from copy import deepcopy
 import json
 import re
@@ -10,12 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "behavior_pack_enderio"))
 from EnderIOScripts.conduits.item_config import CHANNELS
 from EnderIOScripts.conduits.port_views import (
-    EXTRACT_COLOR_VARIABLE, INSERT_COLOR_VARIABLE, PORT_ACTOR_ID, PORT_ACTOR_QUERIES, PORT_RENDER_VARIABLES,
+    ARMS_VARIABLE, EXTRACT_COLOR_VARIABLE, INSERT_COLOR_VARIABLE, PORT_ACTOR_ID, PORT_ACTOR_QUERIES, PORT_RENDER_VARIABLES,
     PORT_VARIABLE,
 )
 
 RESOURCE = ROOT / "resource_pack_enderio"
-BASE = RESOURCE / "models/blocks/conduit_bundle.geo.json"
 ATLAS_WIDTH = 256
 TILE_SIZE = 64
 CONNECTOR_TEXTURE_SIZE = 32
@@ -144,35 +143,7 @@ def centered_actor_geometry(models):
     return centered, names
 
 
-def write_netease_base(world):
-    # Use the same NetEase Facing order as the connection collision and selection boxes.
-    bones = deepcopy(world["bones"])
-    arm_indices = {"arm_" + face: index for index, face in enumerate(DIRECTIONS)}
-    for bone in bones:
-        if bone["name"] in arm_indices:
-            bone["enable"] = "query.is_connect(%d)" % arm_indices[bone["name"]]
-        for box in bone["cubes"]:
-            box["origin"] = block_entity_origin(box["origin"])
-            for face in box["uv"].values():
-                face.pop("material_instance", None)
-                face["texture"] = 0
-                if "uv_rotation" in face:
-                    face["rot"] = face.pop("uv_rotation")
-    write(RESOURCE / "models/netease_block/conduit_bundle_base.json", {
-        "format_version": "1.13.0",
-        "netease:block_geometry": {
-            "description": {"identifier": "enderio:conduit_bundle_base", "textures": ["enderio:conduit_bundle"],
-                            "use_ao": True, "textures_descriptions": [{"width": 64, "length": 64}]},
-            "bones": bones,
-        },
-    })
-
-
 def main(upstream):
-    geometry = read(BASE)
-    world = geometry["minecraft:geometry"][0]
-    world["bones"] = [bone for bone in world["bones"] if not bone["name"].startswith("port_")]
-    write_netease_base(world)
     plate_elements = read(upstream / "models/block/conduit_connector.json")["elements"]
     connector = read(upstream / "models/block/conduit_connection_box.json")["elements"][0]
     overlay, overlay_visibility, port_boxes = [], [], []
@@ -186,23 +157,49 @@ def main(upstream):
         ("extract", EXTRACT_COLOR_VARIABLE, 2, arrow_models["output"],
          [element for element in arrow_models["in_out"] if next(iter(element["faces"].values()))["tintindex"] == 0], 3),
     )
-    geometry_ids = {"default": "geometry.enderio.conduit_ports"}
-    texture_ids = {"default": "textures/entity/enderio_conduit_ports"}
+    geometry_ids = {"default": "geometry.enderio.conduit_ports", "arms": "geometry.enderio.conduit_arms"}
+    flipbook, = read(RESOURCE / "textures/flipbook_textures.json")
+    frame_aliases = {frame: "arm_frame_%02d" % frame for frame in flipbook["frames"]}
+    texture_ids = {"default": "textures/entity/enderio_conduit_ports",
+                   frame_aliases[0]: "textures/blocks/conduit_bundle"}
+    texture_ids.update({alias: "textures/entity/conduit_arms/%02d" % frame
+                        for frame, alias in frame_aliases.items() if frame})
     texture_ids.update({color: "textures/entity/conduit_arrows/" + color for color in CHANNELS})
     base_controller = "controller.render.enderio.conduit_ports"
-    controller_links = [base_controller]
+    controller_links = [{base_controller: PORT_VARIABLE + " > 0.0"}]
     controllers = {base_controller: {
         "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"],
         "part_visibility": overlay_visibility,
     }}
     arrow_geometries = []
-    arms = {bone["name"]: bone for bone in world["bones"]}
+    arms = read(ROOT / "tools/conduit_arms.json")
+    arm_model = {
+        "description": {"identifier": geometry_ids["arms"], "texture_width": TILE_SIZE, "texture_height": TILE_SIZE,
+                        **PORT_VISIBLE_BOUNDS},
+        "bones": [dict(bone, cubes=[overlay_arm(box) for box in bone["cubes"]]) for bone in arms],
+    }
+    arms_by_name = {bone["name"]: bone for bone in arm_model["bones"]}
+    arm_controller = "controller.render.enderio.conduit_arms"
+    controller_links.append({arm_controller: ARMS_VARIABLE + " > 0.0"})
+    cycle = len(flipbook["frames"])
+    phase = "math.mod(math.floor(query.time_stamp / %.1f), %.1f)" % (flipbook["ticks_per_frame"], cycle)
+    controllers[arm_controller] = {
+        "geometry": "Geometry.arms",
+        "materials": [{"*": "Material.default"}],
+        "arrays": {"textures": {"Array.arm_frames": ["Texture." + frame_aliases[frame]
+                                                    for frame in flipbook["frames"]]}},
+        "textures": ["Array.arm_frames[" + phase + "]"],
+        "part_visibility": [
+            {"arm_" + side: "math.mod(math.floor(%s / %.1f), 2.0) > 0.0" % (ARMS_VARIABLE, 1 << index)}
+            for index, side in enumerate(DIRECTIONS)
+        ],
+    }
     for index, side in enumerate(DIRECTIONS):
         mode_value = "math.mod(math.floor(%s / %.1f), 4.0)" % (PORT_VARIABLE, 4 ** index)
         plate = "port_" + side + "_plate"
         cubes = [cube(element, side) for element in plate_elements]
         port_boxes.append(tuple(hit_box(box) for box in cubes + [cube(connector, side)]))
-        cubes.extend(overlay_arm(arm) for arm in arms["arm_" + side]["cubes"])
+        cubes.extend(deepcopy(arms_by_name["arm_" + side]["cubes"]))
         overlay.append({"name": plate, "pivot": [0, 0, 0], "cubes": cubes})
         overlay_visibility.append({plate: mode_value + " > 0.0"})
         body = "port_" + side + "_connector"
@@ -236,7 +233,7 @@ def main(upstream):
                         "texture_height": 256, **PORT_VISIBLE_BOUNDS},
         "bones": overlay,
     }
-    geometry_models = [model] + arrow_geometries
+    geometry_models = [model, arm_model] + arrow_geometries
     write(RESOURCE / "models/entity/conduit_ports.geo.json", {
         "format_version": "1.21.0", "minecraft:geometry": geometry_models,
     })
@@ -274,7 +271,6 @@ def main(upstream):
     for side, boxes in zip(DIRECTIONS, port_boxes):
         box_lines.extend(["    (  # " + side] + ["        " + repr(box) + "," for box in boxes] + ["    ),"])
     boxes_file.write_text("\n".join(box_lines + [")", ""]), encoding="utf-8")
-    write(BASE, geometry)
 
 
 if __name__ == "__main__":

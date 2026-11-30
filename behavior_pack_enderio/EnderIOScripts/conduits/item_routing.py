@@ -1,7 +1,7 @@
 from collections import defaultdict, deque, namedtuple
 
-from EnderIOScripts.conduits.item_config import read_item_config
-from EnderIOScripts.conduits.ports import EXTRACT, FACES, INSERT, adjacent, port_mode
+from EnderIOScripts.conduits.item_config import can_extract, read_item_config
+from EnderIOScripts.conduits.ports import EXTRACT, FACES, INSERT, adjacent
 
 
 ItemEndpoint = namedtuple("ItemEndpoint", "conduit container container_face port config")
@@ -25,21 +25,22 @@ def connected_bundles(start, find_sides, visited):
     return bundles
 
 
-def collect_endpoints(bundles, open_port):
+def collect_endpoints(bundles, ports_at, has_redstone_signal):
     sources = []
     targets_by_channel = defaultdict(list)
+    signals = {}
+
+    def signal(position):
+        if position not in signals:
+            signals[position] = has_redstone_signal(position)
+        return signals[position]
+
     for position, sides in bundles.items():
-        for face, name in enumerate(FACES):
-            mode = port_mode(sides, face)
-            if not mode:
-                continue
+        for face, mode, port in ports_at(position, sides):
             target, target_face = adjacent(position, face), face ^ 1
-            port = open_port(target, target_face)
-            if port is None:
-                continue
-            config = read_item_config(sides.get(name, {}))
+            config = read_item_config(sides.get(FACES[face], {}))
             endpoint = ItemEndpoint(position, target, target_face, port, config)
-            if mode & EXTRACT:
+            if mode & EXTRACT and can_extract(config, lambda: signal(position)):
                 sources.append(endpoint)
             if mode & INSERT:
                 targets_by_channel[config["insert_channel"]].append(endpoint)

@@ -9,10 +9,11 @@ INTEREST_EVENT = "ConduitPortInterest"
 PORT_VARIABLE = "variable.enderio_ports"
 INSERT_COLOR_VARIABLE = "variable.enderio_insert_colors"
 EXTRACT_COLOR_VARIABLE = "variable.enderio_extract_colors"
-PORT_RENDER_VARIABLES = (PORT_VARIABLE, INSERT_COLOR_VARIABLE, EXTRACT_COLOR_VARIABLE)
+ARMS_VARIABLE = "variable.enderio_arms"
+PORT_RENDER_VARIABLES = (PORT_VARIABLE, INSERT_COLOR_VARIABLE, EXTRACT_COLOR_VARIABLE, ARMS_VARIABLE)
 PORT_ACTOR_QUERIES = tuple(name.replace("variable.", "query.mod.") for name in PORT_RENDER_VARIABLES)
 PORT_ACTOR_ID = "enderio:conduit_port_visual"
-EMPTY_APPEARANCE = (0, 0, 0)
+EMPTY_APPEARANCE = (0, 0, 0, 0)
 CHANNEL_IDS = {channel: index for index, channel in enumerate(CHANNELS)}
 REACH = 8
 
@@ -31,7 +32,9 @@ def encode_channels(channels):
 
 
 def appearance_row(position, appearance):
-    return list(position) + list(appearance if any(appearance[1:]) else appearance[:1])
+    if appearance[3]:
+        return list(position) + list(appearance)
+    return list(position) + list(appearance[:3] if any(appearance[1:3]) else appearance[:1])
 
 
 def face_mode(mask, face):
@@ -46,15 +49,15 @@ class PortViews(object):
         self.subscriptions = defaultdict(set)
         self.reported_port = False
 
-    def publish(self, dimension, position, mask, insert_colors=0, extract_colors=0):
+    def publish(self, dimension, position, mask, insert_colors=0, extract_colors=0, arms=0):
         chunk = chunk_key(dimension, position)
-        appearance = (mask, insert_colors, extract_colors)
+        appearance = (mask, insert_colors, extract_colors, arms)
         current = self.chunks.get(chunk, {}).get(position, EMPTY_APPEARANCE)
         if appearance == current:
             return
-        if mask:
+        if mask or arms:
             self.chunks[chunk][position] = appearance
-            if not self.reported_port:
+            if mask and not self.reported_port:
                 self.reported_port = True
                 print("[EnderIO] item port found: {} {} mask={}".format(chunk, position, mask))
         else:

@@ -1,20 +1,26 @@
+from collections import OrderedDict
+
 from EnderIOScripts.conduits.item_routing import ordered_destinations
+from EnderIOScripts.conduits.ports import FACES
 
 
 ITEMS_PER_CYCLE = 32
 TRANSFER_INTERVAL_SECONDS = 1.0
+RECOVERY_PREFIX = "enderio:item_recovery:"
+RECOVERY_UPDATES_PER_CYCLE = 4
+MAX_RETURNS_PER_SOURCE = 64
 
 
 def stack_count(stack):
     return stack["count"] if stack else 0
 
 
-def move_to_target(source, source_slot, source_key, offered, destination, stash, fed_slots):
+def move_to_target(source, source_slot, source_key, offered, destination, stash, fed_slots, source_keys):
     target, slots = destination
     moved = 0
     returning = target.container == source.container
     for target_slot, target_key in slots:
-        if target_key == source_key:
+        if target_key == source_key or (not returning and target_key in source_keys):
             continue
         accepted = offered["count"] - stack_count(target.port.insert(target_slot, offered, simulate=True))
         if not accepted:
@@ -39,7 +45,15 @@ def move_to_target(source, source_slot, source_key, offered, destination, stash,
     return moved, False
 
 
-def send_items(source, destinations, stash, limit, source_slots, cursor, fed_slots):
+def endpoint_slots(endpoint, slot_cache):
+    key = endpoint.container, endpoint.container_face
+    if key not in slot_cache:
+        port = endpoint.port
+        slot_cache[key] = [(slot, port.get_slot_key(slot)) for slot in port.get_slots()]
+    return slot_cache[key]
+
+
+def send_items(source, targets, stash, limit, source_slots, cursor, fed_slots, source_keys, slot_cache):
     remaining = limit
     round_robin = cursor is not None
     for source_slot, source_key in source_slots:
@@ -49,14 +63,15 @@ def send_items(source, destinations, stash, limit, source_slots, cursor, fed_slo
         if not offered:
             continue
         offered = dict(offered)
-        index = cursor if round_robin and cursor < len(destinations) else 0
-        for offset in range(len(destinations)):
-            target_index = (index + offset) % len(destinations)
+        index = cursor if round_robin and cursor < len(targets) else 0
+        for offset in range(len(targets)):
+            target_index = (index + offset) % len(targets)
+            target = targets[target_index]
             moved, abort = move_to_target(source, source_slot, source_key, offered,
-                                          destinations[target_index], stash, fed_slots)
+                                          (target, endpoint_slots(target, slot_cache)), stash, fed_slots, source_keys)
             remaining -= moved
             if round_robin and moved:
-                cursor = (target_index + 1) % len(destinations)
+                cursor = (target_index + 1) % len(targets)
             if abort or not remaining:
                 return limit - remaining, cursor
             if not offered["count"] or (round_robin and moved):
@@ -67,66 +82,128 @@ def send_items(source, destinations, stash, limit, source_slots, cursor, fed_slo
 class ItemRecovery(object):
     def __init__(self, world_data):
         self.world_data = world_data
-        self.unsaved = {}
+        self.records = {}
+        self.unsaved = set()
+        self.work = OrderedDict()
+        self.returned = set()
+        for key, saved in (world_data.GetWholeExtraData() or {}).items():
+            if not key.startswith(RECOVERY_PREFIX) or not saved:
+                continue
+            dimension, x, y, z = map(int, key[len(RECOVERY_PREFIX):].split(":"))
+            location = (dimension, (x, y, z))
+            records = saved.get("returns", [saved])
+            self.records[location] = records
+            if any(self.retriable(record) for record in records):
+                self.work[location] = 0
+            if any(not self.retriable(record) for record in records):
+                print("[EnderIO] Item return requires reconciliation: " + key)
 
     def key(self, dimension, position):
-        return "enderio:item_recovery:%d:%d:%d:%d" % ((dimension,) + position)
+        return RECOVERY_PREFIX + ("%d:%d:%d:%d" % ((dimension,) + position))
 
-    def stash(self, key, port, face, slot, stack):
-        self.write(key, {"slot": slot, "stack": stack, "face": face, "slot_key": repr(port.get_slot_key(slot))})
+    def can_transfer(self, location):
+        return (location not in self.returned and location not in self.unsaved
+                and len(self.records.get(location, ())) < MAX_RETURNS_PER_SOURCE)
 
-    def write(self, key, record):
-        if self.world_data.SetExtraData(key, record):
-            self.unsaved.pop(key, None)
+    def stash(self, location, port, face, slot, stack):
+        record = {"slot": slot, "stack": stack, "face": face, "slot_key": repr(port.get_slot_key(slot))}
+        records = self.records.get(location, []) + [record]
+        self.save(location, records)
+        self.work.setdefault(location, 0)
+        if len(records) in (1, MAX_RETURNS_PER_SOURCE):
+            print("[EnderIO] Pending item returns ({}): {}".format(len(records), self.key(*location)))
+
+    @staticmethod
+    def retriable(record):
+        return not record.get("in_flight") and "slot_key" in record and "face" in record
+
+    def persist(self, location, records):
+        return self.world_data.SetExtraData(self.key(*location), {"returns": records} if records else {})
+
+    def mark_unsaved(self, location):
+        if location not in self.unsaved:
+            self.unsaved.add(location)
+            print("[EnderIO] Could not save pending item return for " + self.key(*location))
+
+    def save(self, location, records):
+        if records:
+            self.records[location] = records
         else:
-            self.unsaved[key] = record
-            print("[EnderIO] Could not save pending item return for " + key)
+            self.records.pop(location, None)
+        if self.persist(location, records):
+            self.unsaved.discard(location)
+        else:
+            self.mark_unsaved(location)
 
-    def ready(self, key, port, face):
-        if key in self.unsaved:
-            self.write(key, self.unsaved[key])
-            if key in self.unsaved:
-                return False
-        record = self.world_data.GetExtraData(key)
-        if not record:
-            return True
-        slot = record["slot"]
-        if record.get("face", face) != face or slot not in port.get_slots():
-            return False
-        if "slot_key" in record and record["slot_key"] != repr(port.get_slot_key(slot)):
-            return False
-        rejected = port.insert(slot, record["stack"])
-        self.write(key, dict(record, stack=rejected) if rejected else {})
-        return False
+    def update(self, resolve_port):
+        self.returned.clear()
+        for _ in range(min(RECOVERY_UPDATES_PER_CYCLE, len(self.work))):
+            location, cursor = self.work.popitem(last=False)
+            records = self.records.get(location, [])
+            if location in self.unsaved:
+                self.save(location, records)
+            elif records:
+                for offset in range(len(records)):
+                    index = (cursor + offset) % len(records)
+                    if self.retriable(records[index]):
+                        cursor = self.try_return(location, records, index, resolve_port)
+                        break
+            if location in self.unsaved or any(self.retriable(record) for record in self.records.get(location, ())):
+                self.work[location] = cursor
+
+    def try_return(self, location, records, index, resolve_port):
+        record = records[index]
+        face = record["face"]
+        stack = record["stack"]
+        # The extraction face can reject insertion. A different face may expose the same physical slot.
+        for side in (face,) + tuple(side for side in range(len(FACES)) if side != face):
+            port = resolve_port(location[0], location[1], side)
+            if port is None:
+                continue
+            slot = next((slot for slot in port.get_slots() if repr(port.get_slot_key(slot)) == record["slot_key"]), None)
+            if slot is None or stack_count(port.insert(slot, stack, simulate=True)) >= stack["count"]:
+                continue
+            # Persist the ambiguous state before touching the inventory. A restart must not replay it.
+            in_flight = records[:index] + [dict(record, in_flight=True)] + records[index + 1:]
+            if not self.persist(location, in_flight):
+                self.mark_unsaved(location)
+                return index
+            self.records[location] = in_flight
+            try:
+                rejected = port.insert(slot, stack)
+            except Exception as error:
+                print("[EnderIO] Item return outcome unknown: {} ({})".format(self.key(*location), error))
+                return index + 1
+            if stack_count(rejected) < stack["count"]:
+                self.returned.add(location)
+            pending = ([dict(record, stack=rejected)] if rejected else [])
+            self.save(location, records[:index] + pending + records[index + 1:])
+            return index + len(pending)
+        return index + 1
 
 
 def transfer_component(recovery, rotation, dimension, bundles, sources, targets_by_channel):
     remaining_by_inventory = {}
     fed_slots = set()
+    # IML port views and physical slot keys live only for this synchronous transfer operation.
+    slot_cache = {}
     for source in sources:
-        key = recovery.key(dimension, source.container)
-        if not recovery.ready(key, source.port, source.container_face):
+        source_location = (dimension, source.container)
+        if source.config["extract_channel"] not in targets_by_channel or not recovery.can_transfer(source_location):
             continue
-        if source.config["extract_channel"] not in targets_by_channel:
-            continue
-        source_slots = [(slot, source.port.get_slot_key(slot)) for slot in source.port.get_slots()]
+        source_slots = endpoint_slots(source, slot_cache)
         source_keys = frozenset(key for _, key in source_slots)
         remaining = remaining_by_inventory.get(source_keys, ITEMS_PER_CYCLE)
         if not remaining:
             continue
         targets = ordered_destinations(source, targets_by_channel, bundles)
         if targets:
-            destinations = []
-            for target in targets:
-                slots = [(slot, target.port.get_slot_key(slot)) for slot in target.port.get_slots()]
-                if target.container != source.container:
-                    slots = [(slot, key) for slot, key in slots if key not in source_keys]
-                destinations.append((target, slots))
             location = (dimension, source.conduit)
             cursor = rotation.get(location, {}).get(source.container_face, 0) if source.config["round_robin"] else None
             sent, next_cursor = send_items(
-                source, destinations, lambda slot, stack: recovery.stash(key, source.port, source.container_face, slot, stack),
-                remaining, source_slots, cursor, fed_slots)
+                source, targets,
+                lambda slot, stack: recovery.stash(source_location, source.port, source.container_face, slot, stack),
+                remaining, source_slots, cursor, fed_slots, source_keys, slot_cache)
             if sent and next_cursor is not None:
                 rotation.setdefault(location, {})[source.container_face] = next_cursor
             remaining_by_inventory[source_keys] = remaining - sent

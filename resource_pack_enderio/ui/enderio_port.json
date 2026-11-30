@@ -15,6 +15,7 @@
           "size": [206, 195],
           "anchor_from": "center",
           "anchor_to": "center",
+          "clips_children": false,
           "controls": [
             {"background@enderio_port.atlas_slice": {"$region_size": [206, 195], "$region": [0, 0], "layer": 0}},
             {"tab@enderio_port.atlas_slice": {"$region_size": [21, 24], "$region": [227, 0], "offset": [206, 4]}},
@@ -30,16 +31,15 @@
                 "anchor_to": "top_left",
                 "controls": [
                   {"divider@enderio_port.atlas_slice": {"$region_size": [1, 97], "$region": [255, 0], "offset": [103, 7]}},
-                  {"insert@enderio_port.icon_button": {"$icon": "textures/ui/enderio/checkmark", "offset": [22, 7]}},
+                  {"insert@enderio_port.icon_button": {"$icon": "textures/ui/enderio/checkmark", "$icon_offset": [0.5, -0.5], "offset": [22, 7]}},
                   {"insert_title@enderio_port.label": {"text": "存入", "offset": [40, 11]}},
-                  {"extract@enderio_port.icon_button": {"$icon": "textures/ui/enderio/checkmark", "offset": [112, 7]}},
+                  {"extract@enderio_port.icon_button": {"$icon": "textures/ui/enderio/checkmark", "$icon_offset": [0.5, -0.5], "offset": [112, 7]}},
                   {"extract_title@enderio_port.label": {"text": "提取", "offset": [130, 11]}},
                   {"insert_channel@enderio_port.icon_button": {"$icon": "textures/ui/enderio/dye_color/green", "offset": [22, 27]}},
                   {"extract_channel@enderio_port.icon_button": {"$icon": "textures/ui/enderio/dye_color/green", "offset": [112, 27]}},
                   {"round_robin@enderio_port.icon_button": {"$icon": "textures/ui/enderio/round_robin_disabled", "offset": [132, 27]}},
                   {"self_feed@enderio_port.icon_button": {"$icon": "textures/ui/enderio/self_feed_disabled", "offset": [152, 27]}},
-                  {"redstone_frame@enderio_port.icon": {"texture": "textures/ui/enderio/button_16", "offset": [112, 47]}},
-                  {"redstone@enderio_port.icon": {"texture": "textures/ui/enderio/redstone_never_active", "offset": [112, 47], "layer": 2}},
+                  {"redstone@enderio_port.icon_button": {"$icon": "textures/ui/enderio/redstone_always_active", "offset": [112, 47]}},
                   {"priority_title@enderio_port.label": {"text": "优先级", "offset": [22, 51], "color": [0, 0, 0]}},
                   {
                     "step@enderio_port.touch_area": {
@@ -64,34 +64,51 @@
                 "anchor_to": "top_left",
                 "visible": false,
                 "controls": [
-                  {"title@enderio_port.label": {"text": "频道", "offset": [48, 10]}},
-                  {
-                    "back@enderio_port.touch_area": {
-                      "size": [28, 16],
-                      "offset": [169, 7],
-                      "controls": [{"idle@enderio_port.empty": {}}, {"label@enderio_port.label": {"text": "返回"}}]
-                    }
-                  },
-                    {"green@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/green", "offset": [48, 27]}},
-                    {"brown@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/brown", "offset": [70, 27]}},
-                    {"blue@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/blue", "offset": [92, 27]}},
-                    {"purple@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/purple", "offset": [114, 27]}},
-                    {"cyan@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/cyan", "offset": [136, 27]}},
-                    {"light_gray@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/light_gray", "offset": [48, 47]}},
-                    {"gray@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/gray", "offset": [70, 47]}},
-                    {"pink@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/pink", "offset": [92, 47]}},
-                    {"lime@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/lime", "offset": [114, 47]}},
-                    {"yellow@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/yellow", "offset": [136, 47]}},
-                    {"light_blue@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/light_blue", "offset": [48, 67]}},
-                    {"magenta@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/magenta", "offset": [70, 67]}},
-                    {"orange@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/orange", "offset": [92, 67]}},
-                    {"white@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/white", "offset": [114, 67]}},
-                    {"black@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/black", "offset": [136, 67]}},
-                    {"red@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/red", "offset": [48, 87]}}
+                  {"picker@enderio_port.channel_picker": {}},
+                  {"touch_picker@enderio_port.channel_picker": {
+                    "$picker_size": [118, 112], "$picker_frame": "textures/ui/enderio/touch_channel_picker_frame",
+                    "$swatches_offset": [0, 16], "visible": false}},
+                  {"insert_channel@enderio_port.channel_trigger": {"offset": [22, 27]}},
+                  {"extract_channel@enderio_port.channel_trigger": {"offset": [112, 27]}}
                 ]
               }
-            }
+            },
+            {
+              "redstone_picker": {
+                "type": "panel",
+                "size": ["100%", "100%"],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "visible": false,
+                "controls": [
+                  {"dismiss@enderio_port.touch_area": {"size": ["100%", "100%"], "layer": 4,
+                    "controls": [{"idle@enderio_port.empty": {}}]}},
+                  {"frame@enderio_port.icon": {"texture": "textures/ui/enderio/redstone_picker_frame",
+                    "offset": [73, 69], "size": [96, 30], "layer": 8}},
+                  {"frame_input@enderio_port.touch_area": {"size": [96, 30], "offset": [73, 69], "layer": 9,
+                    "controls": [{"idle@enderio_port.empty": {}}]}},
+                  {"cycle@enderio_port.touch_area": {"size": [16, 16], "offset": [112, 47], "layer": 9,
+                    "controls": [{"idle@enderio_port.empty": {}}]}},
+                  {"always_active@enderio_port.redstone_choice": {"$icon": "textures/ui/enderio/redstone_always_active", "offset": [79, 75]}},
+                  {"active_with_signal@enderio_port.redstone_choice": {"$icon": "textures/ui/enderio/redstone_active_with_signal", "$icon_offset": [1, 1.5], "offset": [101, 75]}},
+                  {"active_without_signal@enderio_port.redstone_choice": {"$icon": "textures/ui/enderio/redstone_active_without_signal", "offset": [123, 75]}},
+                  {"never_active@enderio_port.redstone_choice": {"$icon": "textures/ui/enderio/redstone_never_active", "offset": [145, 75]}}
+                ]
+              }
+            },
+            {"touch_redstone_picker@enderio_port.touch_redstone_picker": {}},
+            {"close@enderio_port.close_button": {"offset": [171, 0]}}
           ]
+        }
+      },
+      {"palette_dismiss@enderio_port.picker_input": {"size": ["100%", "100%"], "layer": 4, "visible": false}},
+      {
+        "tooltip_layer": {
+          "type": "panel",
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "size": ["100%", "100%"],
+          "controls": [{"tooltip@enderio_port.tooltip": {}}]
         }
       }
     ]
@@ -132,9 +149,165 @@
     "hover_control": "idle",
     "pressed_control": "idle"
   },
+  "picker_input@enderio_port.touch_area": {
+    "controls": [{"idle@enderio_port.empty": {}}]
+  },
+  "channel_trigger@enderio_port.picker_input": {
+    "size": [16, 16],
+    "layer": 7
+  },
+  "channel_picker": {
+    "$picker_size|default": [118, 96],
+    "$picker_frame|default": "textures/ui/enderio/channel_picker_frame",
+    "$swatches_offset|default": [0, 0],
+    "type": "panel",
+    "size": "$picker_size",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 8,
+    "controls": [
+      {"frame@enderio_port.icon": {"texture": "$picker_frame", "size": ["100%", "100%"]}},
+      {"frame_input@enderio_port.picker_input": {"size": ["100%", "100%"], "layer": 1}},
+      {"swatches@enderio_port.channel_swatches": {"offset": "$swatches_offset"}},
+      {"channel_title@enderio_port.label": {"text": "", "size": [39, 11], "offset": [6, 5], "layer": 6, "visible": false}},
+      {"current@enderio_port.label": {"text": "", "size": [62, 11], "offset": [50, 5], "layer": 6, "visible": false}}
+    ]
+  },
+  "channel_swatches": {
+    "type": "panel",
+    "size": [118, 96],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {"green@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/green", "offset": [6, 6]}},
+      {"brown@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/brown", "offset": [28, 6]}},
+      {"blue@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/blue", "offset": [50, 6]}},
+      {"purple@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/purple", "offset": [72, 6]}},
+      {"cyan@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/cyan", "offset": [94, 6]}},
+      {"light_gray@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/light_gray", "offset": [6, 28]}},
+      {"gray@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/gray", "offset": [28, 28]}},
+      {"pink@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/pink", "offset": [50, 28]}},
+      {"lime@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/lime", "offset": [72, 28]}},
+      {"yellow@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/yellow", "offset": [94, 28]}},
+      {"light_blue@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/light_blue", "offset": [6, 50]}},
+      {"magenta@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/magenta", "offset": [28, 50]}},
+      {"orange@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/orange", "offset": [50, 50]}},
+      {"white@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/white", "offset": [72, 50]}},
+      {"black@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/black", "offset": [94, 50]}},
+      {"red@enderio_port.swatch": {"$icon": "textures/ui/enderio/dye_color/red", "offset": [6, 72]}}
+    ]
+  },
+  "close_button@enderio_port.port_button": {
+    "size": [34, 34],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 20,
+    "default_control": "default",
+    "hover_control": "hover",
+    "pressed_control": "pressed",
+    "controls": [
+      {"default": {"type": "image", "texture": "textures/ui/enderio/close_button", "size": [15, 15],
+        "anchor_from": "center", "anchor_to": "center", "offset": [0, -1]}},
+      {"hover": {"type": "image", "texture": "textures/ui/enderio/close_button_hover", "size": [15, 15],
+        "anchor_from": "center", "anchor_to": "center", "offset": [0, -1]}},
+      {"pressed": {"type": "image", "texture": "textures/ui/enderio/close_button_pressed", "size": [15, 15],
+        "anchor_from": "center", "anchor_to": "center", "offset": [0, -1]}}
+    ]
+  },
+  "tooltip": {
+    "type": "panel",
+    "size": [48, 16],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "visible": false,
+    "layer": 18,
+    "controls": [
+      {"background@enderio_port.icon": {"texture": "textures/ui/enderio/redstone_tooltip",
+        "size": [48, 16]}},
+      {"first_line@enderio_port.tooltip_line": {}},
+      {"second_line@enderio_port.tooltip_line": {"visible": false}}
+    ]
+  },
+  "tooltip_line@enderio_port.label": {
+    "size": [63, 11],
+    "text": "",
+    "font_size": "normal",
+    "text_alignment": "center",
+    "color": [1, 1, 1],
+    "shadow": true
+  },
+  "redstone_choice@enderio_port.icon_button": {
+    "$frame": "textures/ui/enderio/button_18",
+    "$highlight": "textures/ui/enderio/button_highlighted_18",
+    "$icon_offset": [1, 1],
+    "size": [18, 18],
+    "layer": 10,
+    "controls": [
+      {"default": {"type": "image", "texture": "$frame", "size": ["100%", "100%"]}},
+      {"hover": {"type": "image", "texture": "$highlight", "size": ["100%", "100%"]}},
+      {"pressed": {"type": "image", "texture": "$highlight", "size": ["100%", "100%"]}},
+      {"icon@enderio_port.icon": {"texture": "$icon", "offset": "$icon_offset", "layer": 3}}
+    ]
+  },
+  "touch_selection@enderio_port.icon": {
+    "texture": "textures/ui/enderio/touch_selected",
+    "size": [8, 8],
+    "layer": 7,
+    "visible": false
+  },
+  "touch_redstone_picker": {
+    "type": "panel",
+    "size": [174, 52],
+    "offset": [33, 69],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "visible": false,
+    "layer": 8,
+    "controls": [
+      {"frame@enderio_port.icon": {"texture": "textures/ui/enderio/touch_redstone_picker_frame", "size": [174, 52]}},
+      {"frame_input@enderio_port.picker_input": {"size": [174, 52], "layer": 1}},
+      {"always_active@enderio_port.touch_redstone_choice": {
+        "$icon": "textures/ui/enderio/redstone_always_active", "$first": "始终工作", "offset": [6, 5]}},
+      {"active_with_signal@enderio_port.touch_redstone_choice": {
+        "$icon": "textures/ui/enderio/redstone_active_with_signal", "$icon_offset": [12, 3.5],
+        "$first": "有信号时", "$second": "工作", "offset": [47, 5]}},
+      {"active_without_signal@enderio_port.touch_redstone_choice": {
+        "$icon": "textures/ui/enderio/redstone_active_without_signal", "$first": "无信号时", "$second": "工作",
+        "offset": [88, 5]}},
+      {"never_active@enderio_port.touch_redstone_choice": {
+        "$icon": "textures/ui/enderio/redstone_never_active", "$first": "从不工作", "offset": [129, 5]}}
+    ]
+  },
+  "touch_redstone_choice@enderio_port.port_button": {
+    "$icon_offset|default": [12, 3],
+    "$second|default": "",
+    "size": [39, 43],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 2,
+    "default_control": "default",
+    "hover_control": "default",
+    "pressed_control": "pressed",
+    "controls": [
+      {"default@enderio_port.icon": {"texture": "textures/ui/enderio/button_18", "size": [18, 18], "offset": [11, 2]}},
+      {"pressed@enderio_port.icon": {"texture": "textures/ui/enderio/button_highlighted_18", "size": [18, 18],
+        "offset": [11, 2]}},
+      {"icon@enderio_port.icon": {"texture": "$icon", "offset": "$icon_offset", "layer": 3}},
+      {"selected@enderio_port.touch_selection": {"offset": [21, 2]}},
+      {"first@enderio_port.touch_mode_caption": {"text": "$first", "offset": [0, 22]}},
+      {"second@enderio_port.touch_mode_caption": {"text": "$second", "offset": [0, 32]}}
+    ]
+  },
+  "touch_mode_caption@enderio_port.label": {
+    "size": [39, 10],
+    "text_alignment": "center",
+    "color": [0.06, 0.06, 0.06]
+  },
   "icon_button@enderio_port.port_button": {
     "$frame|default": "textures/ui/enderio/button_16",
     "$highlight|default": "textures/ui/enderio/button_highlighted_16",
+    "$icon_offset|default": [0, 0],
+    "$visual_size|default": [16, 16],
     "size": [16, 16],
     "anchor_from": "top_left",
     "anchor_to": "top_left",
@@ -143,20 +316,32 @@
     "hover_control": "hover",
     "pressed_control": "pressed",
     "controls": [
-      {"default": {"type": "image", "texture": "$frame", "size": ["100%", "100%"]}},
-      {"hover": {"type": "image", "texture": "$highlight", "size": ["100%", "100%"]}},
-      {"pressed": {"type": "image", "texture": "$highlight", "size": ["100%", "100%"]}},
-      {"icon": {"type": "image", "texture": "$icon", "size": ["100%", "100%"], "layer": 3}}
+      {"default@enderio_port.icon": {"texture": "$frame", "size": "$visual_size"}},
+      {"hover@enderio_port.icon": {"texture": "$highlight", "size": "$visual_size"}},
+      {"pressed@enderio_port.icon": {"texture": "$highlight", "size": "$visual_size"}},
+      {"icon@enderio_port.icon": {"texture": "$icon", "size": "$visual_size", "offset": "$icon_offset", "layer": 3}}
     ]
   },
   "priority_button@enderio_port.icon_button": {
     "$frame": "textures/ui/enderio/button_9",
     "$highlight": "textures/ui/enderio/button_highlighted_9",
+    "$visual_size": [9, 9],
     "size": [9, 9]
   },
-  "swatch@enderio_port.icon_button": {
-    "$frame": "textures/ui/enderio/button_18",
-    "$highlight": "textures/ui/enderio/button_highlighted_18",
-    "size": [18, 18]
+  "swatch@enderio_port.port_button": {
+    "size": [18, 18],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 2,
+    "default_control": "default",
+    "hover_control": "hover",
+    "pressed_control": "pressed",
+    "controls": [
+      {"default@enderio_port.icon": {"texture": "textures/ui/enderio/button_18", "size": [18, 18]}},
+      {"hover@enderio_port.icon": {"texture": "textures/ui/enderio/button_highlighted_18", "size": [18, 18]}},
+      {"pressed@enderio_port.icon": {"texture": "textures/ui/enderio/button_highlighted_18", "size": [18, 18]}},
+      {"icon@enderio_port.icon": {"texture": "$icon", "size": [18, 18], "layer": 3}},
+      {"selected@enderio_port.touch_selection": {"anchor_from": "top_right", "anchor_to": "top_right"}}
+    ]
   }
 }

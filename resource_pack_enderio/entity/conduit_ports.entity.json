@@ -8,6 +8,26 @@
       },
       "textures": {
         "default": "textures/entity/enderio_conduit_ports",
+        "arm_frame_00": "textures/blocks/conduit_bundle",
+        "arm_frame_01": "textures/entity/conduit_arms/01",
+        "arm_frame_02": "textures/entity/conduit_arms/02",
+        "arm_frame_03": "textures/entity/conduit_arms/03",
+        "arm_frame_04": "textures/entity/conduit_arms/04",
+        "arm_frame_05": "textures/entity/conduit_arms/05",
+        "arm_frame_06": "textures/entity/conduit_arms/06",
+        "arm_frame_07": "textures/entity/conduit_arms/07",
+        "arm_frame_08": "textures/entity/conduit_arms/08",
+        "arm_frame_09": "textures/entity/conduit_arms/09",
+        "arm_frame_10": "textures/entity/conduit_arms/10",
+        "arm_frame_11": "textures/entity/conduit_arms/11",
+        "arm_frame_12": "textures/entity/conduit_arms/12",
+        "arm_frame_13": "textures/entity/conduit_arms/13",
+        "arm_frame_14": "textures/entity/conduit_arms/14",
+        "arm_frame_15": "textures/entity/conduit_arms/15",
+        "arm_frame_16": "textures/entity/conduit_arms/16",
+        "arm_frame_17": "textures/entity/conduit_arms/17",
+        "arm_frame_18": "textures/entity/conduit_arms/18",
+        "arm_frame_19": "textures/entity/conduit_arms/19",
         "green": "textures/entity/conduit_arrows/green",
         "brown": "textures/entity/conduit_arrows/brown",
         "blue": "textures/entity/conduit_arrows/blue",
@@ -27,6 +47,7 @@
       },
       "geometry": {
         "default": "geometry.enderio.conduit_ports",
+        "arms": "geometry.enderio.conduit_arms",
         "down_insert": "geometry.enderio.conduit_arrow_down_insert",
         "down_extract": "geometry.enderio.conduit_arrow_down_extract",
         "up_insert": "geometry.enderio.conduit_arrow_up_insert",
@@ -44,11 +65,17 @@
         "initialize": [
           "variable.enderio_ports = 0.0;",
           "variable.enderio_insert_colors = 0.0;",
-          "variable.enderio_extract_colors = 0.0;"
+          "variable.enderio_extract_colors = 0.0;",
+          "variable.enderio_arms = 0.0;"
         ]
       },
       "render_controllers": [
-        "controller.render.enderio.conduit_ports",
+        {
+          "controller.render.enderio.conduit_ports": "variable.enderio_ports > 0.0"
+        },
+        {
+          "controller.render.enderio.conduit_arms": "variable.enderio_arms > 0.0"
+        },
         {
           "controller.render.enderio.conduit_arrow_down_insert": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 1.0 || math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 3.0"
         },

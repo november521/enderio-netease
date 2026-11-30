@@ -753,6 +753,204 @@
     },
     {
       "description": {
+        "identifier": "geometry.enderio.conduit_arms",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "arm_down",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.0, 0.0, 7.0],
+              "size": [2.0, 6.5, 2.0],
+              "uv": {
+                "north": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52]
+                },
+                "east": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52]
+                },
+                "south": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52]
+                },
+                "west": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "arm_up",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.0, 9.5, 7.0],
+              "size": [2.0, 6.5, 2.0],
+              "uv": {
+                "north": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52],
+                  "uv_rotation": 180
+                },
+                "west": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52],
+                  "uv_rotation": 180
+                },
+                "south": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52],
+                  "uv_rotation": 180
+                },
+                "east": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52],
+                  "uv_rotation": 180
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "arm_north",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.0, 7.0, 0.0],
+              "size": [2.0, 2.0, 6.5],
+              "uv": {
+                "up": {
+                  "uv": [0, 52],
+                  "uv_size": [16, -52],
+                  "uv_rotation": 180
+                },
+                "east": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52],
+                  "uv_rotation": 270
+                },
+                "down": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52]
+                },
+                "west": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52],
+                  "uv_rotation": 90
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "arm_south",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.0, 7.0, 9.5],
+              "size": [2.0, 2.0, 6.5],
+              "uv": {
+                "down": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52],
+                  "uv_rotation": 180
+                },
+                "east": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52],
+                  "uv_rotation": 90
+                },
+                "up": {
+                  "uv": [0, 52],
+                  "uv_size": [16, -52]
+                },
+                "west": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52],
+                  "uv_rotation": 270
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "arm_west",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-6.5, 7.0, 7.0],
+              "size": [6.5, 2.0, 2.0],
+              "uv": {
+                "north": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52],
+                  "uv_rotation": 270
+                },
+                "down": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52],
+                  "uv_rotation": 90
+                },
+                "south": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52],
+                  "uv_rotation": 90
+                },
+                "up": {
+                  "uv": [0, 52],
+                  "uv_size": [16, -52],
+                  "uv_rotation": 90
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "arm_east",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-16.0, 7.0, 7.0],
+              "size": [6.5, 2.0, 2.0],
+              "uv": {
+                "north": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52],
+                  "uv_rotation": 90
+                },
+                "up": {
+                  "uv": [0, 52],
+                  "uv_size": [16, -52],
+                  "uv_rotation": 270
+                },
+                "south": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52],
+                  "uv_rotation": 270
+                },
+                "down": {
+                  "uv": [0, 0],
+                  "uv_size": [16, 52],
+                  "uv_rotation": 270
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
         "identifier": "geometry.enderio.conduit_arrow_down_insert",
         "texture_width": 128,
         "texture_height": 128,

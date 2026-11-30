@@ -33,6 +33,9 @@ class PortActors(object):
             if not actor:
                 return False
             self.ids[entry] = actor
+            model = self.factory.CreateModel(actor)
+            if model is not None:
+                model.SetEntityShadowShow(False)
         queries = self.factory.CreateQueryVariable(actor)
         # Apply the color values before the mode makes an arrow visible.
         values = list(zip(PORT_ACTOR_QUERIES, appearance))
