@@ -1,78 +1,67 @@
-from collections import deque
-
-from EnderIOScripts.conduits.ports import EXTRACT, FACES, INSERT, adjacent, port_mode
+from EnderIOScripts.conduits.item_routing import ordered_destinations
 
 
 ITEMS_PER_CYCLE = 32
 TRANSFER_INTERVAL_SECONDS = 1.0
 
 
-def connected_bundles(start, find_sides, visited):
-    queue = deque([start])
-    visited.add(start)
-    while queue:
-        position = queue.popleft()
-        sides = find_sides(position)
-        if sides is None:
-            continue
-        yield position, sides
-        for face in range(len(FACES)):
-            neighbor = adjacent(position, face)
-            if neighbor not in visited:
-                visited.add(neighbor)
-                queue.append(neighbor)
-
-
-def collect_endpoints(bundles, open_port):
-    endpoints = {}
-    for position, sides in bundles:
-        for face in range(len(FACES)):
-            mode = port_mode(sides, face)
-            if not mode:
-                continue
-            target, target_face = adjacent(position, face), face ^ 1
-            port = open_port(target, target_face)
-            if port is not None:
-                endpoints[target, target_face] = (port, mode)
-    return endpoints
-
-
 def stack_count(stack):
     return stack["count"] if stack else 0
 
 
-def send_items(source, targets, stash, limit, source_keys):
-    destinations = [(target, [slot for slot in target.get_slots() if target.get_slot_key(slot) not in source_keys])
-                    for target in targets]
+def move_to_target(source, source_slot, source_key, offered, destination, stash, fed_slots):
+    target, slots = destination
+    moved = 0
+    returning = target.container == source.container
+    for target_slot, target_key in slots:
+        if target_key == source_key:
+            continue
+        accepted = offered["count"] - stack_count(target.port.insert(target_slot, offered, simulate=True))
+        if not accepted:
+            continue
+        extracted = source.port.extract(source_slot, accepted)
+        if not extracted:
+            return moved, True
+        rejected = target.port.insert(target_slot, extracted)
+        count = extracted["count"] - stack_count(rejected)
+        moved += count
+        if count and returning:
+            fed_slots.add(target_key)
+        if rejected:
+            rejected = source.port.insert(source_slot, rejected)
+            if rejected:
+                stash(source_slot, rejected)
+            # Re-evaluate the ports on the next cycle after a short write.
+            return moved, True
+        offered["count"] -= count
+        if not offered["count"]:
+            break
+    return moved, False
+
+
+def send_items(source, destinations, stash, limit, source_slots, cursor, fed_slots):
     remaining = limit
-    for source_slot in source.get_slots():
-        offered = source.extract(source_slot, remaining, simulate=True)
+    round_robin = cursor is not None
+    for source_slot, source_key in source_slots:
+        if source_key in fed_slots:
+            continue
+        offered = source.port.extract(source_slot, remaining, simulate=True)
         if not offered:
             continue
-        for target, target_slots in destinations:
-            if not stack_count(offered):
+        offered = dict(offered)
+        index = cursor if round_robin and cursor < len(destinations) else 0
+        for offset in range(len(destinations)):
+            target_index = (index + offset) % len(destinations)
+            moved, abort = move_to_target(source, source_slot, source_key, offered,
+                                          destinations[target_index], stash, fed_slots)
+            remaining -= moved
+            if round_robin and moved:
+                cursor = (target_index + 1) % len(destinations)
+            if abort or not remaining:
+                return limit - remaining, cursor
+            if not offered["count"] or (round_robin and moved):
                 break
-            for target_slot in target_slots:
-                accepted = offered["count"] - stack_count(target.insert(target_slot, offered, simulate=True))
-                if not accepted:
-                    continue
-                extracted = source.extract(source_slot, accepted)
-                if not extracted:
-                    return limit - remaining
-                rejected = target.insert(target_slot, extracted)
-                remaining -= extracted["count"] - stack_count(rejected)
-                if rejected:
-                    rejected = source.insert(source_slot, rejected)
-                    if rejected:
-                        stash(source_slot, rejected)
-                    # Re-evaluate the ports on the next cycle after a short write.
-                    return limit - remaining
-                if not remaining:
-                    return limit
-                offered["count"] -= extracted["count"]
-                if not offered["count"]:
-                    break
-    return limit - remaining
+    return limit - remaining, cursor
 
 
 class ItemRecovery(object):
@@ -110,21 +99,34 @@ class ItemRecovery(object):
         self.write(key, dict(record, stack=rejected) if rejected else {})
         return False
 
-    def run_component(self, dimension, endpoints):
-        ordered = sorted(endpoints.items())
-        targets = [(position, port) for (position, _), (port, mode) in ordered if mode & INSERT]
-        remaining_by_inventory = {}
-        for (position, face), (source, mode) in ordered:
-            if not mode & EXTRACT:
-                continue
-            key = self.key(dimension, position)
-            other_targets = [port for target, port in targets if target != position]
-            if not self.ready(key, source, face) or not other_targets:
-                continue
-            source_keys = frozenset(source.get_slot_key(slot) for slot in source.get_slots())
-            remaining = remaining_by_inventory.get(source_keys, ITEMS_PER_CYCLE)
-            if remaining:
-                sent = send_items(source, other_targets,
-                                  lambda slot, stack: self.stash(key, source, face, slot, stack),
-                                  remaining, source_keys)
-                remaining_by_inventory[source_keys] = remaining - sent
+
+def transfer_component(recovery, rotation, dimension, bundles, sources, targets_by_channel):
+    remaining_by_inventory = {}
+    fed_slots = set()
+    for source in sources:
+        key = recovery.key(dimension, source.container)
+        if not recovery.ready(key, source.port, source.container_face):
+            continue
+        if source.config["extract_channel"] not in targets_by_channel:
+            continue
+        source_slots = [(slot, source.port.get_slot_key(slot)) for slot in source.port.get_slots()]
+        source_keys = frozenset(key for _, key in source_slots)
+        remaining = remaining_by_inventory.get(source_keys, ITEMS_PER_CYCLE)
+        if not remaining:
+            continue
+        targets = ordered_destinations(source, targets_by_channel, bundles)
+        if targets:
+            destinations = []
+            for target in targets:
+                slots = [(slot, target.port.get_slot_key(slot)) for slot in target.port.get_slots()]
+                if target.container != source.container:
+                    slots = [(slot, key) for slot, key in slots if key not in source_keys]
+                destinations.append((target, slots))
+            location = (dimension, source.conduit)
+            cursor = rotation.get(location, {}).get(source.container_face, 0) if source.config["round_robin"] else None
+            sent, next_cursor = send_items(
+                source, destinations, lambda slot, stack: recovery.stash(key, source.port, source.container_face, slot, stack),
+                remaining, source_slots, cursor, fed_slots)
+            if sent and next_cursor is not None:
+                rotation.setdefault(location, {})[source.container_face] = next_cursor
+            remaining_by_inventory[source_keys] = remaining - sent

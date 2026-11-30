@@ -14,7 +14,6 @@ BEHAVIOR = ROOT / "behavior_pack_enderio"
 RESOURCES = ROOT / "resource_pack_enderio"
 BLOCK_ID = "enderio:conduit_bundle"
 DEFINITION = json.loads((BEHAVIOR / "netease_blocks/conduit_bundle.json").read_text())["minecraft:block"]
-DEFAULT_STATES = {key: values[0] for key, values in DEFINITION["description"]["states"].items()}
 FACES = {
     "down": (0, -1, 0), "up": (0, 1, 0), "north": (0, 0, -1),
     "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0),
@@ -45,10 +44,9 @@ class Engine:
     api_version = 1
 
     def __init__(self):
-        self.states = {}
+        self.bundles = set()
         self.block_entities = {}
         self.unloaded = set()
-        self.writes = []
         self.containers = {}
         self.sided_item_ports = {}
         self.use_whitelist = set()
@@ -60,20 +58,12 @@ class Engine:
 
     def GetBlockNew(self, position, dimension):
         if self.CheckChunkState(dimension, position):
-            if (dimension, position) in self.states:
+            if (dimension, position) in self.bundles:
                 return {"name": BLOCK_ID}
             container = self.containers.get((dimension, position))
             if container is not None:
                 return {"name": container.identifier}
         return {"name": "minecraft:air"}
-
-    def GetBlockStates(self, position, dimension):
-        return self.states[dimension, position].copy()
-
-    def SetBlockStates(self, position, states, dimension):
-        self.states[dimension, position] = states.copy()
-        self.writes.append((dimension, position))
-        return True
 
     def CheckChunkState(self, dimension, position):
         x, _, z = position
@@ -126,7 +116,6 @@ class Engine:
         api.GetSystem = lambda *_: self
         api.CreateBlockEntityData = lambda _: self
         api.CreateBlockInfo = lambda _: self
-        api.CreateBlockState = lambda _: self
         api.CreateChunkSource = lambda _: self
         api.CreateBlockUseEventWhiteList = lambda _: self
         api.CreateGame = lambda _: self
@@ -143,6 +132,7 @@ class Engine:
         modules["mod.server"].extraServerApi = api
         with patch.dict(sys.modules, modules), patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
             server = importlib.import_module("EnderIOScripts.server")
+            self.connected_bundles = server.connected_bundles
             self.pick_port = importlib.import_module("EnderIOScripts.conduits.picking").pick_port
             self.port_boxes = importlib.import_module("EnderIOScripts.conduits.port_boxes").PORT_BOXES
             return server.EnderIOServer("enderio", "server")
@@ -206,102 +196,103 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.assertIsNone(self.engine.timer)
 
     def place(self, dimension, position):
-        self.engine.states[dimension, position] = DEFAULT_STATES.copy()
+        self.engine.bundles.add((dimension, position))
         self.engine.block_entities[dimension, position] = BlockEntityData()
         self.server.events["ServerPlaceBlockEntityEvent"](dict(chunk_entry(position), dimension=dimension))
 
     def remove(self, dimension, position):
         x, y, z = position
         self.server.events["BlockRemoveServerEvent"](dict(fullName=BLOCK_ID, dimension=dimension, x=x, y=y, z=z))
-        del self.engine.states[dimension, position]
+        self.engine.bundles.remove((dimension, position))
         del self.engine.block_entities[dimension, position]
 
-    def connections(self, dimension, position):
-        return {face for face in FACES if self.engine.states[dimension, position]["enderio:connected_" + face]}
+    def network(self, dimension, position):
+        return set(self.engine.connected_bundles(
+            position, lambda neighbor: self.server.read_item_sides(dimension, neighbor), set()))
 
-    def test_all_neighbor_combinations_and_both_ends(self):
+    def test_routing_reads_live_neighbors_in_all_six_directions(self):
         center = (7, 64, 7)
         self.place(0, center)
         self.place(1, center)
-        for layout in itertools.product((False, True), repeat=6):
+        neighbors = [tuple(a + b for a, b in zip(center, offset)) for offset in FACES.values()]
+        for layout in itertools.product((False, True), repeat=len(FACES)):
             with self.subTest(layout=layout):
-                for face, present in zip(FACES, layout):
-                    neighbor = tuple(a + b for a, b in zip(center, FACES[face]))
-                    if present and (0, neighbor) not in self.engine.states:
+                expected = {neighbor for neighbor, present in zip(neighbors, layout) if present}
+                for neighbor, present in zip(neighbors, layout):
+                    if present and (0, neighbor) not in self.engine.bundles:
                         self.place(0, neighbor)
-                    elif not present and (0, neighbor) in self.engine.states:
+                    elif not present and (0, neighbor) in self.engine.bundles:
                         self.remove(0, neighbor)
                 self.server.Update()
-                self.assertEqual(self.connections(0, center), {face for face, present in zip(FACES, layout) if present})
-                self.assertEqual(self.connections(1, center), set())
-                for face, present in zip(FACES, layout):
-                    if present:
-                        step = FACES[face]
-                        opposite = next(name for name, offset in FACES.items() if offset == tuple(-n for n in step))
-                        neighbor = tuple(a + b for a, b in zip(center, step))
-                        self.assertEqual(self.connections(0, neighbor), {opposite})
+                self.assertEqual(self.network(1, center), {center})
+                for position in expected | {center}:
+                    self.assertEqual(self.network(0, position), expected | {center})
 
-    def test_chunk_reload_updates_existing_neighbors_and_preserves_data(self):
+    def test_chunk_reload_restores_network_and_preserves_bundle_data(self):
         west, east = (-1, 64, 0), (0, 64, 0)
         self.place(0, west)
         self.place(0, east)
-        self.engine.unloaded.add((0, 0, 0))
-        self.server.Update()
-        self.assertEqual(self.connections(0, west), set())
-        self.engine.unloaded.clear()
         saved = self.engine.block_entities[0, east][BLOCK_ID]
         saved["parts"]["enderio:item"]["sides"]["west"] = {"mode": "disabled"}
+        self.engine.unloaded.add((0, 0, 0))
+        self.server.events["ChunkAcquireDiscardedServerEvent"](chunk_event(0, east, []))
+        self.server.Update()
+        self.assertEqual(self.network(0, west), {west})
+        self.assertEqual(self.network(0, east), set())
+        self.engine.unloaded.clear()
         self.server.events["ChunkLoadedServerEvent"](chunk_event(0, east, [east]))
         self.server.Update()
-        self.assertEqual(self.connections(0, west), {"east"})
-        self.assertEqual(self.connections(0, east), {"west"})
+        self.assertEqual(self.network(0, west), {west, east})
+        self.assertEqual(self.network(0, east), {west, east})
         self.assertEqual(self.engine.block_entities[0, east][BLOCK_ID]["parts"]["enderio:item"]["sides"],
                          {"west": {"mode": "disabled"}})
-        self.engine.unloaded.add((0, 0, 0))
-        self.server.events["ChunkLoadedServerEvent"](chunk_event(0, west, [west]))
-        writes = len(self.engine.writes)
-        self.server.Update()
-        self.assertEqual(len(self.engine.writes), writes)
-        self.assertEqual(self.connections(0, west), {"east"})
-
-    def test_neighbor_notification_updates_arm_and_ignores_state_only_changes(self):
+    def test_pipe_only_neighbor_notifications_need_no_port_refresh(self):
         center = (8, 64, 8)
-        above = (8, 65, 8)
         self.place(0, center)
         self.server.Update()
         notify = self.server.events["BlockNeighborChangedServerEvent"]
-        self.engine.states[0, above] = DEFAULT_STATES.copy()
-        notify(dict(chunk_entry(center), dimensionId=0, fromBlockName="minecraft:air", toBlockName=BLOCK_ID))
-        self.server.Update()
-        self.assertEqual(self.connections(0, center), {"up"})
-        notify(dict(chunk_entry(center), dimensionId=0, fromBlockName=BLOCK_ID, toBlockName=BLOCK_ID))
-        self.assertEqual(self.server.pending_connections, set())
+        for before, after in (("minecraft:air", BLOCK_ID), (BLOCK_ID, "minecraft:air")):
+            notify(dict(chunk_entry(center), dimensionId=0, fromBlockName=before, toBlockName=after))
+            self.assertEqual(self.server.pending_ports, set())
 
-    def test_world_geometry_declares_every_direction_and_matches_collision(self):
+    def test_single_state_native_model_matches_every_collision_box(self):
         document = json.loads((RESOURCES / "models/blocks/conduit_bundle.geo.json").read_text())
         components = DEFINITION["components"]
         geometries = {geometry["description"]["identifier"]: geometry for geometry in document["minecraft:geometry"]}
-        component = components["minecraft:geometry"]
-        world = geometries[component["identifier"]]
+        world = geometries["geometry.enderio.conduit_bundle"]
+        blocks = json.loads((RESOURCES / "blocks.json").read_text())
+        native = json.loads((RESOURCES / "models/netease_block/conduit_bundle_base.json").read_text())
+        native = native["netease:block_geometry"]
+        self.assertEqual(blocks[BLOCK_ID]["netease_model"], native["description"]["identifier"])
+        self.assertEqual(native["description"]["textures"], [blocks[BLOCK_ID]["textures"]])
+        self.assertFalse(DEFINITION["description"].get("states"))
+        self.assertFalse(DEFINITION.get("permutations"))
+        self.assertNotIn("minecraft:geometry", components)
+        self.assertNotIn("minecraft:material_instances", components)
+        self.assertEqual(components["netease:connection"]["blocks"], [BLOCK_ID])
         bounds = components["netease:aabb"]
         self.assertEqual(bounds["collision"], bounds["clip"])
-        expected = {"arm_" + face for face in FACES}
-        self.assertEqual(len(DEFAULT_STATES), 6)
-        self.assertTrue(all(values == [0, 1] for values in DEFINITION["description"]["states"].values()))
-        self.assertEqual(set(component["bone_visibility"]), expected)
-        self.assertEqual({bone["name"] for bone in world["bones"]}, expected | {"core"})
-        for index, (bone, box) in enumerate(zip(world["bones"], bounds["collision"])):
-            if index:
-                face = list(FACES)[index - 1]
-                self.assertEqual(bone["name"], "arm_" + face)
-                self.assertEqual(component["bone_visibility"][bone["name"]],
-                                 "query.block_state('enderio:connected_{}') == 1".format(face))
-                self.assertEqual(box["enable"], "query.is_connect({})".format(index - 1))
+        names = ["core"] + ["arm_" + face for face in FACES]
+        self.assertEqual(len(bounds["collision"]), len(names))
+        self.assertEqual([bone["name"] for bone in native["bones"]], names)
+        source_bones = {bone["name"]: bone for bone in world["bones"]}
+        for index, (bone, box) in enumerate(zip(native["bones"], bounds["collision"])):
+            condition = "query.is_connect({})".format(index - 1) if index else None
+            self.assertEqual(bone.get("enable"), condition)
+            self.assertEqual(box.get("enable"), condition)
             cube = bone["cubes"][0]
             x, y, z = cube["origin"]
             width, height, depth = cube["size"]
-            self.assertEqual([8 - x - width, y, z + 8], [value * 16 for value in box["min"]])
-            self.assertEqual([8 - x, y + height, z + 8 + depth], [value * 16 for value in box["max"]])
+            self.assertEqual([-x - width, y, z], [value * 16 for value in box["min"]])
+            self.assertEqual([-x, y + height, z + depth], [value * 16 for value in box["max"]])
+            source = source_bones[bone["name"]]["cubes"][0]
+            self.assertEqual(cube["uv"].keys(), source["uv"].keys())
+            for face, uv in cube["uv"].items():
+                original = source["uv"][face]
+                self.assertEqual(uv["texture"], 0)
+                self.assertEqual(uv["uv"], original["uv"])
+                self.assertEqual(uv["uv_size"], original["uv_size"])
+                self.assertEqual(uv.get("rot"), original.get("uv_rotation"))
         item = geometries[components["minecraft:item_visual"]["geometry"]]
         self.assertEqual(item["bones"][0]["cubes"][0]["size"], [12, 12, 12])
         self.assertEqual(item["item_display_transforms"]["gui"]["scale"], [0.625, 0.625, 0.625])
@@ -318,9 +309,16 @@ class ConduitConnectionsTest(unittest.TestCase):
         visibility = {name: condition for row in renderer["part_visibility"] for name, condition in row.items()}
         self.assertEqual(set(visibility), bones)
         for index, face in enumerate(FACES):
-            for mode, check in (("plate", "> 0.0"), ("insert", "== 1.0"), ("extract", "== 2.0"), ("both", "== 3.0")):
+            for mode in ("plate", "connector"):
                 self.assertEqual(visibility["port_{}_{}".format(face, mode)],
-                                 "math.mod(math.floor(variable.enderio_ports / {:.1f}), 4.0) {}".format(4 ** index, check))
+                                 "math.mod(math.floor(variable.enderio_ports / {:.1f}), 4.0) > 0.0".format(4 ** index))
+            for direction in ("insert", "extract"):
+                suffix = "_" + face + "_" + direction
+                arrow = controllers["render_controllers"]["controller.render.enderio.conduit_arrow" + suffix]
+                self.assertEqual(arrow["textures"], [
+                    "Array.channel[math.mod(math.floor(variable.enderio_%s_colors / %.1f), 16.0)]"
+                    % (direction, 16 ** index)])
+                self.assertEqual(len(arrow["arrays"]["textures"]["Array.channel"]), 16)
 
     def test_overlay_arms_match_native_connections_and_plate_hitboxes(self):
         model = json.loads((RESOURCES / "models/entity/conduit_ports.geo.json").read_text())
@@ -335,7 +333,7 @@ class ConduitConnectionsTest(unittest.TestCase):
         for index, (face, offset) in enumerate(FACES.items()):
             with self.subTest(face=face):
                 *plates, arm = bones["port_" + face + "_plate"]["cubes"]
-                connector, = bones["port_" + face + "_extract"]["cubes"]
+                connector, = bones["port_" + face + "_connector"]["cubes"]
                 plates.append(connector)
                 expected_arm = tuple(tuple(value * 16 for value in arm_bounds[index][key]) for key in ("min", "max"))
                 self.assertEqual(model_bounds(arm), expected_arm)
@@ -351,8 +349,9 @@ class ConduitConnectionsTest(unittest.TestCase):
                         self.assertEqual((low[axis], high[axis]), (2.5 / 16, 13.5 / 16))
 
     def test_each_connector_side_aligns_the_arrow_with_the_port_axis(self):
-        model = json.loads((RESOURCES / "models/entity/conduit_ports.geo.json").read_text())["minecraft:geometry"][0]
-        bones = {bone["name"]: bone for bone in model["bones"]}
+        models = json.loads((RESOURCES / "models/entity/conduit_ports.geo.json").read_text())["minecraft:geometry"]
+        geometry = {model["description"]["identifier"]: model for model in models}
+        base = {bone["name"]: bone for bone in models[0]["bones"]}
         # These are the axes for positive UV sizes in Bedrock geometry.
         uv_axes = {
             "down": ((-1, 0, 0), (0, 0, 1)), "up": ((-1, 0, 0), (0, 0, -1)),
@@ -362,22 +361,31 @@ class ConduitConnectionsTest(unittest.TestCase):
         for face, outward in FACES.items():
             lateral_faces = {name for name, normal in FACES.items()
                              if sum(a * b for a, b in zip(normal, outward)) == 0}
-            for mode_index, mode in enumerate(("insert", "extract", "both")):
-                with self.subTest(face=face, mode=mode):
-                    connector, = bones["port_" + face + "_" + mode]["cubes"]
-                    self.assertTrue(all(length > 0 for length in connector["size"]))
-                    for lateral in lateral_faces:
-                        patch = connector["uv"][lateral]
+            body, = base["port_" + face + "_connector"]["cubes"]
+            for direction_index, direction in enumerate(("insert", "extract")):
+                model = geometry["geometry.enderio.conduit_arrow_" + face + "_" + direction]
+                for variant, bone in enumerate(model["bones"]):
+                    self.assertEqual({next(iter(cube["uv"])) for cube in bone["cubes"]}, lateral_faces)
+                    for cube in bone["cubes"]:
+                        lateral, = cube["uv"]
+                        patch = cube["uv"][lateral]
                         self.assertNotIn("uv_rotation", patch)
                         left, top = patch["uv"]
-                        tile = left // 64 + (top // 64) * 4
-                        self.assertEqual((left % 64, top % 64), (0, 0))
-                        self.assertEqual((tile - 2) // 4, mode_index)
-                        turns = (tile - 2) % 4
+                        self.assertEqual((left % 32, top % 32), (0, 0))
+                        self.assertEqual(top // 32, direction_index + 2 * variant)
+                        turns = left // 32
                         u, v = uv_axes[lateral]
                         source_v = (v, tuple(-axis for axis in u), tuple(-axis for axis in v), u)[turns]
                         self.assertEqual(source_v, outward)
-                        self.assertEqual(patch["uv_size"], [32, 24] if turns % 2 else [24, 32])
+                        self.assertEqual(patch["uv_size"], [24, 24])
+                        axis = next(index for index, normal in enumerate(FACES[lateral]) if normal)
+                        positive = FACES[lateral][axis] > 0
+                        if axis == 0:
+                            positive = not positive
+                        origin_delta = cube["origin"][axis] - body["origin"][axis]
+                        separation = (origin_delta + cube["size"][axis] - body["size"][axis]
+                                      if positive else -origin_delta)
+                        self.assertAlmostEqual(separation, 0.04, delta=0.001)
 
     def setup_route(self, source_block="minecraft:chest", target_block="minecraft:chest"):
         self.server.events["LoadServerAddonScriptsAfter"]({})
@@ -398,10 +406,10 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.server.events["ServerBlockUseEvent"](args)
         return args["cancel"]
 
-    def change(self, option, enabled):
+    def change(self, option, value):
         session = self.server.messages[-1][2]["session"]
         self.server.events["ConduitPortAction"](
-            {"__id__": "player", "session": session, "option": option, "enabled": enabled})
+            {"__id__": "player", "session": session, "option": option, "value": value})
 
     def test_configured_endpoints_move_through_three_pipes_and_stop_after_cut(self):
         self.setup_route()
@@ -424,6 +432,141 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.place(0, self.route[1])
         self.engine.timer()
         self.assertEqual((self.source.total(), self.target.total()), (0, 80))
+
+    def test_channel_and_priority_order_real_transfers_on_a_shared_network(self):
+        self.setup_route()
+        near_pos, blue_pos = (7, 64, 7), (8, 64, 9)
+        near, blue = Container(near_pos, 0), Container(blue_pos, 0)
+        self.engine.containers[0, near_pos] = near
+        self.engine.containers[0, blue_pos] = blue
+        self.server.queue_port_refresh(0, self.route[0])
+        self.server.Update()
+        for position, face in ((self.target_pos, 4), (near_pos, 3), (blue_pos, 2)):
+            self.assertTrue(self.click(position, face))
+            self.change("extract", False)
+            self.change("insert", True)
+        self.change("insert_channel", "blue")
+        self.change("priority_step", 100)
+
+        # Equal green priorities choose the shorter route. Blue never receives green.
+        self.engine.timer()
+        self.assertEqual((self.source.total(), near.total(), self.target.total(), blue.total()), (0, 10, 60, 0))
+
+        # The more distant green target wins at a higher priority. Fill all but two slots' worth
+        # of space in its final slot, so the surplus must go to the other green target.
+        self.assertTrue(self.click(self.target_pos, 4))
+        self.change("priority_step", 1)
+        self.target.inventory = {slot: dict(newItemName="minecraft:apple", count=64) for slot in range(27)}
+        self.target.inventory[26]["count"] = 62
+        self.source.inventory[0]["count"] = 10
+        self.engine.timer()
+        self.assertEqual((self.source.total(), near.total(), self.target.total(), blue.total()),
+                         (0, 18, 27 * 64, 0))
+
+        # Reconfiguring just extraction selects the blue inputs on the same physical network.
+        self.assertTrue(self.click(self.source_pos, 5))
+        self.change("extract_channel", "blue")
+        self.source.inventory[0]["count"] = 10
+        self.engine.timer()
+        self.assertEqual((self.source.total(), near.total(), blue.total()), (0, 18, 10))
+
+    def test_config_edits_remain_per_face_and_survive_chunk_reload(self):
+        self.setup_route()
+        conduit = self.route[0]
+        self.assertTrue(self.click(self.source_pos, 5))
+        state = self.server.messages[-1][2]
+        self.assertEqual((state["insert_channel"], state["extract_channel"], state["priority"]),
+                         ("green", "green", 0))
+        saved = self.engine.block_entities[0, conduit][BLOCK_ID]
+        saved["parts"]["enderio:item"]["sides"]["west"] = {"insert": True, "legacy_field": "keep"}
+        self.change("insert_channel", "pink")
+        self.change("extract_channel", "cyan")
+        self.change("priority_step", -10)
+        self.change("priority_step", -10)
+        message_count = len(self.server.messages)
+        for option, value in (("insert_channel", "invalid"), ("extract_channel", ["red"]),
+                              ("priority_step", True), ("priority_step", 9999), ("insert", 1)):
+            self.change(option, value)
+        self.assertEqual(len(self.server.messages), message_count)
+
+        event = chunk_event(0, conduit, self.route)
+        self.server.events["ChunkAcquireDiscardedServerEvent"](event)
+        self.server.events["ChunkLoadedServerEvent"](event)
+        self.server.Update()
+        self.assertTrue(self.click(self.source_pos, 5))
+        state = self.server.messages[-1][2]
+        self.assertEqual((state["insert_channel"], state["extract_channel"], state["priority"]),
+                         ("pink", "cyan", -20))
+        self.assertTrue(state["insert"])
+        sides = self.engine.block_entities[0, conduit][BLOCK_ID]["parts"]["enderio:item"]["sides"]
+        self.assertEqual(sides, {"west": {"insert": True, "legacy_field": "keep", "insert_channel": "pink",
+                                          "extract_channel": "cyan", "priority": -20}})
+        sides["west"]["priority"] = 9990
+        self.change("priority_step", 100)
+        self.assertEqual(self.server.messages[-1][2]["priority"], 9999)
+        self.engine.block_entities[0, conduit][BLOCK_ID]["parts"]["enderio:item"]["sides"]["west"]["priority"] = -9990
+        self.change("priority_step", -100)
+        self.assertEqual(self.server.messages[-1][2]["priority"], -9999)
+
+    def test_round_robin_crosses_priorities_and_advances_only_after_delivery(self):
+        self.setup_route()
+        near_pos = (7, 64, 7)
+        near = Container(near_pos, 0)
+        near.get_slots = lambda: (0,)
+        self.engine.containers[0, near_pos] = near
+        self.server.queue_port_refresh(0, self.route[0])
+        self.server.Update()
+        for position, face in ((near_pos, 3), (self.target_pos, 4)):
+            self.assertTrue(self.click(position, face))
+            self.change("extract", False)
+            self.change("insert", True)
+        self.change("priority_step", 100)
+        self.assertTrue(self.click(self.source_pos, 5))
+        self.change("round_robin", True)
+        for index, (near_count, far_count) in enumerate(((0, 70), (10, 70), (10, 80), (64, 90))):
+            if index == 3:
+                near.inventory[0]["count"] = 64
+            self.source.inventory[0]["count"] = 10
+            self.engine.timer()
+            self.assertEqual((self.source.total(), near.total(), self.target.total()), (0, near_count, far_count))
+        location = 0, self.route[0]
+        self.target.inventory = {slot: dict(newItemName="minecraft:apple", count=64) for slot in range(27)}
+        cursor = dict(self.server.rotation[location])
+        self.source.inventory[0]["count"] = 10
+        self.engine.timer()
+        self.assertEqual(self.source.total(), 10)
+        self.assertEqual(self.server.rotation[location], cursor)
+        self.change("round_robin", False)
+        self.assertNotIn(location, self.server.rotation)
+
+    def test_self_feed_moves_to_a_different_slot_without_recursion(self):
+        self.setup_route()
+        self.source.get_slots = lambda: (0, 1)
+        self.assertTrue(self.click(self.target_pos, 4))
+        self.change("extract", False)
+        self.assertTrue(self.click(self.source_pos, 5))
+        self.change("insert", True)
+        self.engine.timer()
+        self.assertEqual(self.source.inventory[0]["count"], 10)
+        self.assertNotIn(1, self.source.inventory)
+        self.change("self_feed", True)
+        self.engine.timer()
+        self.assertEqual(self.source.total(), 10)
+        self.assertEqual((self.source.inventory[0]["count"], self.source.inventory[1]["count"]), (0, 10))
+
+    def test_color_delta_is_independent_for_each_arrow(self):
+        self.setup_route()
+        conduit = self.route[0]
+        self.server.events["ConduitPortInterest"]({"__id__": "player", "chunk": [0, 0, 0]})
+        self.assertTrue(self.click(self.source_pos, 5))
+        self.change("insert", True)
+        self.change("insert_channel", "blue")
+        self.change("extract_channel", "red")
+        appearances = [payload for _, event, payload in self.server.messages if event == "ConduitPortAppearance"]
+        self.assertEqual(appearances[-1]["ports"], [list(conduit) + [3 << 8, 2 << 16, 15 << 16]])
+        self.change("extract", False)
+        appearances = [payload for _, event, payload in self.server.messages if event == "ConduitPortAppearance"]
+        self.assertEqual(appearances[-1]["ports"], [list(conduit) + [1 << 8, 2 << 16, 0]])
 
     def test_barrel_and_shulker_box_can_open_and_transfer_after_configuration(self):
         barrel, shulker = "minecraft:barrel", "minecraft:purple_shulker_box"
@@ -506,8 +649,6 @@ class ConduitConnectionsTest(unittest.TestCase):
     def test_endpoint_modes_and_reopening_hidden_endpoint(self):
         self.setup_route()
         endpoint = (0, self.route[0])
-        state = "enderio:connected_west"
-        self.assertEqual(self.engine.states[endpoint][state], 0)
         self.assertEqual(self.server.port_views.get_mode(*endpoint, 4), 2)
         self.assertFalse(self.click(self.source_pos, 5, point=(1, 0.01, 0.5)))
         self.assertTrue(self.click(self.source_pos, 5))
@@ -517,8 +658,6 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.assertEqual(self.server.port_views.get_mode(*endpoint, 4), 1)
         self.change("insert", False)
         self.assertEqual(self.server.port_views.get_mode(*endpoint, 4), 0)
-        self.assertEqual(self.engine.states[endpoint][state], 0)
-        self.assertEqual(self.engine.states[endpoint]["enderio:connected_east"], 1)
         self.assertFalse(self.click(self.source_pos, 5))
         self.assertTrue(self.click(self.route[0], 4, BLOCK_ID))
         self.assertFalse(self.server.messages[-1][2]["extract"])
@@ -539,7 +678,7 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.engine.unloaded.add((0, 1, 0))
         self.engine.containers[0, chest] = Container(chest, 0)
         self.server.Update()
-        self.assertEqual(self.engine.states[0, chute]["enderio:connected_east"], 0)
+        self.assertEqual(self.server.port_views.get_mode(0, chute, 5), 0)
         self.engine.unloaded.clear()
         self.server.events["ChunkLoadedServerEvent"](chunk_event(0, chest, []))
         self.server.Update()

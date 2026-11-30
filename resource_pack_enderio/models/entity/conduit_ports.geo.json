@@ -100,7 +100,7 @@
           ]
         },
         {
-          "name": "port_down_insert",
+          "name": "port_down_connector",
           "pivot": [0, 0, 0],
           "cubes": [
             {
@@ -108,84 +108,20 @@
               "size": [3.0, 4, 3.0],
               "uv": {
                 "north": {
-                  "uv": [128, 0],
-                  "uv_size": [24, 32]
+                  "uv": [90.0, 24.0],
+                  "uv_size": [6.0, 8.0]
                 },
                 "east": {
-                  "uv": [128, 0],
-                  "uv_size": [24, 32]
+                  "uv": [90.0, 24.0],
+                  "uv_size": [6.0, 8.0]
                 },
                 "south": {
-                  "uv": [128, 0],
-                  "uv_size": [24, 32]
+                  "uv": [90.0, 24.0],
+                  "uv_size": [6.0, 8.0]
                 },
                 "west": {
-                  "uv": [128, 0],
-                  "uv_size": [24, 32]
-                },
-                "up": {
-                  "uv": [64.0, 32.0],
-                  "uv_size": [6.0, 6.0]
-                }
-              }
-            }
-          ]
-        },
-        {
-          "name": "port_down_extract",
-          "pivot": [0, 0, 0],
-          "cubes": [
-            {
-              "origin": [-9.5, 0, 6.5],
-              "size": [3.0, 4, 3.0],
-              "uv": {
-                "north": {
-                  "uv": [128, 64],
-                  "uv_size": [24, 32]
-                },
-                "east": {
-                  "uv": [128, 64],
-                  "uv_size": [24, 32]
-                },
-                "south": {
-                  "uv": [128, 64],
-                  "uv_size": [24, 32]
-                },
-                "west": {
-                  "uv": [128, 64],
-                  "uv_size": [24, 32]
-                },
-                "up": {
-                  "uv": [64.0, 32.0],
-                  "uv_size": [6.0, 6.0]
-                }
-              }
-            }
-          ]
-        },
-        {
-          "name": "port_down_both",
-          "pivot": [0, 0, 0],
-          "cubes": [
-            {
-              "origin": [-9.5, 0, 6.5],
-              "size": [3.0, 4, 3.0],
-              "uv": {
-                "north": {
-                  "uv": [128, 128],
-                  "uv_size": [24, 32]
-                },
-                "east": {
-                  "uv": [128, 128],
-                  "uv_size": [24, 32]
-                },
-                "south": {
-                  "uv": [128, 128],
-                  "uv_size": [24, 32]
-                },
-                "west": {
-                  "uv": [128, 128],
-                  "uv_size": [24, 32]
+                  "uv": [90.0, 24.0],
+                  "uv_size": [6.0, 8.0]
                 },
                 "up": {
                   "uv": [64.0, 32.0],
@@ -288,7 +224,7 @@
           ]
         },
         {
-          "name": "port_up_insert",
+          "name": "port_up_connector",
           "pivot": [0, 0, 0],
           "cubes": [
             {
@@ -296,84 +232,20 @@
               "size": [3.0, 4, 3.0],
               "uv": {
                 "north": {
-                  "uv": [0, 64],
-                  "uv_size": [24, 32]
+                  "uv": [64.0, 32.0],
+                  "uv_size": [6.0, 8.0]
                 },
                 "west": {
-                  "uv": [0, 64],
-                  "uv_size": [24, 32]
+                  "uv": [64.0, 32.0],
+                  "uv_size": [6.0, 8.0]
                 },
                 "south": {
-                  "uv": [0, 64],
-                  "uv_size": [24, 32]
+                  "uv": [64.0, 32.0],
+                  "uv_size": [6.0, 8.0]
                 },
                 "east": {
-                  "uv": [0, 64],
-                  "uv_size": [24, 32]
-                },
-                "down": {
-                  "uv": [90.0, 26.0],
-                  "uv_size": [6.0, 6.0]
-                }
-              }
-            }
-          ]
-        },
-        {
-          "name": "port_up_extract",
-          "pivot": [0, 0, 0],
-          "cubes": [
-            {
-              "origin": [-9.5, 12, 6.5],
-              "size": [3.0, 4, 3.0],
-              "uv": {
-                "north": {
-                  "uv": [0, 128],
-                  "uv_size": [24, 32]
-                },
-                "west": {
-                  "uv": [0, 128],
-                  "uv_size": [24, 32]
-                },
-                "south": {
-                  "uv": [0, 128],
-                  "uv_size": [24, 32]
-                },
-                "east": {
-                  "uv": [0, 128],
-                  "uv_size": [24, 32]
-                },
-                "down": {
-                  "uv": [90.0, 26.0],
-                  "uv_size": [6.0, 6.0]
-                }
-              }
-            }
-          ]
-        },
-        {
-          "name": "port_up_both",
-          "pivot": [0, 0, 0],
-          "cubes": [
-            {
-              "origin": [-9.5, 12, 6.5],
-              "size": [3.0, 4, 3.0],
-              "uv": {
-                "north": {
-                  "uv": [0, 192],
-                  "uv_size": [24, 32]
-                },
-                "west": {
-                  "uv": [0, 192],
-                  "uv_size": [24, 32]
-                },
-                "south": {
-                  "uv": [0, 192],
-                  "uv_size": [24, 32]
-                },
-                "east": {
-                  "uv": [0, 192],
-                  "uv_size": [24, 32]
+                  "uv": [64.0, 32.0],
+                  "uv_size": [6.0, 8.0]
                 },
                 "down": {
                   "uv": [90.0, 26.0],
@@ -475,7 +347,7 @@
           ]
         },
         {
-          "name": "port_north_insert",
+          "name": "port_north_connector",
           "pivot": [0, 0, 0],
           "cubes": [
             {
@@ -483,84 +355,20 @@
               "size": [3.0, 3.0, 4],
               "uv": {
                 "up": {
-                  "uv": [128, 0],
-                  "uv_size": [24, 32]
+                  "uv": [90.0, 24.0],
+                  "uv_size": [6.0, 8.0]
                 },
                 "east": {
-                  "uv": [64, 64],
-                  "uv_size": [32, 24]
+                  "uv": [120.0, 32.0],
+                  "uv_size": [8.0, 6.0]
                 },
                 "down": {
-                  "uv": [0, 64],
-                  "uv_size": [24, 32]
+                  "uv": [64.0, 32.0],
+                  "uv_size": [6.0, 8.0]
                 },
                 "west": {
-                  "uv": [192, 0],
-                  "uv_size": [32, 24]
-                },
-                "south": {
-                  "uv": [90.0, 26.0],
-                  "uv_size": [6.0, 6.0]
-                }
-              }
-            }
-          ]
-        },
-        {
-          "name": "port_north_extract",
-          "pivot": [0, 0, 0],
-          "cubes": [
-            {
-              "origin": [-9.5, 6.5, 0],
-              "size": [3.0, 3.0, 4],
-              "uv": {
-                "up": {
-                  "uv": [128, 64],
-                  "uv_size": [24, 32]
-                },
-                "east": {
-                  "uv": [64, 128],
-                  "uv_size": [32, 24]
-                },
-                "down": {
-                  "uv": [0, 128],
-                  "uv_size": [24, 32]
-                },
-                "west": {
-                  "uv": [192, 64],
-                  "uv_size": [32, 24]
-                },
-                "south": {
-                  "uv": [90.0, 26.0],
-                  "uv_size": [6.0, 6.0]
-                }
-              }
-            }
-          ]
-        },
-        {
-          "name": "port_north_both",
-          "pivot": [0, 0, 0],
-          "cubes": [
-            {
-              "origin": [-9.5, 6.5, 0],
-              "size": [3.0, 3.0, 4],
-              "uv": {
-                "up": {
-                  "uv": [128, 128],
-                  "uv_size": [24, 32]
-                },
-                "east": {
-                  "uv": [64, 192],
-                  "uv_size": [32, 24]
-                },
-                "down": {
-                  "uv": [0, 192],
-                  "uv_size": [24, 32]
-                },
-                "west": {
-                  "uv": [192, 128],
-                  "uv_size": [32, 24]
+                  "uv": [96.0, 26.0],
+                  "uv_size": [8.0, 6.0]
                 },
                 "south": {
                   "uv": [90.0, 26.0],
@@ -662,7 +470,7 @@
           ]
         },
         {
-          "name": "port_south_insert",
+          "name": "port_south_connector",
           "pivot": [0, 0, 0],
           "cubes": [
             {
@@ -670,84 +478,20 @@
               "size": [3.0, 3.0, 4],
               "uv": {
                 "down": {
-                  "uv": [128, 0],
-                  "uv_size": [24, 32]
+                  "uv": [90.0, 24.0],
+                  "uv_size": [6.0, 8.0]
                 },
                 "east": {
-                  "uv": [192, 0],
-                  "uv_size": [32, 24]
+                  "uv": [96.0, 26.0],
+                  "uv_size": [8.0, 6.0]
                 },
                 "up": {
-                  "uv": [0, 64],
-                  "uv_size": [24, 32]
-                },
-                "west": {
-                  "uv": [64, 64],
-                  "uv_size": [32, 24]
-                },
-                "north": {
                   "uv": [64.0, 32.0],
-                  "uv_size": [6.0, 6.0]
-                }
-              }
-            }
-          ]
-        },
-        {
-          "name": "port_south_extract",
-          "pivot": [0, 0, 0],
-          "cubes": [
-            {
-              "origin": [-9.5, 6.5, 12],
-              "size": [3.0, 3.0, 4],
-              "uv": {
-                "down": {
-                  "uv": [128, 64],
-                  "uv_size": [24, 32]
-                },
-                "east": {
-                  "uv": [192, 64],
-                  "uv_size": [32, 24]
-                },
-                "up": {
-                  "uv": [0, 128],
-                  "uv_size": [24, 32]
+                  "uv_size": [6.0, 8.0]
                 },
                 "west": {
-                  "uv": [64, 128],
-                  "uv_size": [32, 24]
-                },
-                "north": {
-                  "uv": [64.0, 32.0],
-                  "uv_size": [6.0, 6.0]
-                }
-              }
-            }
-          ]
-        },
-        {
-          "name": "port_south_both",
-          "pivot": [0, 0, 0],
-          "cubes": [
-            {
-              "origin": [-9.5, 6.5, 12],
-              "size": [3.0, 3.0, 4],
-              "uv": {
-                "down": {
-                  "uv": [128, 128],
-                  "uv_size": [24, 32]
-                },
-                "east": {
-                  "uv": [192, 128],
-                  "uv_size": [32, 24]
-                },
-                "up": {
-                  "uv": [0, 192],
-                  "uv_size": [24, 32]
-                },
-                "west": {
-                  "uv": [64, 192],
-                  "uv_size": [32, 24]
+                  "uv": [120.0, 32.0],
+                  "uv_size": [8.0, 6.0]
                 },
                 "north": {
                   "uv": [64.0, 32.0],
@@ -850,7 +594,7 @@
           ]
         },
         {
-          "name": "port_west_insert",
+          "name": "port_west_connector",
           "pivot": [0, 0, 0],
           "cubes": [
             {
@@ -858,84 +602,20 @@
               "size": [4, 3.0, 3.0],
               "uv": {
                 "north": {
-                  "uv": [64, 64],
-                  "uv_size": [32, 24]
+                  "uv": [120.0, 32.0],
+                  "uv_size": [8.0, 6.0]
                 },
                 "down": {
-                  "uv": [64, 64],
-                  "uv_size": [32, 24]
+                  "uv": [120.0, 32.0],
+                  "uv_size": [8.0, 6.0]
                 },
                 "south": {
-                  "uv": [192, 0],
-                  "uv_size": [32, 24]
-                },
-                "up": {
-                  "uv": [64, 64],
-                  "uv_size": [32, 24]
-                },
-                "east": {
                   "uv": [96.0, 26.0],
-                  "uv_size": [6.0, 6.0]
-                }
-              }
-            }
-          ]
-        },
-        {
-          "name": "port_west_extract",
-          "pivot": [0, 0, 0],
-          "cubes": [
-            {
-              "origin": [-4, 6.5, 6.5],
-              "size": [4, 3.0, 3.0],
-              "uv": {
-                "north": {
-                  "uv": [64, 128],
-                  "uv_size": [32, 24]
-                },
-                "down": {
-                  "uv": [64, 128],
-                  "uv_size": [32, 24]
-                },
-                "south": {
-                  "uv": [192, 64],
-                  "uv_size": [32, 24]
+                  "uv_size": [8.0, 6.0]
                 },
                 "up": {
-                  "uv": [64, 128],
-                  "uv_size": [32, 24]
-                },
-                "east": {
-                  "uv": [96.0, 26.0],
-                  "uv_size": [6.0, 6.0]
-                }
-              }
-            }
-          ]
-        },
-        {
-          "name": "port_west_both",
-          "pivot": [0, 0, 0],
-          "cubes": [
-            {
-              "origin": [-4, 6.5, 6.5],
-              "size": [4, 3.0, 3.0],
-              "uv": {
-                "north": {
-                  "uv": [64, 192],
-                  "uv_size": [32, 24]
-                },
-                "down": {
-                  "uv": [64, 192],
-                  "uv_size": [32, 24]
-                },
-                "south": {
-                  "uv": [192, 128],
-                  "uv_size": [32, 24]
-                },
-                "up": {
-                  "uv": [64, 192],
-                  "uv_size": [32, 24]
+                  "uv": [120.0, 32.0],
+                  "uv_size": [8.0, 6.0]
                 },
                 "east": {
                   "uv": [96.0, 26.0],
@@ -1038,7 +718,7 @@
           ]
         },
         {
-          "name": "port_east_insert",
+          "name": "port_east_connector",
           "pivot": [0, 0, 0],
           "cubes": [
             {
@@ -1046,88 +726,1272 @@
               "size": [4, 3.0, 3.0],
               "uv": {
                 "north": {
-                  "uv": [192, 0],
-                  "uv_size": [32, 24]
+                  "uv": [96.0, 26.0],
+                  "uv_size": [8.0, 6.0]
                 },
                 "up": {
-                  "uv": [192, 0],
-                  "uv_size": [32, 24]
+                  "uv": [96.0, 26.0],
+                  "uv_size": [8.0, 6.0]
                 },
+                "south": {
+                  "uv": [120.0, 32.0],
+                  "uv_size": [8.0, 6.0]
+                },
+                "down": {
+                  "uv": [96.0, 26.0],
+                  "uv_size": [8.0, 6.0]
+                },
+                "west": {
+                  "uv": [122.0, 32.0],
+                  "uv_size": [6.0, 6.0]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.conduit_arrow_down_insert",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "down_insert_single",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.5, 0, 6.4598],
+              "size": [3.0, 3, 0.04],
+              "uv": {
+                "north": {
+                  "uv": [0, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 0, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
+                "east": {
+                  "uv": [0, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 0, 9.5002],
+              "size": [3.0, 3, 0.04],
+              "uv": {
+                "south": {
+                  "uv": [0, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 0, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
+                "west": {
+                  "uv": [0, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "down_insert_dual",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.5, 0, 6.4598],
+              "size": [3.0, 3, 0.04],
+              "uv": {
+                "north": {
+                  "uv": [0, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 0, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
+                "east": {
+                  "uv": [0, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 0, 9.5002],
+              "size": [3.0, 3, 0.04],
+              "uv": {
+                "south": {
+                  "uv": [0, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 0, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
+                "west": {
+                  "uv": [0, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.conduit_arrow_down_extract",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "down_extract_single",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.5, 0, 6.4598],
+              "size": [3.0, 3, 0.04],
+              "uv": {
+                "north": {
+                  "uv": [0, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 0, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
+                "east": {
+                  "uv": [0, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 0, 9.5002],
+              "size": [3.0, 3, 0.04],
+              "uv": {
+                "south": {
+                  "uv": [0, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 0, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
+                "west": {
+                  "uv": [0, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "down_extract_dual",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.5, 0, 6.4598],
+              "size": [3.0, 3, 0.04],
+              "uv": {
+                "north": {
+                  "uv": [0, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 0, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
+                "east": {
+                  "uv": [0, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 0, 9.5002],
+              "size": [3.0, 3, 0.04],
+              "uv": {
+                "south": {
+                  "uv": [0, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 0, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
+                "west": {
+                  "uv": [0, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.conduit_arrow_up_insert",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "up_insert_single",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.5, 13, 6.4598],
+              "size": [3.0, 3, 0.04],
+              "uv": {
+                "north": {
+                  "uv": [64, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 13, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
+                "west": {
+                  "uv": [64, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 13, 9.5002],
+              "size": [3.0, 3, 0.04],
+              "uv": {
+                "south": {
+                  "uv": [64, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 13, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
+                "east": {
+                  "uv": [64, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "up_insert_dual",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.5, 13, 6.4598],
+              "size": [3.0, 3, 0.04],
+              "uv": {
+                "north": {
+                  "uv": [64, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 13, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
+                "west": {
+                  "uv": [64, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 13, 9.5002],
+              "size": [3.0, 3, 0.04],
+              "uv": {
                 "south": {
                   "uv": [64, 64],
-                  "uv_size": [32, 24]
-                },
-                "down": {
-                  "uv": [192, 0],
-                  "uv_size": [32, 24]
-                },
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 13, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
+                "east": {
+                  "uv": [64, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.conduit_arrow_up_extract",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "up_extract_single",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.5, 13, 6.4598],
+              "size": [3.0, 3, 0.04],
+              "uv": {
+                "north": {
+                  "uv": [64, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 13, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
                 "west": {
-                  "uv": [122.0, 32.0],
-                  "uv_size": [6.0, 6.0]
+                  "uv": [64, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 13, 9.5002],
+              "size": [3.0, 3, 0.04],
+              "uv": {
+                "south": {
+                  "uv": [64, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 13, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
+                "east": {
+                  "uv": [64, 32],
+                  "uv_size": [24, 24]
                 }
               }
             }
           ]
         },
         {
-          "name": "port_east_extract",
+          "name": "up_extract_dual",
           "pivot": [0, 0, 0],
           "cubes": [
             {
-              "origin": [-16, 6.5, 6.5],
-              "size": [4, 3.0, 3.0],
+              "origin": [-9.5, 13, 6.4598],
+              "size": [3.0, 3, 0.04],
               "uv": {
                 "north": {
-                  "uv": [192, 64],
-                  "uv_size": [32, 24]
-                },
-                "up": {
-                  "uv": [192, 64],
-                  "uv_size": [32, 24]
-                },
-                "south": {
-                  "uv": [64, 128],
-                  "uv_size": [32, 24]
-                },
-                "down": {
-                  "uv": [192, 64],
-                  "uv_size": [32, 24]
-                },
+                  "uv": [64, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 13, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
                 "west": {
-                  "uv": [122.0, 32.0],
-                  "uv_size": [6.0, 6.0]
+                  "uv": [64, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 13, 9.5002],
+              "size": [3.0, 3, 0.04],
+              "uv": {
+                "south": {
+                  "uv": [64, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 13, 6.5],
+              "size": [0.04, 3, 3.0],
+              "uv": {
+                "east": {
+                  "uv": [64, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.conduit_arrow_north_insert",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "north_insert_single",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.5, 9.5002, 0],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "up": {
+                  "uv": [0, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 6.5, 0],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "east": {
+                  "uv": [96, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 6.4598, 0],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "down": {
+                  "uv": [64, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 6.5, 0],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "west": {
+                  "uv": [32, 0],
+                  "uv_size": [24, 24]
                 }
               }
             }
           ]
         },
         {
-          "name": "port_east_both",
+          "name": "north_insert_dual",
           "pivot": [0, 0, 0],
           "cubes": [
             {
-              "origin": [-16, 6.5, 6.5],
-              "size": [4, 3.0, 3.0],
+              "origin": [-9.5, 9.5002, 0],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "up": {
+                  "uv": [0, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 6.5, 0],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "east": {
+                  "uv": [96, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 6.4598, 0],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "down": {
+                  "uv": [64, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 6.5, 0],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "west": {
+                  "uv": [32, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.conduit_arrow_north_extract",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "north_extract_single",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.5, 9.5002, 0],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "up": {
+                  "uv": [0, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 6.5, 0],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "east": {
+                  "uv": [96, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 6.4598, 0],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "down": {
+                  "uv": [64, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 6.5, 0],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "west": {
+                  "uv": [32, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "north_extract_dual",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.5, 9.5002, 0],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "up": {
+                  "uv": [0, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 6.5, 0],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "east": {
+                  "uv": [96, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 6.4598, 0],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "down": {
+                  "uv": [64, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 6.5, 0],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "west": {
+                  "uv": [32, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.conduit_arrow_south_insert",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "south_insert_single",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.5, 6.4598, 13],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "down": {
+                  "uv": [0, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 6.5, 13],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "east": {
+                  "uv": [32, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 9.5002, 13],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "up": {
+                  "uv": [64, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 6.5, 13],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "west": {
+                  "uv": [96, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "south_insert_dual",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.5, 6.4598, 13],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "down": {
+                  "uv": [0, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 6.5, 13],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "east": {
+                  "uv": [32, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 9.5002, 13],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "up": {
+                  "uv": [64, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 6.5, 13],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "west": {
+                  "uv": [96, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.conduit_arrow_south_extract",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "south_extract_single",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.5, 6.4598, 13],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "down": {
+                  "uv": [0, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 6.5, 13],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "east": {
+                  "uv": [32, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 9.5002, 13],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "up": {
+                  "uv": [64, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 6.5, 13],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "west": {
+                  "uv": [96, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "south_extract_dual",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-9.5, 6.4598, 13],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "down": {
+                  "uv": [0, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5402, 6.5, 13],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "east": {
+                  "uv": [32, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-9.5, 9.5002, 13],
+              "size": [3.0, 0.04, 3],
+              "uv": {
+                "up": {
+                  "uv": [64, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-6.4998, 6.5, 13],
+              "size": [0.04, 3.0, 3],
+              "uv": {
+                "west": {
+                  "uv": [96, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.conduit_arrow_west_insert",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "west_insert_single",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-3, 6.5, 6.4598],
+              "size": [3, 3.0, 0.04],
               "uv": {
                 "north": {
-                  "uv": [192, 128],
-                  "uv_size": [32, 24]
-                },
-                "up": {
-                  "uv": [192, 128],
-                  "uv_size": [32, 24]
-                },
-                "south": {
-                  "uv": [64, 192],
-                  "uv_size": [32, 24]
-                },
+                  "uv": [96, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-3, 6.4598, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
                 "down": {
-                  "uv": [192, 128],
-                  "uv_size": [32, 24]
-                },
-                "west": {
-                  "uv": [122.0, 32.0],
-                  "uv_size": [6.0, 6.0]
+                  "uv": [96, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-3, 6.5, 9.5002],
+              "size": [3, 3.0, 0.04],
+              "uv": {
+                "south": {
+                  "uv": [32, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-3, 9.5002, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
+                "up": {
+                  "uv": [96, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "west_insert_dual",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-3, 6.5, 6.4598],
+              "size": [3, 3.0, 0.04],
+              "uv": {
+                "north": {
+                  "uv": [96, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-3, 6.4598, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
+                "down": {
+                  "uv": [96, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-3, 6.5, 9.5002],
+              "size": [3, 3.0, 0.04],
+              "uv": {
+                "south": {
+                  "uv": [32, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-3, 9.5002, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
+                "up": {
+                  "uv": [96, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.conduit_arrow_west_extract",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "west_extract_single",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-3, 6.5, 6.4598],
+              "size": [3, 3.0, 0.04],
+              "uv": {
+                "north": {
+                  "uv": [96, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-3, 6.4598, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
+                "down": {
+                  "uv": [96, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-3, 6.5, 9.5002],
+              "size": [3, 3.0, 0.04],
+              "uv": {
+                "south": {
+                  "uv": [32, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-3, 9.5002, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
+                "up": {
+                  "uv": [96, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "west_extract_dual",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-3, 6.5, 6.4598],
+              "size": [3, 3.0, 0.04],
+              "uv": {
+                "north": {
+                  "uv": [96, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-3, 6.4598, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
+                "down": {
+                  "uv": [96, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-3, 6.5, 9.5002],
+              "size": [3, 3.0, 0.04],
+              "uv": {
+                "south": {
+                  "uv": [32, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-3, 9.5002, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
+                "up": {
+                  "uv": [96, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.conduit_arrow_east_insert",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "east_insert_single",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-16, 6.5, 6.4598],
+              "size": [3, 3.0, 0.04],
+              "uv": {
+                "north": {
+                  "uv": [32, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-16, 9.5002, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
+                "up": {
+                  "uv": [32, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-16, 6.5, 9.5002],
+              "size": [3, 3.0, 0.04],
+              "uv": {
+                "south": {
+                  "uv": [96, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-16, 6.4598, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
+                "down": {
+                  "uv": [32, 0],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "east_insert_dual",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-16, 6.5, 6.4598],
+              "size": [3, 3.0, 0.04],
+              "uv": {
+                "north": {
+                  "uv": [32, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-16, 9.5002, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
+                "up": {
+                  "uv": [32, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-16, 6.5, 9.5002],
+              "size": [3, 3.0, 0.04],
+              "uv": {
+                "south": {
+                  "uv": [96, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-16, 6.4598, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
+                "down": {
+                  "uv": [32, 64],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.conduit_arrow_east_extract",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "east_extract_single",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-16, 6.5, 6.4598],
+              "size": [3, 3.0, 0.04],
+              "uv": {
+                "north": {
+                  "uv": [32, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-16, 9.5002, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
+                "up": {
+                  "uv": [32, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-16, 6.5, 9.5002],
+              "size": [3, 3.0, 0.04],
+              "uv": {
+                "south": {
+                  "uv": [96, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-16, 6.4598, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
+                "down": {
+                  "uv": [32, 32],
+                  "uv_size": [24, 24]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "east_extract_dual",
+          "pivot": [0, 0, 0],
+          "cubes": [
+            {
+              "origin": [-16, 6.5, 6.4598],
+              "size": [3, 3.0, 0.04],
+              "uv": {
+                "north": {
+                  "uv": [32, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-16, 9.5002, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
+                "up": {
+                  "uv": [32, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-16, 6.5, 9.5002],
+              "size": [3, 3.0, 0.04],
+              "uv": {
+                "south": {
+                  "uv": [96, 96],
+                  "uv_size": [24, 24]
+                }
+              }
+            },
+            {
+              "origin": [-16, 6.4598, 6.5],
+              "size": [3, 0.04, 3.0],
+              "uv": {
+                "down": {
+                  "uv": [32, 96],
+                  "uv_size": [24, 24]
                 }
               }
             }

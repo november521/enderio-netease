@@ -7,18 +7,84 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/enderio_conduit_ports"
+        "default": "textures/entity/enderio_conduit_ports",
+        "green": "textures/entity/conduit_arrows/green",
+        "brown": "textures/entity/conduit_arrows/brown",
+        "blue": "textures/entity/conduit_arrows/blue",
+        "purple": "textures/entity/conduit_arrows/purple",
+        "cyan": "textures/entity/conduit_arrows/cyan",
+        "light_gray": "textures/entity/conduit_arrows/light_gray",
+        "gray": "textures/entity/conduit_arrows/gray",
+        "pink": "textures/entity/conduit_arrows/pink",
+        "lime": "textures/entity/conduit_arrows/lime",
+        "yellow": "textures/entity/conduit_arrows/yellow",
+        "light_blue": "textures/entity/conduit_arrows/light_blue",
+        "magenta": "textures/entity/conduit_arrows/magenta",
+        "orange": "textures/entity/conduit_arrows/orange",
+        "white": "textures/entity/conduit_arrows/white",
+        "black": "textures/entity/conduit_arrows/black",
+        "red": "textures/entity/conduit_arrows/red"
       },
       "geometry": {
-        "default": "geometry.enderio.conduit_ports"
+        "default": "geometry.enderio.conduit_ports",
+        "down_insert": "geometry.enderio.conduit_arrow_down_insert",
+        "down_extract": "geometry.enderio.conduit_arrow_down_extract",
+        "up_insert": "geometry.enderio.conduit_arrow_up_insert",
+        "up_extract": "geometry.enderio.conduit_arrow_up_extract",
+        "north_insert": "geometry.enderio.conduit_arrow_north_insert",
+        "north_extract": "geometry.enderio.conduit_arrow_north_extract",
+        "south_insert": "geometry.enderio.conduit_arrow_south_insert",
+        "south_extract": "geometry.enderio.conduit_arrow_south_extract",
+        "west_insert": "geometry.enderio.conduit_arrow_west_insert",
+        "west_extract": "geometry.enderio.conduit_arrow_west_extract",
+        "east_insert": "geometry.enderio.conduit_arrow_east_insert",
+        "east_extract": "geometry.enderio.conduit_arrow_east_extract"
       },
       "scripts": {
         "initialize": [
-          "variable.enderio_ports = 0.0;"
+          "variable.enderio_ports = 0.0;",
+          "variable.enderio_insert_colors = 0.0;",
+          "variable.enderio_extract_colors = 0.0;"
         ]
       },
       "render_controllers": [
-        "controller.render.enderio.conduit_ports"
+        "controller.render.enderio.conduit_ports",
+        {
+          "controller.render.enderio.conduit_arrow_down_insert": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 1.0 || math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 3.0"
+        },
+        {
+          "controller.render.enderio.conduit_arrow_down_extract": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 2.0 || math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 3.0"
+        },
+        {
+          "controller.render.enderio.conduit_arrow_up_insert": "math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) == 1.0 || math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) == 3.0"
+        },
+        {
+          "controller.render.enderio.conduit_arrow_up_extract": "math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) == 2.0 || math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) == 3.0"
+        },
+        {
+          "controller.render.enderio.conduit_arrow_north_insert": "math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) == 1.0 || math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) == 3.0"
+        },
+        {
+          "controller.render.enderio.conduit_arrow_north_extract": "math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) == 2.0 || math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) == 3.0"
+        },
+        {
+          "controller.render.enderio.conduit_arrow_south_insert": "math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) == 1.0 || math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) == 3.0"
+        },
+        {
+          "controller.render.enderio.conduit_arrow_south_extract": "math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) == 2.0 || math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) == 3.0"
+        },
+        {
+          "controller.render.enderio.conduit_arrow_west_insert": "math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) == 1.0 || math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) == 3.0"
+        },
+        {
+          "controller.render.enderio.conduit_arrow_west_extract": "math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) == 2.0 || math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) == 3.0"
+        },
+        {
+          "controller.render.enderio.conduit_arrow_east_insert": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 1.0 || math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 3.0"
+        },
+        {
+          "controller.render.enderio.conduit_arrow_east_extract": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 3.0"
+        }
       ]
     }
   }

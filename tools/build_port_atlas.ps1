@@ -5,13 +5,24 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
-$atlas = [Drawing.Bitmap]::new(256, 256, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
 $tile = 64
-$pixelsPerUnit = 8
+$baseAtlas = [Drawing.Bitmap]::new(256, 256, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
+
+# Java 1.21.1 DyeColor#getTextureDiffuseColor, as used by ConduitFacadeColor.
+$dyeColors = @{
+    white = 0xF9FFFE; orange = 0xF9801D; magenta = 0xC74EBD; light_blue = 0x3AB3DA
+    yellow = 0xFED83D; lime = 0x80C71F; pink = 0xF38BAA; gray = 0x474F52
+    light_gray = 0x9D9D97; cyan = 0x169C9C; purple = 0x8932B8; blue = 0x3C44AA
+    brown = 0x835432; green = 0x5E7C16; red = 0xB02E26; black = 0x1D1D21
+}
 
 function Copy-TextureRegion {
     param([Drawing.Bitmap]$Source, [Drawing.Bitmap]$Target, [double[]]$UV,
-          [int]$Left, [int]$Top, [int]$Width, [int]$Height)
+          [int]$Left, [int]$Top, [int]$Width, [int]$Height, [int]$Tint = 0xFFFFFF)
+
+    $red = ($Tint -shr 16) -band 255
+    $green = ($Tint -shr 8) -band 255
+    $blue = $Tint -band 255
 
     for ($v = 0; $v -lt $Height; $v++) {
         $sourceY = [int][Math]::Floor(($UV[1] + ($UV[3] - $UV[1]) * $v / $Height) * $Source.Height / 16)
@@ -19,19 +30,23 @@ function Copy-TextureRegion {
             $sourceX = [int][Math]::Floor(($UV[0] + ($UV[2] - $UV[0]) * $u / $Width) * $Source.Width / 16)
             $pixel = $Source.GetPixel($sourceX, $sourceY)
             if ($pixel.A -ne 0) {
-                $Target.SetPixel($Left + $u, $Top + $v, $pixel)
+                $tinted = [Drawing.Color]::FromArgb($pixel.A,
+                    [int][Math]::Floor($pixel.R * $red / 255),
+                    [int][Math]::Floor($pixel.G * $green / 255),
+                    [int][Math]::Floor($pixel.B * $blue / 255))
+                $Target.SetPixel($Left + $u, $Top + $v, $tinted)
             }
         }
     }
 }
 
 function Copy-RotatedPatch {
-    param([Drawing.Bitmap]$Patch, [int]$Turns, [int]$Left, [int]$Top)
+    param([Drawing.Bitmap]$Patch, [Drawing.Bitmap]$Target, [int]$Turns, [int]$Left, [int]$Top, [int]$Tint = 0xFFFFFF)
 
     $rotated = $Patch.Clone()
     try {
         $rotated.RotateFlip([Drawing.RotateFlipType]$Turns)
-        Copy-TextureRegion $rotated $atlas @(0, 0, 16, 16) $Left $Top $rotated.Width $rotated.Height
+        Copy-TextureRegion $rotated $Target @(0, 0, 16, 16) $Left $Top $rotated.Width $rotated.Height $Tint
     } finally {
         $rotated.Dispose()
     }
@@ -40,7 +55,7 @@ function Copy-RotatedPatch {
 try {
     $arm = [Drawing.Bitmap]::new((Join-Path $Resources 'textures/blocks/conduit_bundle.png'))
     try {
-        Copy-TextureRegion $arm $atlas @(0, 0, 16, 16) 0 0 $tile $tile
+        Copy-TextureRegion $arm $baseAtlas @(0, 0, 16, 16) 0 0 $tile $tile
     } finally {
         $arm.Dispose()
     }
@@ -53,52 +68,39 @@ try {
         for ($turns = 0; $turns -lt 4; $turns++) {
             $left = $tile + ($turns % 2) * $connector.Width
             $top = [int][Math]::Floor($turns / 2) * $connector.Height
-            Copy-RotatedPatch $connector $turns $left $top
-        }
-
-        $bodyModel = Get-Content -Raw -LiteralPath (Join-Path $Upstream 'models/block/conduit_connection_box.json') | ConvertFrom-Json
-        $body = $bodyModel.elements[0]
-        $width = [int](($body.to[0] - $body.from[0]) * $pixelsPerUnit)
-        $height = [int](($body.to[1] - $body.from[1]) * $pixelsPerUnit)
-        $tileIndex = 2
-        foreach ($mode in @('input', 'output', 'in_out')) {
-            $patch = [Drawing.Bitmap]::new($width, $height, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
-            try {
-                # All four lateral faces in these upstream models share the north face's layout.
-                Copy-TextureRegion $connector $patch $body.faces.north.uv 0 0 $width $height
-                $modelFile = Join-Path $Upstream ("models/block/io/{0}.json" -f $mode)
-                $model = Get-Content -Raw -LiteralPath $modelFile | ConvertFrom-Json
-                foreach ($element in $model.elements) {
-                    $face = $element.faces.north
-                    if ($null -eq $face) { continue }
-                    $texture = $model.textures.($face.texture.Substring(1)).Split(':')[1]
-                    $sprite = [Drawing.Bitmap]::new((Join-Path $Upstream ("textures/{0}.png" -f $texture)))
-                    try {
-                        $left = [int](($element.from[0] - $body.from[0]) * $pixelsPerUnit)
-                        $top = [int](($body.to[1] - $element.to[1]) * $pixelsPerUnit)
-                        $spriteWidth = [int](($element.to[0] - $element.from[0]) * $pixelsPerUnit)
-                        $spriteHeight = [int](($element.to[1] - $element.from[1]) * $pixelsPerUnit)
-                        Copy-TextureRegion $sprite $patch $face.uv $left $top $spriteWidth $spriteHeight
-                    } finally {
-                        $sprite.Dispose()
-                    }
-                }
-                for ($turns = 0; $turns -lt 4; $turns++) {
-                    $left = ($tileIndex % 4) * $tile
-                    $top = [int][Math]::Floor($tileIndex / 4) * $tile
-                    Copy-RotatedPatch $patch $turns $left $top
-                    $tileIndex++
-                }
-            } finally {
-                $patch.Dispose()
-            }
+            Copy-RotatedPatch $connector $baseAtlas $turns $left $top
         }
     } finally {
         $connector.Dispose()
     }
     $directory = Join-Path $Resources 'textures/entity'
     New-Item -ItemType Directory -Path $directory -Force | Out-Null
-    $atlas.Save((Join-Path $directory 'enderio_conduit_ports.png'), [Drawing.Imaging.ImageFormat]::Png)
+    $baseAtlas.Save((Join-Path $directory 'enderio_conduit_ports.png'), [Drawing.Imaging.ImageFormat]::Png)
 } finally {
-    $atlas.Dispose()
+    $baseAtlas.Dispose()
+}
+
+$arrowDirectory = Join-Path $directory 'conduit_arrows'
+New-Item -ItemType Directory -Path $arrowDirectory -Force | Out-Null
+$glyphs = @('item_conduit_in', 'item_conduit_out', 'item_conduit_in_out_in', 'item_conduit_in_out_out')
+foreach ($dye in $dyeColors.GetEnumerator()) {
+    $atlas = [Drawing.Bitmap]::new(128, 128, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    try {
+        for ($row = 0; $row -lt $glyphs.Length; $row++) {
+            $source = [Drawing.Bitmap]::new((Join-Path $Upstream ('textures/block/' + $glyphs[$row] + '.png')))
+            try {
+                if ($source.Width -ne 24 -or $source.Height -ne 24) {
+                    throw "Unexpected glyph size for $($glyphs[$row])."
+                }
+                for ($turns = 0; $turns -lt 4; $turns++) {
+                    Copy-RotatedPatch $source $atlas $turns ($turns * 32) ($row * 32) $dye.Value
+                }
+            } finally {
+                $source.Dispose()
+            }
+        }
+        $atlas.Save((Join-Path $arrowDirectory ($dye.Key + '.png')), [Drawing.Imaging.ImageFormat]::Png)
+    } finally {
+        $atlas.Dispose()
+    }
 }

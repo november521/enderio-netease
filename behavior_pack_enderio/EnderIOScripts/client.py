@@ -19,6 +19,7 @@ class EnderIOClient(ClientSystem):
             ("OnLocalPlayerStopLoading", self.display, self.display.on_world_ready),
             ("ModBlockEntityLoadedClientEvent", self.display, self.display.on_model_loaded),
             ("ChunkAcquireDiscardedClientEvent", self.display, self.display.on_chunk_unloaded),
+            ("DimensionChangeClientEvent", self.display, self.display.on_dimension_changed),
             ("OnScriptTickClient", self.display, self.display.on_tick),
             ("RightClickBeforeClientEvent", self.display, self.display.on_right_click),
         )
@@ -47,6 +48,7 @@ class EnderIOClient(ClientSystem):
             clientApi.PushScreen("enderio", "conduit_port", args)
 
     def Destroy(self):
+        self.display.actors.shutdown()
         for event, receiver, handler in self.listeners:
             self.UnListenForEvent(self.engine[0], self.engine[1], event, receiver, handler)
         self.UnListenForEvent("enderio", "server", "ConduitPortState", self, self.show_port)

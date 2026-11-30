@@ -1,7 +1,6 @@
 from EnderIOScripts.conduits.bundle import BUNDLE_BLOCK_ID
-from EnderIOScripts.conduits.ports import (
-    EXTRACT, FACES, INSERT, adjacent, choose_port, is_plate_hit, port_mode,
-)
+from EnderIOScripts.conduits.item_config import item_config_change, read_item_config
+from EnderIOScripts.conduits.ports import FACES, adjacent, choose_port, is_plate_hit, port_mode
 
 
 class PortMenu(object):
@@ -66,11 +65,9 @@ class PortMenu(object):
 
     def send_state(self, player, sides, open_screen=False):
         serial, _, _, face = self.sessions[player]
-        mode = port_mode(sides, face)
-        self.server.NotifyToClient(player, "ConduitPortState", {
-            "session": serial, "face": FACES[face], "open": open_screen,
-            "insert": bool(mode & INSERT), "extract": bool(mode & EXTRACT),
-        })
+        state = read_item_config(sides.get(FACES[face], {}))
+        state.update(session=serial, face=FACES[face], open=open_screen)
+        self.server.NotifyToClient(player, "ConduitPortState", state)
 
     def on_action(self, args):
         player = args.get("__id__")
@@ -84,15 +81,19 @@ class PortMenu(object):
         if option == "close":
             self.sessions.pop(player, None)
             return
-        enabled = args.get("enabled")
-        if option not in ("insert", "extract") or type(enabled) is not bool:
-            return
         _, dimension, position, face = session
-        if (self.server.read_item_sides(dimension, position) is None
-                or not self.can_edit(player, dimension, position, face)):
+        sides = self.server.read_item_sides(dimension, position)
+        if sides is None or not self.can_edit(player, dimension, position, face):
             self.close(player)
             return
-        sides = self.server.set_port_option(dimension, position, face, option, enabled)
+        value = args.get("value", args.get("enabled"))
+        change = item_config_change(sides.get(FACES[face], {}), option, value)
+        if change is None:
+            return
+        sides = self.server.set_item_port_field(dimension, position, face, *change)
+        if sides is None:
+            self.close(player)
+            return
         for viewer, other in self.sessions.items():
             if other[1:] == session[1:]:
                 self.send_state(viewer, sides)
