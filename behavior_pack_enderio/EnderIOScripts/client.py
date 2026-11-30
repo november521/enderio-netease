@@ -19,7 +19,9 @@ class EnderIOClient(ClientSystem):
             ("OnLocalPlayerStopLoading", self.display, self.display.on_world_ready),
             ("ModBlockEntityLoadedClientEvent", self.display, self.display.on_model_loaded),
             ("ChunkAcquireDiscardedClientEvent", self.display, self.display.on_chunk_unloaded),
+            ("DimensionChangeClientEvent", self.display, self.display.on_dimension_changed),
             ("OnScriptTickClient", self.display, self.display.on_tick),
+            ("GameRenderTickEvent", self, self.on_render_tick),
             ("RightClickBeforeClientEvent", self.display, self.display.on_right_click),
         )
         # The SDK looks up the handler by name on its registered receiver.
@@ -46,7 +48,12 @@ class EnderIOClient(ClientSystem):
         elif self.ready and self.panel is None and args.get("open"):
             clientApi.PushScreen("enderio", "conduit_port", args)
 
+    def on_render_tick(self, args=None):
+        if self.panel is not None:
+            self.panel.on_render_tick()
+
     def Destroy(self):
+        self.display.actors.shutdown()
         for event, receiver, handler in self.listeners:
             self.UnListenForEvent(self.engine[0], self.engine[1], event, receiver, handler)
         self.UnListenForEvent("enderio", "server", "ConduitPortState", self, self.show_port)

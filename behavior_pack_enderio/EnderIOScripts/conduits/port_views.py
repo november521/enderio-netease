@@ -1,11 +1,20 @@
 from collections import defaultdict
 
+from EnderIOScripts.conduits.item_config import CHANNELS
 from EnderIOScripts.conduits.ports import FACES
 
 
 APPEARANCE_EVENT = "ConduitPortAppearance"
 INTEREST_EVENT = "ConduitPortInterest"
 PORT_VARIABLE = "variable.enderio_ports"
+INSERT_COLOR_VARIABLE = "variable.enderio_insert_colors"
+EXTRACT_COLOR_VARIABLE = "variable.enderio_extract_colors"
+ARMS_VARIABLE = "variable.enderio_arms"
+PORT_RENDER_VARIABLES = (PORT_VARIABLE, INSERT_COLOR_VARIABLE, EXTRACT_COLOR_VARIABLE, ARMS_VARIABLE)
+PORT_ACTOR_QUERIES = tuple(name.replace("variable.", "query.mod.") for name in PORT_RENDER_VARIABLES)
+PORT_ACTOR_ID = "enderio:conduit_port_visual"
+EMPTY_APPEARANCE = (0, 0, 0, 0)
+CHANNEL_IDS = {channel: index for index, channel in enumerate(CHANNELS)}
 REACH = 8
 
 
@@ -15,6 +24,17 @@ def chunk_key(dimension, position):
 
 def encode_modes(modes):
     return sum(mode << (face * 2) for face, mode in enumerate(modes))
+
+
+def encode_channels(channels):
+    # Six 4-bit values fit exactly in a single Molang float.
+    return sum(CHANNEL_IDS[channel] << (face * 4) for face, channel in enumerate(channels) if channel is not None)
+
+
+def appearance_row(position, appearance):
+    if appearance[3]:
+        return list(position) + list(appearance)
+    return list(position) + list(appearance[:3] if any(appearance[1:3]) else appearance[:1])
 
 
 def face_mode(mask, face):
@@ -29,21 +49,22 @@ class PortViews(object):
         self.subscriptions = defaultdict(set)
         self.reported_port = False
 
-    def publish(self, dimension, position, mask):
+    def publish(self, dimension, position, mask, insert_colors=0, extract_colors=0, arms=0):
         chunk = chunk_key(dimension, position)
-        current = self.chunks.get(chunk, {}).get(position, 0)
-        if mask == current:
+        appearance = (mask, insert_colors, extract_colors, arms)
+        current = self.chunks.get(chunk, {}).get(position, EMPTY_APPEARANCE)
+        if appearance == current:
             return
-        if mask:
-            self.chunks[chunk][position] = mask
-            if not self.reported_port:
+        if mask or arms:
+            self.chunks[chunk][position] = appearance
+            if mask and not self.reported_port:
                 self.reported_port = True
                 print("[EnderIO] item port found: {} {} mask={}".format(chunk, position, mask))
         else:
             del self.chunks[chunk][position]
             if not self.chunks[chunk]:
                 del self.chunks[chunk]
-        update = {"chunk": list(chunk), "ports": [list(position) + [mask]]}
+        update = {"chunk": list(chunk), "ports": [appearance_row(position, appearance)]}
         for player in self.watchers.get(chunk, ()):
             if self.server.factory.CreateDimension(player).GetPlayerDimensionId() == dimension:
                 self.server.NotifyToClient(player, APPEARANCE_EVENT, update)
@@ -52,7 +73,8 @@ class PortViews(object):
         if not 0 <= face < len(FACES):
             return 0
         chunk = chunk_key(dimension, position)
-        return face_mode(self.chunks.get(chunk, {}).get(position, 0), face)
+        appearance = self.chunks.get(chunk, {}).get(position, EMPTY_APPEARANCE)
+        return face_mode(appearance[0], face)
 
     def on_interest(self, args):
         player = args.get("__id__")
@@ -79,7 +101,7 @@ class PortViews(object):
                 self.unsubscribe(player, old)
         self.subscriptions[player].add(chunk)
         self.watchers[chunk].add(player)
-        ports = [list(position) + [mask] for position, mask in self.chunks.get(chunk, {}).items()]
+        ports = [appearance_row(position, appearance) for position, appearance in self.chunks.get(chunk, {}).items()]
         self.server.NotifyToClient(player, APPEARANCE_EVENT, {"chunk": list(chunk), "ports": ports, "snapshot": True})
 
     def unsubscribe(self, player, chunk):

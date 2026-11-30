@@ -16,73 +16,604 @@
           "port_down_plate": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) > 0.0"
         },
         {
-          "port_down_insert": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 1.0"
-        },
-        {
-          "port_down_extract": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 2.0"
-        },
-        {
-          "port_down_both": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 3.0"
+          "port_down_connector": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) > 0.0"
         },
         {
           "port_up_plate": "math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) > 0.0"
         },
         {
-          "port_up_insert": "math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) == 1.0"
-        },
-        {
-          "port_up_extract": "math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) == 2.0"
-        },
-        {
-          "port_up_both": "math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) == 3.0"
+          "port_up_connector": "math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) > 0.0"
         },
         {
           "port_north_plate": "math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) > 0.0"
         },
         {
-          "port_north_insert": "math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) == 1.0"
-        },
-        {
-          "port_north_extract": "math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) == 2.0"
-        },
-        {
-          "port_north_both": "math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) == 3.0"
+          "port_north_connector": "math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) > 0.0"
         },
         {
           "port_south_plate": "math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) > 0.0"
         },
         {
-          "port_south_insert": "math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) == 1.0"
-        },
-        {
-          "port_south_extract": "math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) == 2.0"
-        },
-        {
-          "port_south_both": "math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) == 3.0"
+          "port_south_connector": "math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) > 0.0"
         },
         {
           "port_west_plate": "math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) > 0.0"
         },
         {
-          "port_west_insert": "math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) == 1.0"
-        },
-        {
-          "port_west_extract": "math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) == 2.0"
-        },
-        {
-          "port_west_both": "math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) == 3.0"
+          "port_west_connector": "math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) > 0.0"
         },
         {
           "port_east_plate": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) > 0.0"
         },
         {
-          "port_east_insert": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 1.0"
+          "port_east_connector": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) > 0.0"
+        }
+      ]
+    },
+    "controller.render.enderio.conduit_arms": {
+      "geometry": "Geometry.arms",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.arm_frames": [
+            "Texture.arm_frame_00",
+            "Texture.arm_frame_01",
+            "Texture.arm_frame_02",
+            "Texture.arm_frame_03",
+            "Texture.arm_frame_04",
+            "Texture.arm_frame_05",
+            "Texture.arm_frame_06",
+            "Texture.arm_frame_07",
+            "Texture.arm_frame_08",
+            "Texture.arm_frame_09",
+            "Texture.arm_frame_10",
+            "Texture.arm_frame_11",
+            "Texture.arm_frame_12",
+            "Texture.arm_frame_13",
+            "Texture.arm_frame_14",
+            "Texture.arm_frame_15",
+            "Texture.arm_frame_16",
+            "Texture.arm_frame_17",
+            "Texture.arm_frame_18",
+            "Texture.arm_frame_19",
+            "Texture.arm_frame_18",
+            "Texture.arm_frame_17",
+            "Texture.arm_frame_16",
+            "Texture.arm_frame_15",
+            "Texture.arm_frame_14",
+            "Texture.arm_frame_13",
+            "Texture.arm_frame_12",
+            "Texture.arm_frame_11",
+            "Texture.arm_frame_10",
+            "Texture.arm_frame_09",
+            "Texture.arm_frame_08",
+            "Texture.arm_frame_07",
+            "Texture.arm_frame_06",
+            "Texture.arm_frame_05",
+            "Texture.arm_frame_04",
+            "Texture.arm_frame_03",
+            "Texture.arm_frame_02",
+            "Texture.arm_frame_01"
+          ]
+        }
+      },
+      "textures": [
+        "Array.arm_frames[math.mod(math.floor(query.time_stamp / 2.0), 38.0)]"
+      ],
+      "part_visibility": [
+        {
+          "arm_down": "math.mod(math.floor(variable.enderio_arms / 1.0), 2.0) > 0.0"
         },
         {
-          "port_east_extract": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 2.0"
+          "arm_up": "math.mod(math.floor(variable.enderio_arms / 2.0), 2.0) > 0.0"
         },
         {
-          "port_east_both": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 3.0"
+          "arm_north": "math.mod(math.floor(variable.enderio_arms / 4.0), 2.0) > 0.0"
+        },
+        {
+          "arm_south": "math.mod(math.floor(variable.enderio_arms / 8.0), 2.0) > 0.0"
+        },
+        {
+          "arm_west": "math.mod(math.floor(variable.enderio_arms / 16.0), 2.0) > 0.0"
+        },
+        {
+          "arm_east": "math.mod(math.floor(variable.enderio_arms / 32.0), 2.0) > 0.0"
+        }
+      ]
+    },
+    "controller.render.enderio.conduit_arrow_down_insert": {
+      "geometry": "Geometry.down_insert",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.channel": [
+            "Texture.green",
+            "Texture.brown",
+            "Texture.blue",
+            "Texture.purple",
+            "Texture.cyan",
+            "Texture.light_gray",
+            "Texture.gray",
+            "Texture.pink",
+            "Texture.lime",
+            "Texture.yellow",
+            "Texture.light_blue",
+            "Texture.magenta",
+            "Texture.orange",
+            "Texture.white",
+            "Texture.black",
+            "Texture.red"
+          ]
+        }
+      },
+      "textures": [
+        "Array.channel[math.mod(math.floor(variable.enderio_insert_colors / 1.0), 16.0)]"
+      ],
+      "part_visibility": [
+        {
+          "down_insert_single": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 1.0"
+        },
+        {
+          "down_insert_dual": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 3.0"
+        }
+      ]
+    },
+    "controller.render.enderio.conduit_arrow_down_extract": {
+      "geometry": "Geometry.down_extract",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.channel": [
+            "Texture.green",
+            "Texture.brown",
+            "Texture.blue",
+            "Texture.purple",
+            "Texture.cyan",
+            "Texture.light_gray",
+            "Texture.gray",
+            "Texture.pink",
+            "Texture.lime",
+            "Texture.yellow",
+            "Texture.light_blue",
+            "Texture.magenta",
+            "Texture.orange",
+            "Texture.white",
+            "Texture.black",
+            "Texture.red"
+          ]
+        }
+      },
+      "textures": [
+        "Array.channel[math.mod(math.floor(variable.enderio_extract_colors / 1.0), 16.0)]"
+      ],
+      "part_visibility": [
+        {
+          "down_extract_single": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 2.0"
+        },
+        {
+          "down_extract_dual": "math.mod(math.floor(variable.enderio_ports / 1.0), 4.0) == 3.0"
+        }
+      ]
+    },
+    "controller.render.enderio.conduit_arrow_up_insert": {
+      "geometry": "Geometry.up_insert",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.channel": [
+            "Texture.green",
+            "Texture.brown",
+            "Texture.blue",
+            "Texture.purple",
+            "Texture.cyan",
+            "Texture.light_gray",
+            "Texture.gray",
+            "Texture.pink",
+            "Texture.lime",
+            "Texture.yellow",
+            "Texture.light_blue",
+            "Texture.magenta",
+            "Texture.orange",
+            "Texture.white",
+            "Texture.black",
+            "Texture.red"
+          ]
+        }
+      },
+      "textures": [
+        "Array.channel[math.mod(math.floor(variable.enderio_insert_colors / 16.0), 16.0)]"
+      ],
+      "part_visibility": [
+        {
+          "up_insert_single": "math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) == 1.0"
+        },
+        {
+          "up_insert_dual": "math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) == 3.0"
+        }
+      ]
+    },
+    "controller.render.enderio.conduit_arrow_up_extract": {
+      "geometry": "Geometry.up_extract",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.channel": [
+            "Texture.green",
+            "Texture.brown",
+            "Texture.blue",
+            "Texture.purple",
+            "Texture.cyan",
+            "Texture.light_gray",
+            "Texture.gray",
+            "Texture.pink",
+            "Texture.lime",
+            "Texture.yellow",
+            "Texture.light_blue",
+            "Texture.magenta",
+            "Texture.orange",
+            "Texture.white",
+            "Texture.black",
+            "Texture.red"
+          ]
+        }
+      },
+      "textures": [
+        "Array.channel[math.mod(math.floor(variable.enderio_extract_colors / 16.0), 16.0)]"
+      ],
+      "part_visibility": [
+        {
+          "up_extract_single": "math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) == 2.0"
+        },
+        {
+          "up_extract_dual": "math.mod(math.floor(variable.enderio_ports / 4.0), 4.0) == 3.0"
+        }
+      ]
+    },
+    "controller.render.enderio.conduit_arrow_north_insert": {
+      "geometry": "Geometry.north_insert",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.channel": [
+            "Texture.green",
+            "Texture.brown",
+            "Texture.blue",
+            "Texture.purple",
+            "Texture.cyan",
+            "Texture.light_gray",
+            "Texture.gray",
+            "Texture.pink",
+            "Texture.lime",
+            "Texture.yellow",
+            "Texture.light_blue",
+            "Texture.magenta",
+            "Texture.orange",
+            "Texture.white",
+            "Texture.black",
+            "Texture.red"
+          ]
+        }
+      },
+      "textures": [
+        "Array.channel[math.mod(math.floor(variable.enderio_insert_colors / 256.0), 16.0)]"
+      ],
+      "part_visibility": [
+        {
+          "north_insert_single": "math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) == 1.0"
+        },
+        {
+          "north_insert_dual": "math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) == 3.0"
+        }
+      ]
+    },
+    "controller.render.enderio.conduit_arrow_north_extract": {
+      "geometry": "Geometry.north_extract",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.channel": [
+            "Texture.green",
+            "Texture.brown",
+            "Texture.blue",
+            "Texture.purple",
+            "Texture.cyan",
+            "Texture.light_gray",
+            "Texture.gray",
+            "Texture.pink",
+            "Texture.lime",
+            "Texture.yellow",
+            "Texture.light_blue",
+            "Texture.magenta",
+            "Texture.orange",
+            "Texture.white",
+            "Texture.black",
+            "Texture.red"
+          ]
+        }
+      },
+      "textures": [
+        "Array.channel[math.mod(math.floor(variable.enderio_extract_colors / 256.0), 16.0)]"
+      ],
+      "part_visibility": [
+        {
+          "north_extract_single": "math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) == 2.0"
+        },
+        {
+          "north_extract_dual": "math.mod(math.floor(variable.enderio_ports / 16.0), 4.0) == 3.0"
+        }
+      ]
+    },
+    "controller.render.enderio.conduit_arrow_south_insert": {
+      "geometry": "Geometry.south_insert",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.channel": [
+            "Texture.green",
+            "Texture.brown",
+            "Texture.blue",
+            "Texture.purple",
+            "Texture.cyan",
+            "Texture.light_gray",
+            "Texture.gray",
+            "Texture.pink",
+            "Texture.lime",
+            "Texture.yellow",
+            "Texture.light_blue",
+            "Texture.magenta",
+            "Texture.orange",
+            "Texture.white",
+            "Texture.black",
+            "Texture.red"
+          ]
+        }
+      },
+      "textures": [
+        "Array.channel[math.mod(math.floor(variable.enderio_insert_colors / 4096.0), 16.0)]"
+      ],
+      "part_visibility": [
+        {
+          "south_insert_single": "math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) == 1.0"
+        },
+        {
+          "south_insert_dual": "math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) == 3.0"
+        }
+      ]
+    },
+    "controller.render.enderio.conduit_arrow_south_extract": {
+      "geometry": "Geometry.south_extract",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.channel": [
+            "Texture.green",
+            "Texture.brown",
+            "Texture.blue",
+            "Texture.purple",
+            "Texture.cyan",
+            "Texture.light_gray",
+            "Texture.gray",
+            "Texture.pink",
+            "Texture.lime",
+            "Texture.yellow",
+            "Texture.light_blue",
+            "Texture.magenta",
+            "Texture.orange",
+            "Texture.white",
+            "Texture.black",
+            "Texture.red"
+          ]
+        }
+      },
+      "textures": [
+        "Array.channel[math.mod(math.floor(variable.enderio_extract_colors / 4096.0), 16.0)]"
+      ],
+      "part_visibility": [
+        {
+          "south_extract_single": "math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) == 2.0"
+        },
+        {
+          "south_extract_dual": "math.mod(math.floor(variable.enderio_ports / 64.0), 4.0) == 3.0"
+        }
+      ]
+    },
+    "controller.render.enderio.conduit_arrow_west_insert": {
+      "geometry": "Geometry.west_insert",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.channel": [
+            "Texture.green",
+            "Texture.brown",
+            "Texture.blue",
+            "Texture.purple",
+            "Texture.cyan",
+            "Texture.light_gray",
+            "Texture.gray",
+            "Texture.pink",
+            "Texture.lime",
+            "Texture.yellow",
+            "Texture.light_blue",
+            "Texture.magenta",
+            "Texture.orange",
+            "Texture.white",
+            "Texture.black",
+            "Texture.red"
+          ]
+        }
+      },
+      "textures": [
+        "Array.channel[math.mod(math.floor(variable.enderio_insert_colors / 65536.0), 16.0)]"
+      ],
+      "part_visibility": [
+        {
+          "west_insert_single": "math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) == 1.0"
+        },
+        {
+          "west_insert_dual": "math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) == 3.0"
+        }
+      ]
+    },
+    "controller.render.enderio.conduit_arrow_west_extract": {
+      "geometry": "Geometry.west_extract",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.channel": [
+            "Texture.green",
+            "Texture.brown",
+            "Texture.blue",
+            "Texture.purple",
+            "Texture.cyan",
+            "Texture.light_gray",
+            "Texture.gray",
+            "Texture.pink",
+            "Texture.lime",
+            "Texture.yellow",
+            "Texture.light_blue",
+            "Texture.magenta",
+            "Texture.orange",
+            "Texture.white",
+            "Texture.black",
+            "Texture.red"
+          ]
+        }
+      },
+      "textures": [
+        "Array.channel[math.mod(math.floor(variable.enderio_extract_colors / 65536.0), 16.0)]"
+      ],
+      "part_visibility": [
+        {
+          "west_extract_single": "math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) == 2.0"
+        },
+        {
+          "west_extract_dual": "math.mod(math.floor(variable.enderio_ports / 256.0), 4.0) == 3.0"
+        }
+      ]
+    },
+    "controller.render.enderio.conduit_arrow_east_insert": {
+      "geometry": "Geometry.east_insert",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.channel": [
+            "Texture.green",
+            "Texture.brown",
+            "Texture.blue",
+            "Texture.purple",
+            "Texture.cyan",
+            "Texture.light_gray",
+            "Texture.gray",
+            "Texture.pink",
+            "Texture.lime",
+            "Texture.yellow",
+            "Texture.light_blue",
+            "Texture.magenta",
+            "Texture.orange",
+            "Texture.white",
+            "Texture.black",
+            "Texture.red"
+          ]
+        }
+      },
+      "textures": [
+        "Array.channel[math.mod(math.floor(variable.enderio_insert_colors / 1048576.0), 16.0)]"
+      ],
+      "part_visibility": [
+        {
+          "east_insert_single": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 1.0"
+        },
+        {
+          "east_insert_dual": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 3.0"
+        }
+      ]
+    },
+    "controller.render.enderio.conduit_arrow_east_extract": {
+      "geometry": "Geometry.east_extract",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.channel": [
+            "Texture.green",
+            "Texture.brown",
+            "Texture.blue",
+            "Texture.purple",
+            "Texture.cyan",
+            "Texture.light_gray",
+            "Texture.gray",
+            "Texture.pink",
+            "Texture.lime",
+            "Texture.yellow",
+            "Texture.light_blue",
+            "Texture.magenta",
+            "Texture.orange",
+            "Texture.white",
+            "Texture.black",
+            "Texture.red"
+          ]
+        }
+      },
+      "textures": [
+        "Array.channel[math.mod(math.floor(variable.enderio_extract_colors / 1048576.0), 16.0)]"
+      ],
+      "part_visibility": [
+        {
+          "east_extract_single": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 2.0"
+        },
+        {
+          "east_extract_dual": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 3.0"
         }
       ]
     }

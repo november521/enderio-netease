@@ -4,7 +4,11 @@ import mod.client.extraClientApi as clientApi
 
 from EnderIOScripts.conduits.bundle import BUNDLE_BLOCK_ID
 from EnderIOScripts.conduits.picking import pick_port
-from EnderIOScripts.conduits.port_views import INTEREST_EVENT, PORT_VARIABLE, REACH, chunk_key
+from EnderIOScripts.conduits.port_views import (
+    ARMS_VARIABLE, EMPTY_APPEARANCE, EXTRACT_COLOR_VARIABLE, INSERT_COLOR_VARIABLE, INTEREST_EVENT, PORT_VARIABLE,
+    REACH, chunk_key,
+)
+from EnderIOScripts.port_actors import PortActors
 
 
 class PortDisplay(object):
@@ -14,15 +18,18 @@ class PortDisplay(object):
         self.camera = factory.CreateCamera(level)
         self.blocks = factory.CreateBlockInfo(level)
         self.game = factory.CreateGame(level)
+        self.actors = PortActors(client, factory, level)
         self.chunks = {}
         self.interest = set()
         self.rendered = set()
         self.pending = {}
+        self.fallback = set()
         self.retry_ticks = 0
         self.world_ready = False
         self.reported = set()
 
     def on_world_ready(self, args):
+        self.actors.start()
         self.world_ready = True
 
     def on_model_loaded(self, args):
@@ -34,21 +41,32 @@ class PortDisplay(object):
         if chunk not in self.chunks:
             self.chunks[chunk] = {}
             self.interest.add(chunk)
-        self.rendered.discard((chunk, position))
-        mask = self.chunks[chunk].get(position, 0)
-        if mask:
-            self.apply(chunk, position, mask)
+        appearance = self.chunks[chunk].get(position)
+        if appearance is not None and ((chunk, position) not in self.rendered or (chunk, position) in self.fallback):
+            self.apply(chunk, position, appearance)
 
     def on_chunk_unloaded(self, args):
-        key = (args["dimension"], args["chunkPosX"], args["chunkPosZ"])
+        self.drop_chunk((args["dimension"], args["chunkPosX"], args["chunkPosZ"]))
+
+    def on_dimension_changed(self, args):
+        if args["playerId"] == clientApi.GetLocalPlayerId():
+            for chunk in list(self.chunks):
+                if chunk[0] == args["fromDimensionId"]:
+                    self.drop_chunk(chunk)
+
+    def drop_chunk(self, key):
         cells = self.chunks.pop(key, None)
         if cells is not None:
             subscribed = key not in self.interest
             self.interest.discard(key)
             for position in cells:
-                self.rendered.discard((key, position))
+                entry = (key, position)
+                self.actors.remove(entry)
+                self.rendered.discard(entry)
+                self.fallback.discard(entry)
             for entry in list(self.pending):
                 if entry[0] == key:
+                    self.fallback.discard(entry)
                     del self.pending[entry]
             if subscribed:
                 self.client.NotifyToServer(INTEREST_EVENT, {"chunk": list(key), "leave": True})
@@ -58,33 +76,55 @@ class PortDisplay(object):
         cells = self.chunks.get(chunk)
         if cells is None:
             return
-        received = {tuple(row[:3]): row[3] for row in args["ports"]}
+        received = {tuple(row[:3]): tuple(row[3:]) + EMPTY_APPEARANCE[len(row) - 3:] for row in args["ports"]}
         if args.get("snapshot"):
             for old in set(cells) - set(received):
-                received[old] = 0
-        for position, mask in received.items():
-            if mask:
-                cells[position] = mask
+                received[old] = EMPTY_APPEARANCE
+        for position, appearance in received.items():
+            if appearance[0] or appearance[3]:
+                cells[position] = appearance
             else:
                 cells.pop(position, None)
-            self.apply(chunk, position, mask)
+            self.apply(chunk, position, appearance)
 
-    def apply(self, chunk, position, mask, retries=5):
+    def apply(self, chunk, position, appearance, retries=5):
         entry = (chunk, position)
-        if not mask:
-            self.rendered.discard(entry)
-        if chunk[0] == self.game.GetCurrentDimension() and self.blocks.SetBlockEntityMolangValue(
-                position, PORT_VARIABLE, float(mask)):
-            self.pending.pop(entry, None)
-            if mask:
+        self.rendered.discard(entry)
+        if chunk[0] != self.game.GetCurrentDimension():
+            return
+        mask, insert_colors, extract_colors, arms = appearance
+        visible = mask or arms
+        if visible and entry not in self.fallback and self.actors.enabled:
+            if self.actors.update(entry, appearance):
                 self.rendered.add(entry)
-                self.report("Molang set", chunk, position, mask)
-        elif retries:
-            self.pending[entry] = (mask, retries)
-        else:
-            self.pending.pop(entry, None)
-            if mask:
-                self.report("render setup failed", chunk, position, mask)
+                self.pending.pop(entry, None)
+                self.report("client actor ready", chunk, position, mask)
+                return
+            if retries:
+                self.pending[entry] = (appearance, retries)
+                return
+            self.report("client actor unavailable; using block renderer", chunk, position, mask)
+            retries = 5
+
+        self.actors.remove(entry)
+        if visible or entry in self.fallback:
+            variables = ((INSERT_COLOR_VARIABLE, insert_colors), (EXTRACT_COLOR_VARIABLE, extract_colors),
+                         (PORT_VARIABLE, mask), (ARMS_VARIABLE, arms))
+            self.fallback.add(entry)
+            if not all(self.blocks.SetBlockEntityMolangValue(position, variable, float(value))
+                       for variable, value in variables):
+                if retries:
+                    self.pending[entry] = (appearance, retries)
+                else:
+                    self.pending.pop(entry, None)
+                    self.report("render setup failed", chunk, position, mask)
+                return
+            if visible:
+                self.rendered.add(entry)
+                self.report("block renderer ready", chunk, position, mask)
+            else:
+                self.fallback.discard(entry)
+        self.pending.pop(entry, None)
 
     def report(self, stage, chunk, position, mask):
         if stage not in self.reported:
@@ -102,16 +142,12 @@ class PortDisplay(object):
             self.retry_ticks = (self.retry_ticks + 1) % 5
             if not self.retry_ticks:
                 dimension = self.game.GetCurrentDimension()
-                for (chunk, position), (mask, retries) in list(self.pending.items()):
+                for (chunk, position), (appearance, retries) in list(self.pending.items()):
                     if chunk[0] == dimension:
-                        self.apply(chunk, position, mask, retries - 1)
+                        self.apply(chunk, position, appearance, retries - 1)
 
     def on_right_click(self, args):
         if args.get("cancel") or not self.client.ready or self.client.panel is not None:
-            return
-        player = clientApi.GetLocalPlayerId()
-        held = self.factory.CreateItem(player).GetCarriedItem() or {}
-        if held.get("newItemName", held.get("itemName", "minecraft:air")) != "minecraft:air":
             return
         origin, forward = self.camera.GetPosition(), self.camera.GetForward()
         if origin is None or forward is None:
@@ -130,11 +166,17 @@ class PortDisplay(object):
         dimension = self.game.GetCurrentDimension()
         x0, z0 = int(floor(origin[0] - limit)) // 16, int(floor(origin[2] - limit)) // 16
         x1, z1 = int(floor(origin[0] + limit)) // 16, int(floor(origin[2] + limit)) // 16
-        cells = (entry for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)
-                 for entry in self.chunks.get((dimension, x, z), {}).items()
-                 if ((dimension, x, z), entry[0]) in self.rendered)
+        cells = ((position, appearance[0]) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)
+                 for position, appearance in self.chunks.get((dimension, x, z), {}).items()
+                 if appearance[0] and ((dimension, x, z), position) in self.rendered)
         picked = pick_port(origin, direction, cells, limit)
-        if picked is not None:
-            position, face = picked
-            args["cancel"] = True
-            self.client.NotifyToServer("ConduitPortAction", {"option": "open", "position": list(position), "face": face})
+        if picked is None:
+            return
+        player = clientApi.GetLocalPlayerId()
+        held = self.factory.CreateItem(player).GetCarriedItem() or {}
+        if (held.get("newItemName", held.get("itemName", "minecraft:air")) != "minecraft:air"
+                and self.factory.CreatePlayer(player).isSneaking()):
+            return
+        position, face = picked
+        args["cancel"] = True
+        self.client.NotifyToServer("ConduitPortAction", {"option": "open", "position": list(position), "face": face})

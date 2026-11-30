@@ -1,12 +1,12 @@
 from copy import deepcopy
 
 from EnderIOScripts.conduits.bundle import ITEM_PART
+from EnderIOScripts.conduits.item_config import DEFAULT_ITEM_CONFIG
 
 
 # NetEase Facing order. Adjacent pairs are opposite faces.
 FACES = ("down", "up", "north", "south", "west", "east")
 OFFSETS = ((0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1), (-1, 0, 0), (1, 0, 0))
-STATE_KEYS = tuple("enderio:connected_" + face for face in FACES)
 # Vanilla blocks that need to be opted in to the SDK's block-use events.
 VANILLA_PORT_USE_BLOCKS = ("minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel",
                            "minecraft:shulker_box", "minecraft:undyed_shulker_box") + tuple(
@@ -19,7 +19,6 @@ VANILLA_PORT_USE_BLOCKS = ("minecraft:chest", "minecraft:trapped_chest", "minecr
 )
 INSERT = 1
 EXTRACT = 2
-CONDUIT = 1
 
 
 def adjacent(position, face):
@@ -34,12 +33,13 @@ def item_sides(bundle):
 
 def port_mode(sides, face):
     config = sides.get(FACES[face], {})
-    return (INSERT if config.get("insert", False) else 0) | (EXTRACT if config.get("extract", True) else 0)
+    return ((INSERT if config.get("insert", DEFAULT_ITEM_CONFIG["insert"]) else 0)
+            | (EXTRACT if config.get("extract", DEFAULT_ITEM_CONFIG["extract"]) else 0))
 
 
-def change_side(bundle, face, option, enabled):
+def change_item_side(bundle, face, field, value):
     updated = deepcopy(bundle)
-    item_sides(updated).setdefault(FACES[face], {})[option] = enabled
+    item_sides(updated).setdefault(FACES[face], {})[field] = value
     return updated
 
 

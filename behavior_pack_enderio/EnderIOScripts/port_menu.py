@@ -1,7 +1,6 @@
 from EnderIOScripts.conduits.bundle import BUNDLE_BLOCK_ID
-from EnderIOScripts.conduits.ports import (
-    EXTRACT, FACES, INSERT, adjacent, choose_port, is_plate_hit, port_mode,
-)
+from EnderIOScripts.conduits.item_config import item_config_change, read_item_config
+from EnderIOScripts.conduits.ports import FACES, adjacent, choose_port, is_plate_hit, port_mode
 
 
 class PortMenu(object):
@@ -14,11 +13,13 @@ class PortMenu(object):
         block = args["blockName"]
         if args.get("cancel"):
             return
-        item = args.get("itemDict") or {}
-        if item.get("newItemName", item.get("itemName", "minecraft:air")) != "minecraft:air":
-            return
         face = args["face"]
         if face not in range(len(FACES)):
+            return
+        item = args.get("itemDict") or {}
+        holding_item = item.get("newItemName", item.get("itemName", "minecraft:air")) != "minecraft:air"
+        if holding_item and block == BUNDLE_BLOCK_ID:
+            # The nearest-side shortcut is for empty-hand access to hidden ports.
             return
         player = args["playerId"]
         dimension = args["dimensionId"]
@@ -43,6 +44,8 @@ class PortMenu(object):
 
         if not self.can_edit(player, dimension, position, face):
             return
+        if holding_item and self.server.factory.CreatePlayer(player).isSneaking():
+            return
         args["cancel"] = True
         self.open(player, dimension, position, face, sides)
 
@@ -64,13 +67,15 @@ class PortMenu(object):
         return abilities.get("opencontainers", False) and self.server.item_port(
             dimension, adjacent(position, face), face ^ 1) is not None
 
-    def send_state(self, player, sides, open_screen=False):
+    def send_state(self, player, sides, open_screen=False, request_id=None, rejected=False):
         serial, _, _, face = self.sessions[player]
-        mode = port_mode(sides, face)
-        self.server.NotifyToClient(player, "ConduitPortState", {
-            "session": serial, "face": FACES[face], "open": open_screen,
-            "insert": bool(mode & INSERT), "extract": bool(mode & EXTRACT),
-        })
+        state = read_item_config(sides.get(FACES[face], {}))
+        state.update(session=serial, face=FACES[face], open=open_screen)
+        if request_id is not None:
+            state["request_id"] = request_id
+            if rejected:
+                state["rejected"] = True
+        self.server.NotifyToClient(player, "ConduitPortState", state)
 
     def on_action(self, args):
         player = args.get("__id__")
@@ -84,18 +89,32 @@ class PortMenu(object):
         if option == "close":
             self.sessions.pop(player, None)
             return
-        enabled = args.get("enabled")
-        if option not in ("insert", "extract") or type(enabled) is not bool:
-            return
         _, dimension, position, face = session
-        if (self.server.read_item_sides(dimension, position) is None
-                or not self.can_edit(player, dimension, position, face)):
+        sides = self.server.read_item_sides(dimension, position)
+        if sides is None or not self.can_edit(player, dimension, position, face):
             self.close(player)
             return
-        sides = self.server.set_port_option(dimension, position, face, option, enabled)
+        request_id = args.get("request_id")
+        if type(request_id) is not int or request_id <= 0:
+            request_id = None
+        value = args.get("value", args.get("enabled"))
+        config = read_item_config(sides.get(FACES[face], {}))
+        change = item_config_change(config, option, value)
+        if change is None:
+            if request_id is not None:
+                self.send_state(player, sides, request_id=request_id, rejected=True)
+            return
+        field, updated = change
+        if config[field] == updated:
+            self.send_state(player, sides, request_id=request_id)
+            return
+        sides = self.server.set_item_port_field(dimension, position, face, field, updated)
+        if sides is None:
+            self.close(player)
+            return
         for viewer, other in self.sessions.items():
             if other[1:] == session[1:]:
-                self.send_state(viewer, sides)
+                self.send_state(viewer, sides, request_id=request_id if viewer == player else None)
 
     def open_hit_port(self, player, args):
         position, face = args.get("position"), args.get("face")
@@ -105,8 +124,6 @@ class PortMenu(object):
             return
         position = tuple(position)
         dimension = self.server.factory.CreateDimension(player).GetPlayerDimensionId()
-        if not self.server.port_views.get_mode(dimension, position, face):
-            return
         if not self.can_edit(player, dimension, position, face):
             return
         sides = self.server.read_item_sides(dimension, position)
