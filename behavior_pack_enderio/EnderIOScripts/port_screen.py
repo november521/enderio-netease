@@ -7,10 +7,9 @@ from EnderIOScripts.conduits import redstone_control
 from EnderIOScripts.conduits.item_config import (
     CHANNEL_FIELDS, CHANNELS, EXTRACT_REDSTONE_CONTROL, EXTRACTION_TOGGLES, IO_FIELDS, PRIORITY_STEPS,
 )
+from EnderIOScripts.port_inventory_screen import PortInventoryScreen
 
 
-ScreenNode = clientApi.GetScreenNodeCls()
-ViewBinder = clientApi.GetViewBinderCls()
 CHANNEL_CAPTIONS = {"insert_channel": u"存入频道", "extract_channel": u"提取频道"}
 COLOR_CAPTIONS = {
     "green": u"绿色", "brown": u"棕色", "blue": u"蓝色", "purple": u"紫色",
@@ -34,15 +33,17 @@ TOOLTIP_PADDING = 4
 TOOLTIP_INK_HEIGHT = 9
 TOOLTIP_CURSOR_GAP = 4
 TOOLTIP_PATH = "/tooltip_layer/tooltip"
+TOOLTIP_LINE_PATHS = ("/first_line", "/second_line", "/third_line")
 HOVER_BUTTON_SIZE = 18
 
 
-class ConduitPortScreen(ScreenNode):
-    def __init__(self, namespace, name, params):
-        ScreenNode.__init__(self, namespace, name, params)
+class ConduitPortScreen(object):
+    def __init__(self, client, node, root, params):
+        self.client = client
+        self.node = node
+        self.root = root
         self.state = params
         self.session = params["session"]
-        self.client = None
         self.channel_field = None
         self.palette_picker = "/palette/picker"
         self.palette_view_size = None
@@ -57,22 +58,24 @@ class ConduitPortScreen(ScreenNode):
         self.touch_mode = False
         self.channel_selection = None
         self.redstone_selection = None
-        self.touch_request_id = 0
+        self.request_serial = 0
         self.pending_touch_settings = {}
         self.touch_notice_until = None
+        self.inventory = PortInventoryScreen(self)
 
     def Create(self):
-        self.client = clientApi.GetSystem("enderio", "client")
-        self.client.panel = self
         self.touch_mode = clientApi.GetPlatform() != 0 or clientApi.IsTouchWithMouse()
         if self.touch_mode:
             self.palette_picker = "/palette/touch_picker"
         factory = clientApi.GetEngineCompFactory()
+        player = clientApi.GetLocalPlayerId()
+        self.inventory.create()
         self.game = factory.CreateGame(clientApi.GetLevelId())
         if not self.touch_mode:
-            motion = factory.CreateActorMotion(clientApi.GetLocalPlayerId())
+            motion = factory.CreateActorMotion(player)
             self.read_mouse = getattr(motion, "GetMousePosition", None)
         self.bind_button("/panel/close", self.close)
+        self.bind_button("/panel/filter_editor/close", self.close)
         for name in IO_FIELDS + EXTRACTION_TOGGLES:
             self.bind_button("/panel/options/" + name, self.toggle, tooltip=name in TOGGLE_CAPTIONS)
         for field in CHANNEL_FIELDS:
@@ -81,13 +84,11 @@ class ConduitPortScreen(ScreenNode):
         for channel in CHANNELS:
             self.bind_button("/panel" + self.palette_picker + "/swatches/" + channel, self.select_channel, tooltip=True)
         self.bind_button("/palette_dismiss", self.back)
-        self.bind_button("/panel" + self.palette_picker + "/frame_input", self.keep_picker_open)
         self.bind_button("/panel/options/redstone", self.open_redstone_picker, tooltip=True)
         for mode in redstone_control.MODES:
             self.bind_button("/panel/redstone_picker/" + mode, self.select_redstone_mode, tooltip=True)
         self.bind_button("/panel/redstone_picker/cycle", self.open_redstone_picker, tooltip=True)
         self.bind_button("/panel/redstone_picker/dismiss", self.back)
-        self.bind_button("/panel/redstone_picker/frame_input", self.keep_picker_open)
         self.bind_button("/panel/options/priority_down", self.adjust_priority)
         self.bind_button("/panel/options/priority_up", self.adjust_priority)
         self.bind_button("/panel/options/step", self.cycle_step)
@@ -98,6 +99,9 @@ class ConduitPortScreen(ScreenNode):
 
     def control(self, path):
         return self.GetBaseUIControl("/panel" + path)
+
+    def GetBaseUIControl(self, path):
+        return self.node.GetBaseUIControl(self.root + path)
 
     def bind_button(self, path, callback, tooltip=False):
         button = self.GetBaseUIControl(path).asButton()
@@ -118,6 +122,7 @@ class ConduitPortScreen(ScreenNode):
         previous = self.state
         session_changed = previous["session"] != state["session"]
         self.state = state
+        self.session = state["session"]
 
         def changed(field):
             return initial or session_changed or previous[field] != state[field]
@@ -151,6 +156,7 @@ class ConduitPortScreen(ScreenNode):
             if self.redstone_picker_open and changed(EXTRACT_REDSTONE_CONTROL):
                 self.update_touch_redstone_selection(mode)
             self.confirm_touch_setting()
+        self.inventory.set_state(state, session_changed)
         if self.hovered is not None:
             self.update_tooltip()
 
@@ -184,6 +190,7 @@ class ConduitPortScreen(ScreenNode):
     def Update(self):
         if self.touch_notice_until is not None and time.time() >= self.touch_notice_until:
             self.hide_tooltip()
+        self.inventory.update()
         if self.channel_field is not None:
             view_size = self.GetBaseUIControl("/palette_dismiss").GetSize()
             if view_size != self.palette_view_size:
@@ -208,7 +215,6 @@ class ConduitPortScreen(ScreenNode):
         root = "/panel/touch_redstone_picker"
         for mode in redstone_control.MODES:
             self.bind_button(root + "/" + mode, self.select_redstone_mode)
-        self.bind_button(root + "/frame_input", self.keep_picker_open)
 
     def expand_touch_target(self, path, size, margin):
         button = self.control(path)
@@ -266,8 +272,11 @@ class ConduitPortScreen(ScreenNode):
         self.show_touch_notice(message, control)
 
     def show_touch_notice(self, message, control):
+        self.show_notice(message, "/options/" + control)
+
+    def show_notice(self, message, path):
         width, height = self.draw_tooltip((message,))
-        trigger = self.control("/options/" + control)
+        trigger = self.control(path)
         x, y = trigger.GetGlobalPosition()
         view_width, view_height = self.GetBaseUIControl("/tooltip_layer").GetSize()
         left = max(2, min(x, view_width - width - 2))
@@ -364,7 +373,9 @@ class ConduitPortScreen(ScreenNode):
 
     def update_tooltip(self):
         button = self.hovered.rsplit("/", 1)[-1]
-        if button in TOGGLE_CAPTIONS:
+        if "/filter_slots/" in self.hovered or "/filter_editor/" in self.hovered:
+            lines = self.inventory.tooltip(button)
+        elif button in TOGGLE_CAPTIONS:
             lines = (TOGGLE_CAPTIONS[button] + (u"启用" if self.state[button] else u"禁用"),)
         elif button in CHANNEL_CAPTIONS:
             lines = (CHANNEL_CAPTIONS[button], COLOR_CAPTIONS[self.state[button]])
@@ -374,6 +385,9 @@ class ConduitPortScreen(ScreenNode):
             lines = (u"红石模式", REDSTONE_CAPTIONS[self.state[EXTRACT_REDSTONE_CONTROL]])
         else:
             lines = (REDSTONE_CAPTIONS[button],)
+        if not lines:
+            self.hide_tooltip()
+            return
         self.draw_tooltip(lines)
         self.GetBaseUIControl(TOOLTIP_PATH).SetVisible(True)
 
@@ -385,14 +399,19 @@ class ConduitPortScreen(ScreenNode):
         tooltip = self.GetBaseUIControl(TOOLTIP_PATH)
         tooltip.SetSize((width, height))
         self.GetBaseUIControl(TOOLTIP_PATH + "/background").SetSize((width, height))
-        for index, line_path in enumerate(("/first_line", "/second_line")):
+        item_tip = len(lines) == 3
+        for index, line_path in enumerate(TOOLTIP_LINE_PATHS):
             label = self.GetBaseUIControl(TOOLTIP_PATH + line_path)
             has_line = index < len(lines)
             if has_line:
-                label.SetSize((text_width, TOOLTIP_ROW_STEP))
+                line_width = len(lines[index]) * 9 if item_tip else text_width
+                label.SetSize((line_width, TOOLTIP_ROW_STEP))
                 label.SetPosition((TOOLTIP_PADDING, TOOLTIP_PADDING + index * TOOLTIP_ROW_STEP))
                 text = lines[index]
-                label.asLabel().SetText(text.encode("utf-8") if isinstance("", bytes) else text)
+                text_label = label.asLabel()
+                text_label.SetText(text.encode("utf-8") if isinstance("", bytes) else text)
+                shade = 0.68 if item_tip and index == 1 else 1.0
+                text_label.SetTextColor((shade, shade, shade))
             label.SetVisible(has_line)
         return width, height
 
@@ -408,12 +427,16 @@ class ConduitPortScreen(ScreenNode):
         if self.touch_mode:
             if self.touch_notice_until is not None:
                 self.hide_tooltip()
-            self.touch_request_id += 1
+            request_id = self.next_request_id()
             field = "priority" if option == "priority_step" else option
-            self.pending_touch_settings[field] = (self.touch_request_id, value)
-            self.request(option, value, self.touch_request_id)
+            self.pending_touch_settings[field] = (request_id, value)
+            self.request(option, value, request_id)
         else:
             self.request(option, value)
+
+    def next_request_id(self):
+        self.request_serial += 1
+        return self.request_serial
 
     def toggle(self, args):
         option = args["ButtonPath"].rsplit("/", 1)[-1]
@@ -451,10 +474,6 @@ class ConduitPortScreen(ScreenNode):
             self.back(args)
         self.request_setting(EXTRACT_REDSTONE_CONTROL, mode)
 
-    def keep_picker_open(self, args):
-        # Consume taps between choices without passing them to the settings underneath.
-        pass
-
     def back(self, args):
         self.channel_field = None
         self.redstone_picker_open = False
@@ -476,11 +495,5 @@ class ConduitPortScreen(ScreenNode):
             text += " ×%d" % PRIORITY_STEPS[self.step_index]
         self.label("/options/step/label", text)
 
-    @ViewBinder.binding(ViewBinder.BF_ButtonClickUp, "#enderio_port_close")
     def close(self, args):
-        clientApi.PopScreen()
-
-    def Destroy(self):
-        if self.client is not None and self.client.panel is self:
-            self.client.panel = None
-            self.client.NotifyToServer("ConduitPortAction", {"session": self.session, "option": "close"})
+        clientApi.PopTopUI()

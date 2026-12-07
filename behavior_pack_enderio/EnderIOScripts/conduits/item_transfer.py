@@ -1,5 +1,6 @@
 from collections import OrderedDict
 
+from EnderIOScripts.conduits.item_filter import accepts
 from EnderIOScripts.conduits.item_routing import ordered_destinations
 from EnderIOScripts.conduits.ports import FACES
 
@@ -56,17 +57,21 @@ def endpoint_slots(endpoint, slot_cache):
 def send_items(source, targets, stash, limit, source_slots, cursor, fed_slots, source_keys, slot_cache):
     remaining = limit
     round_robin = cursor is not None
+    extract_filter = source.config.get("extract_filter")
     for source_slot, source_key in source_slots:
         if source_key in fed_slots:
             continue
         offered = source.port.extract(source_slot, remaining, simulate=True)
-        if not offered:
+        if not offered or (extract_filter is not None and not accepts(extract_filter, offered)):
             continue
         offered = dict(offered)
         index = cursor if round_robin and cursor < len(targets) else 0
         for offset in range(len(targets)):
             target_index = (index + offset) % len(targets)
             target = targets[target_index]
+            insert_filter = target.config.get("insert_filter")
+            if insert_filter is not None and not accepts(insert_filter, offered):
+                continue
             moved, abort = move_to_target(source, source_slot, source_key, offered,
                                           (target, endpoint_slots(target, slot_cache)), stash, fed_slots, source_keys)
             remaining -= moved
