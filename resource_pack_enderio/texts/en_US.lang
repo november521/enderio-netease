@@ -1,5 +1,3 @@
-item.enderio:binder_composite.name=粘合胚料
-item.enderio:conduit_binder.name=导管粘合剂
-item.enderio:pulsating_iron_nugget.name=脉冲铁粒
+item.enderio:grains_of_infinity.name=无限粉
 tile.enderio:conduit_bundle.name=物品导管
 item.enderio:basic_item_filter.name=基础物品过滤器

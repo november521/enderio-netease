@@ -5,14 +5,8 @@
     "enderio_basic_item_filter": {
       "textures": "textures/items/basic_item_filter"
     },
-    "enderio_binder_composite": {
-      "textures": "textures/items/binder_composite"
-    },
-    "enderio_conduit_binder": {
-      "textures": "textures/items/conduit_binder"
-    },
-    "enderio_pulsating_iron_nugget": {
-      "textures": "textures/items/pulsating_iron_nugget"
+    "enderio_grains_of_infinity": {
+      "textures": "textures/items/grains_of_infinity"
     }
   }
 }
