@@ -1,0 +1,10 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shaped": {
+    "description": {"identifier": "enderio:basic_item_filter"},
+    "tags": ["crafting_table"],
+    "pattern": [" P ", "PHP", " P "],
+    "key": {"H": {"item": "minecraft:hopper"}, "P": {"item": "minecraft:paper"}},
+    "result": {"item": "enderio:basic_item_filter", "count": 1}
+  }
+}

@@ -2,6 +2,9 @@
   "resource_pack_name": "enderio",
   "texture_name": "atlas.items",
   "texture_data": {
+    "enderio_basic_item_filter": {
+      "textures": "textures/items/basic_item_filter"
+    },
     "enderio_binder_composite": {
       "textures": "textures/items/binder_composite"
     },

@@ -7,6 +7,7 @@ from EnderIOScripts.conduits.bundle import (
     new_bundle,
 )
 from EnderIOScripts.conduits.item_config import CHANNEL_FIELDS, IO_FIELDS, read_item_config
+from EnderIOScripts.conduits.item_filter import FILTER_FIELDS
 from EnderIOScripts.conduits.item_routing import collect_endpoints, connected_bundles
 from EnderIOScripts.conduits.item_transfer import (
     TRANSFER_INTERVAL_SECONDS, ItemRecovery, transfer_component,
@@ -40,6 +41,7 @@ class EnderIOServer(ServerSystem):
         self.chunks = factory.CreateChunkSource(level_id)
         self.pending_ports = set()
         self.loaded_bundles = defaultdict(set)
+        self.installed_filters = {}
         self.port_candidates = OrderedDict()
         self.available_port_faces = {}
         self.sources = set()
@@ -57,6 +59,13 @@ class EnderIOServer(ServerSystem):
             ("ChunkAcquireDiscardedServerEvent", self, self.on_chunk_unloaded),
             ("LoadServerAddonScriptsAfter", self, self.on_addons_loaded),
             ("ServerBlockUseEvent", self.menu, self.menu.on_use),
+            ("PlayerTryPutCustomContainerItemServerEvent", self.menu, self.menu.on_try_put),
+            ("PlayerTryAddCustomContainerItemServerEvent", self.menu, self.menu.on_try_put),
+            ("PlayerTryRemoveCustomContainerItemServerEvent", self.menu, self.menu.on_try_remove),
+            ("PlayerAddCustomContainerItemServerEvent", self.menu, self.menu.on_slot_changed),
+            ("PlayerRemoveCustomContainerItemServerEvent", self.menu, self.menu.on_slot_changed),
+            ("AddServerPlayerEvent", self.menu, self.menu.on_join),
+            ("PlayerIntendLeaveServerEvent", self.menu, self.menu.on_intend_leave),
             ("DelServerPlayerEvent", self, self.on_player_left),
         )
         for event, receiver, handler in self.listeners:
@@ -107,6 +116,20 @@ class EnderIOServer(ServerSystem):
     def has_loaded_bundle(self, dimension, position):
         return position in self.loaded_bundles.get(chunk_key(dimension, position), ())
 
+    def remember_filters(self, dimension, position, sides):
+        location = (dimension, position)
+        filters = {(face, field): saved[field] for face, saved in (sides or {}).items()
+                   for field in FILTER_FIELDS if saved.get(field)}
+        if filters:
+            self.installed_filters[location] = filters
+        else:
+            self.installed_filters.pop(location, None)
+
+    def drop_filters(self, dimension, position, filters):
+        x, y, z = position
+        for stack in filters:
+            self.CreateEngineItemEntity(stack, dimension, (x + 0.5, y + 0.5, z + 0.5))
+
     def set_item_port_field(self, dimension, position, face, field, value):
         data = self.block_entities.GetBlockEntityData(dimension, position)
         bundle = data[BUNDLE_DATA_KEY] if data is not None else None
@@ -117,6 +140,8 @@ class EnderIOServer(ServerSystem):
             return sides
         updated = change_item_side(bundle, face, field, value)
         data[BUNDLE_DATA_KEY] = updated
+        if field in FILTER_FIELDS:
+            self.remember_filters(dimension, position, item_sides(updated))
         location = (dimension, position)
         if field in ("extract", "extract_channel", "round_robin") and location in self.rotation:
             self.rotation[location].pop(face ^ 1, None)
@@ -239,7 +264,9 @@ class EnderIOServer(ServerSystem):
                 if not positions:
                     del self.loaded_bundles[chunk]
             self.forget_ports(dimension, position)
-            self.menu.invalidate(dimension, position)
+            filters = self.installed_filters.pop((dimension, position), {})
+            self.menu.invalidate(dimension, position, filters)
+            self.drop_filters(dimension, position, filters.values())
             self.queue_port_refresh(dimension, position)
 
     def on_neighbor_changed(self, args):
@@ -271,6 +298,7 @@ class EnderIOServer(ServerSystem):
     def on_chunk_unloaded(self, args):
         dimension = args["dimension"]
         for position in self.loaded_bundles.pop((dimension, args["chunkPosX"], args["chunkPosZ"]), ()):
+            self.installed_filters.pop((dimension, position), None)
             self.forget_ports(dimension, position)
             self.menu.invalidate(dimension, position)
         self.queue_chunk_border_refresh(dimension, args["chunkPosX"], args["chunkPosZ"])
@@ -287,6 +315,7 @@ class EnderIOServer(ServerSystem):
         if bundle is None:
             bundle = new_bundle()
             data[BUNDLE_DATA_KEY] = bundle
+        self.remember_filters(dimension, position, item_sides(bundle))
         return bundle
 
     def queue_port_refresh(self, dimension, position):
@@ -359,6 +388,8 @@ class EnderIOServer(ServerSystem):
                                 encode_channels(insert_channels), encode_channels(extract_channels), arms)
 
     def Destroy(self):
+        for player in list(self.menu.sessions):
+            self.menu.clear_session(player)
         if self.transfer_timer is not None:
             self.game.CancelTimer(self.transfer_timer)
             self.transfer_timer = None

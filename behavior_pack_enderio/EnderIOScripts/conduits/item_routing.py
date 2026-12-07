@@ -1,6 +1,7 @@
 from collections import defaultdict, deque, namedtuple
 
 from EnderIOScripts.conduits.item_config import can_extract, read_item_config
+from EnderIOScripts.conduits.item_filter import FILTER_FIELDS, compile_filter
 from EnderIOScripts.conduits.ports import EXTRACT, FACES, INSERT, adjacent
 
 
@@ -38,7 +39,11 @@ def collect_endpoints(bundles, ports_at, has_redstone_signal):
     for position, sides in bundles.items():
         for face, mode, port in ports_at(position, sides):
             target, target_face = adjacent(position, face), face ^ 1
-            config = read_item_config(sides.get(FACES[face], {}))
+            saved = sides.get(FACES[face], {})
+            config = read_item_config(saved)
+            for field in FILTER_FIELDS:
+                if field in saved:
+                    config[field] = compile_filter(saved[field])
             endpoint = ItemEndpoint(position, target, target_face, port, config)
             if mode & EXTRACT and can_extract(config, lambda: signal(position)):
                 sources.append(endpoint)

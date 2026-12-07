@@ -1,0 +1,7 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {"identifier": "enderio:basic_item_filter"},
+    "components": {"minecraft:icon": "enderio_basic_item_filter"}
+  }
+}

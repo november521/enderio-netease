@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 import struct
 import sys
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,6 +52,8 @@ class Engine:
         self.sided_item_ports = {}
         self.use_whitelist = set()
         self.world_data = {}
+        self.player_data = {}
+        self.AddTimer = Mock()
         self.timer = None
         self.player_dimension = 0
         self.player_feet = (8, 64, 8)
@@ -136,10 +138,23 @@ class Engine:
         api.CreateChunkSource = lambda _: self
         api.CreateBlockUseEventWhiteList = lambda _: self
         api.CreateGame = lambda _: self
-        api.CreateExtraData = lambda _: self
+        def extra_data(entity):
+            if entity == "test":
+                return self
+            data = self.player_data.setdefault(entity, {})
+
+            def write(key, value):
+                data[key] = value
+                return True
+
+            return SimpleNamespace(GetExtraData=data.get, SetExtraData=write)
+
+        api.CreateExtraData = extra_data
+        api.CreateItem = lambda _: SimpleNamespace(GetPlayerUIItem=lambda *args: None)
         api.CreateDimension = lambda _: self
         api.CreatePos = lambda _: self
         api.CreatePlayer = lambda _: self
+        self.OpenNeteaseContainer = Mock(return_value=True)
         modules = {
             "mod": ModuleType("mod"),
             "mod.server": ModuleType("mod.server"),
@@ -900,13 +915,184 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.assertTrue(self.server.messages[-1][2]["closed"])
         self.assertEqual(self.server.port_views.get_mode(0, self.route[0], 4), 2)
 
-    def test_setting_acknowledgement_only_identifies_the_initiating_request(self):
+    def test_filter_slots_use_real_items_and_enforce_both_directions_of_transfer(self):
+        self.setup_route()
+        inventory = [None] * 36
+        filter_item = {"newItemName": "enderio:basic_item_filter", "count": 1, "customTips": "named filter"}
+        template = {"newItemName": "minecraft:apple", "count": 5}
+        inventory[:3] = [dict(filter_item, customTips=""), filter_item, template]
+        items = Mock()
+        self.server.game.AddTimer = Mock()
+        native_slots = {}
+        items.GetPlayerUIItem.side_effect = lambda _, slot, *args: native_slots.get(slot)
+
+        def set_native(_, slot, stack, need_back, netease):
+            self.assertTrue(netease)
+            self.assertFalse(need_back)
+            native_slots[slot] = stack
+            return True
+
+        items.SetPlayerUIItem.side_effect = set_native
+        self.server.factory.CreateItem = lambda _: items
+        self.server.CreateEngineItemEntity = Mock(return_value="dropped")
+
+        def act(option, value=None):
+            session = self.server.menu.sessions["player"][0]
+            self.server.events["ConduitPortAction"]({
+                "__id__": "player", "session": session, "option": option,
+                "request_id": 4, "value": value,
+            })
+            return self.server.messages[-1][2]
+
+        def try_put(slot, stack, collection="netease_ui_container"):
+            event = {"playerId": "player", "collectionType": collection, "collectionIndex": slot,
+                     "itemDict": stack, "cancel": False}
+            self.server.events["PlayerTryPutCustomContainerItemServerEvent"](event)
+            return event["cancel"]
+
+        def slot_changed(slot, removed=False):
+            event = "PlayerRemoveCustomContainerItemServerEvent" if removed else "PlayerAddCustomContainerItemServerEvent"
+            self.server.events[event]({
+                "playerId": "player", "collectionType": "netease_ui_container", "collectionIndex": slot,
+            })
+
+        def put_filter(slot, source):
+            self.assertFalse(try_put(slot, inventory[source]))
+            native_slots[slot], inventory[source] = inventory[source], None
+            slot_changed(slot)
+            self.assertIsNotNone(native_slots[slot])
+            return self.server.messages[-1][2]
+
+        def take_filter(slot):
+            event = {"playerId": "player", "collectionType": "netease_ui_container", "collectionIndex": slot}
+            self.server.events["PlayerTryRemoveCustomContainerItemServerEvent"](event)
+            self.assertFalse(event.get("cancel"))
+            cursor = native_slots.pop(slot)
+            slot_changed(slot, removed=True)
+            return cursor
+
+        self.assertTrue(self.click(self.source_pos, 5))
+        self.engine.OpenNeteaseContainer.assert_called_once_with(
+            "enderio_port.conduit_port_screen", "物品导管".encode(), False)
+        self.assertTrue(try_put(43, filter_item))
+        act("ready")
+        self.assertFalse(try_put(43, template, collection="netease_container"))
+        self.assertTrue(try_put(43, template))
+        self.assertEqual(inventory[2], template)
+        self.assertTrue(act("filter_quick_install")["rejected"])
+        items.SetInvItemNum.assert_not_called()
+        self.assertFalse(native_slots)
+        state = put_filter(43, 0)
+        self.assertEqual(state["filters"]["extract_filter"]["samples"], [None] * 9)
+        self.assertIsNone(inventory[0])
+        state = put_filter(44, 1)
+        self.assertIsNotNone(state["filters"]["insert_filter"])
+        self.assertIsNone(inventory[1])
+        inventory[0] = take_filter(44)
+        self.assertEqual(inventory[0]["customTips"], "named filter")
+        act("filter_editor", "extract_filter")
+        self.assertTrue(try_put(43, filter_item))
+        self.assertTrue(try_put(45, template))
+        state = self.server.messages[-1][2]
+        self.assertEqual(state["filters"]["extract_filter"]["samples"][0], ["minecraft:apple", 0])
+        self.assertEqual(inventory[2], template)
+        self.assertTrue(self.click(self.target_pos, 4))
+        self.assertIsNone(native_slots.get(43))
+        self.change("extract", False)
+        self.change("insert", True)
+        act("ready")
+        state = put_filter(44, 0)
+        self.assertIsNotNone(state["filters"]["insert_filter"])
+        act("filter_editor", "insert_filter")
+        self.assertTrue(try_put(53, template))
+        self.assertEqual(self.server.messages[-1][2]["filters"]["insert_filter"]["samples"][8], ["minecraft:apple", 0])
+        state = act("filter_clear", {"field": "insert_filter", "sample": 8})
+        self.assertIsNone(state["filters"]["insert_filter"]["samples"][8])
+        self.assertTrue(try_put(53, template))
+        act("filter_mode", {"field": "insert_filter", "deny": True})
+        self.source.inventory[1] = {"newItemName": "minecraft:bread", "count": 8}
+        self.engine.timer()
+        self.assertEqual((self.source.total(), self.target.total()), (18, 60))
+        act("filter_mode", {"field": "insert_filter", "deny": False})
+        self.engine.timer()
+        self.assertEqual((self.source.total(), self.target.total()), (8, 70))
+
+        act("filter_editor")
+        inventory[:] = [template] * 36
+        cursor = take_filter(44)
+        self.assertIsNone(self.server.messages[-1][2]["filters"]["insert_filter"])
+        self.assertEqual(cursor["customTips"], "named filter")
+        self.assertIn("minecraft:apple", cursor["extraId"])
+        self.assertEqual(inventory, [template] * 36)
+        items.SpawnItemToPlayerInv.assert_not_called()
+        inventory[13] = cursor
+
+        _, dimension, position, face = self.server.menu.sessions["player"]
+        sides = self.server.read_item_sides(dimension, position)
+        self.server.menu.open("observer", dimension, position, face, sides)
+        self.assertEqual(self.server.messages[-1], ("observer", "ConduitPortState", {"busy": True}))
+        self.assertNotIn("observer", self.server.menu.sessions)
+
+        # Move into the other slot and close before the completion event. The close
+        # handler commits it and clears the actual native slot exactly once.
+        self.assertFalse(try_put(43, inventory[13]))
+        native_slots[43], inventory[13] = inventory[13], None
+        act("close")
+        self.assertIsNone(native_slots[43])
+        self.assertTrue(self.click(self.target_pos, 4))
+        act("ready")
+        self.assertEqual(native_slots[43], cursor)
+        self.assertIsNone(native_slots.get(44))
+        self.server.events["PlayerIntendLeaveServerEvent"]({"playerId": "player"})
+        self.assertIsNone(native_slots[43])
+        self.assertNotIn("player", self.server.menu.sessions)
+
+        self.assertTrue(self.click(self.target_pos, 4))
+        act("ready")
+        self.server.events["DelServerPlayerEvent"]({"id": "player"})
+        self.assertEqual(native_slots[43], cursor)
+        native_slots[44] = template
+        self.server.events["AddServerPlayerEvent"]({"id": "player"})
+        self.assertIsNone(native_slots[43])
+        self.assertEqual(native_slots.pop(44), template)
+        self.assertTrue(self.click(self.target_pos, 4))
+        act("ready")
+        self.assertEqual(native_slots[43], cursor)
+
+        # Break the open bundle between the engine move and the completion callback.
+        # A filter already on the cursor is not dropped; a newly installed one is.
+        self.server.events["PlayerTryRemoveCustomContainerItemServerEvent"]({
+            "playerId": "player", "collectionType": "netease_ui_container", "collectionIndex": 43,
+        })
+        self.assertEqual(native_slots.pop(43), cursor)
+        self.assertFalse(try_put(44, filter_item))
+        native_slots[44] = filter_item
+        self.remove(0, self.route[-1])
+        self.server.CreateEngineItemEntity.assert_called_once()
+        self.assertEqual(self.server.CreateEngineItemEntity.call_args.args[0], filter_item)
+        self.assertIsNone(native_slots[44])
+        self.server.CreateEngineItemEntity.reset_mock()
+
+        self.server.on_chunk_unloaded(chunk_event(0, self.route[0], []))
+        self.server.CreateEngineItemEntity.assert_not_called()
+        self.server.on_chunk_loaded(chunk_event(0, self.route[0], self.route))
+        self.server.Update()
+        self.remove(0, self.route[0])
+        self.server.CreateEngineItemEntity.assert_called_once()
+        dropped, dimension, _ = self.server.CreateEngineItemEntity.call_args.args
+        self.assertEqual(dimension, 0)
+        self.assertIn("minecraft:apple", dropped["extraId"])
+        self.assertIn("白名单".encode(), dropped["customTips"])
+
+    def test_setting_acknowledgement_and_exclusive_port_sessions(self):
         self.setup_route()
         position = self.route[0]
         self.assertTrue(self.click(self.source_pos, 5))
         session = self.server.messages[-1][2]["session"]
         sides = self.server.read_item_sides(0, position)
-        self.server.menu.open("observer", 0, position, 4, sides)
+        self.assertTrue(self.server.menu.open("observer", 0, position, 4, sides))
+        self.assertNotIn("observer", self.server.menu.sessions)
+        self.assertEqual(self.server.messages[-1][2], {"busy": True})
         action = self.server.events["ConduitPortAction"]
         request = dict(__id__="player", session=session, option="round_robin", value=True, request_id=1)
         self.server.messages.clear()
@@ -914,8 +1100,7 @@ class ConduitConnectionsTest(unittest.TestCase):
         states = {viewer: state for viewer, event, state in self.server.messages if event == "ConduitPortState"}
         self.assertTrue(states["player"]["round_robin"])
         self.assertEqual(states["player"]["request_id"], 1)
-        self.assertTrue(states["observer"]["round_robin"])
-        self.assertNotIn("request_id", states["observer"])
+        self.assertNotIn("observer", states)
         self.server.messages.clear()
         action(dict(request, request_id=2))
         self.assertEqual(len(self.server.messages), 1)
@@ -926,6 +1111,9 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.assertEqual(reply["request_id"], 3)
         self.assertTrue(reply["rejected"])
         self.assertTrue(reply["round_robin"])
+        action(dict(request, option="close"))
+        self.assertTrue(self.server.menu.open("observer", 0, position, 4, self.server.read_item_sides(0, position)))
+        self.assertTrue(self.server.messages[-1][2]["round_robin"])
 
     def test_chest_chunk_without_custom_blocks_refreshes_existing_border_conduit(self):
         self.server.events["LoadServerAddonScriptsAfter"]({})
