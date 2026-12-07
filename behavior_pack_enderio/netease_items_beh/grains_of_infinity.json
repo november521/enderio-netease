@@ -2,7 +2,7 @@
   "format_version": "1.10",
   "minecraft:item": {
     "description": {
-      "identifier": "enderio:pulsating_iron_nugget",
+      "identifier": "enderio:grains_of_infinity",
       "category": "items"
     },
     "components": {
