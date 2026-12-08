@@ -1,0 +1,5 @@
+{
+  "type": "item",
+  "identifier": "c:dusts/grains_of_infinity",
+  "items": ["enderio:grains_of_infinity"]
+}

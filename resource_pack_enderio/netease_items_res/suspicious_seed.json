@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:suspicious_seed"
+    },
+    "components": {
+      "minecraft:icon": "enderio_suspicious_seed"
+    }
+  }
+}

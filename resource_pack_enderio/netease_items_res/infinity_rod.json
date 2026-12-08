@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:infinity_rod"
+    },
+    "components": {
+      "minecraft:icon": "enderio_infinity_rod"
+    }
+  }
+}

@@ -1,12 +1,10 @@
 from copy import deepcopy
 
+from EnderIOScripts.block_faces import FACES, OFFSETS, adjacent
 from EnderIOScripts.conduits.bundle import ITEM_PART
 from EnderIOScripts.conduits.item_config import DEFAULT_ITEM_CONFIG
 
 
-# NetEase Facing order. Adjacent pairs are opposite faces.
-FACES = ("down", "up", "north", "south", "west", "east")
-OFFSETS = ((0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1), (-1, 0, 0), (1, 0, 0))
 # Vanilla blocks that need to be opted in to the SDK's block-use events.
 VANILLA_PORT_USE_BLOCKS = ("minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel",
                            "minecraft:shulker_box", "minecraft:undyed_shulker_box") + tuple(
@@ -19,10 +17,6 @@ VANILLA_PORT_USE_BLOCKS = ("minecraft:chest", "minecraft:trapped_chest", "minecr
 )
 INSERT = 1
 EXTRACT = 2
-
-
-def adjacent(position, face):
-    return tuple(coordinate + step for coordinate, step in zip(position, OFFSETS[face]))
 
 
 def item_sides(bundle):

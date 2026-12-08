@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_void_chassis"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "IGI",
+      "G G",
+      "IGI"
+    ],
+    "key": {
+      "G": {
+        "tag": "c:dusts/grains_of_infinity"
+      },
+      "I": {
+        "tag": "c:ingots/iron"
+      }
+    },
+    "result": {
+      "item": "enderio:void_chassis",
+      "count": 1
+    }
+  }
+}

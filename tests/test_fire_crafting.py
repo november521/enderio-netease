@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "behavior_pack_enderio"))
-from EnderIOScripts import fire_crafting as fire
+from EnderIOScripts.fire_crafting import manager as fire
 
 
 class FireCraftingTests(unittest.TestCase):
@@ -17,15 +17,15 @@ class FireCraftingTests(unittest.TestCase):
         self.server.blocks.SetBlockNew.side_effect = (
             lambda pos, data, handling, dim: self.world.update({pos: data["name"]}))
         self.server.game.GetGameRulesInfoServer.return_value = {}
-        self.tracker = fire.FireCrafting(self.server)
+        self.tracker = fire.FireCraftingManager(self.server)
         self.event = dict(x=0, y=-60, z=0, face=1, dimensionId=0,
                           itemDict={"newItemName": "minecraft:flint_and_steel"})
 
-    def finish(self, age, roll):
+    def finish(self, age, *rolls):
         self.tracker.on_item_used(self.event)
         self.tracker.frame = age - 1
         self.world[self.pos] = fire.AIR
-        with patch.object(fire.random, "random", return_value=roll):
+        with patch.object(fire.random, "random", side_effect=rolls):
             self.tracker.update()
             self.tracker.update()
 
@@ -64,16 +64,48 @@ class FireCraftingTests(unittest.TestCase):
     def test_bedrock_quantity(self):
         self.world[self.base] = "minecraft:bedrock"
         with patch.object(fire.random, "randint", return_value=3) as quantity:
-            self.finish(500, 0.799)
+            self.finish(500, 0.799, 0.3)
         quantity.assert_called_once_with(1, 3)
         self.assertEqual(self.server.CreateEngineItemEntity.call_args.args[0]["count"], 3)
         self.assertEqual(self.world[self.base], "minecraft:bedrock")
+
+    def test_bedrock_rolls_both_outputs_independently(self):
+        self.world[self.base] = "minecraft:bedrock"
+        for rolls, expected in (
+            ((0.8, 0.299), ["enderio:suspicious_seed"]),
+            ((0.799, 0.299), ["enderio:grains_of_infinity", "enderio:suspicious_seed"]),
+            ((0.8, 0.3), []),
+        ):
+            with self.subTest(rolls=rolls):
+                self.server.reset_mock()
+                self.tracker.frame = 0
+                self.world[self.pos] = fire.FIRE
+                self.finish(500, *rolls)
+                stacks = [call.args[0] for call in self.server.CreateEngineItemEntity.call_args_list]
+                self.assertEqual([stack["newItemName"] for stack in stacks], expected)
+                if expected:
+                    self.assertEqual(stacks[-1]["count"], 1)
+                    self.server.factory.CreateCommand.return_value.SetCommand.assert_called_once()
+                else:
+                    self.server.factory.CreateCommand.assert_not_called()
+                self.server.blocks.SetBlockNew.assert_not_called()
+
+    def test_failed_first_spawn_does_not_skip_later_result(self):
+        self.world[self.base] = "minecraft:bedrock"
+        self.server.CreateEngineItemEntity.side_effect = ["-1", "seed-entity"]
+        self.finish(500, 0, 0)
+        self.assertEqual(self.server.CreateEngineItemEntity.call_count, 2)
+        sound = self.server.factory.CreateCommand.return_value.SetCommand
+        sound.assert_called_once()
+        self.assertEqual(sound.call_args.args[1], "seed-entity")
 
     def test_dimension_and_chunk_discard(self):
         self.tracker.on_item_used(dict(self.event, dimensionId=1))
         self.assertFalse(self.tracker.fires)
         self.tracker.on_item_used(self.event)
-        self.assertIn(self.pos, self.tracker.fires)
+        self.assertIn((0, self.pos), self.tracker.fires)
+        self.tracker.on_chunk_unloaded(dict(dimension=1, chunkPosX=0, chunkPosZ=0))
+        self.assertIn((0, self.pos), self.tracker.fires)
         self.tracker.on_chunk_unloaded(dict(dimension=0, chunkPosX=0, chunkPosZ=0))
         self.assertFalse(self.tracker.fires)
 

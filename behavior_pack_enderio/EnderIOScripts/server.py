@@ -18,7 +18,7 @@ from EnderIOScripts.conduits.ports import (
     adjacent, change_item_side, item_sides, port_mode,
 )
 from EnderIOScripts.port_menu import PortMenu
-from EnderIOScripts.fire_crafting import FireCrafting
+from EnderIOScripts.fire_crafting.manager import FireCraftingManager
 
 
 ServerSystem = serverApi.GetServerSystemCls()
@@ -52,7 +52,7 @@ class EnderIOServer(ServerSystem):
         self.transfer_timer = None
         self.menu = PortMenu(self)
         self.port_views = PortViews(self)
-        self.fire_crafting = FireCrafting(self)
+        self.fire_crafting = FireCraftingManager(self)
         self.listeners = (
             ("ItemUseOnAfterServerEvent", self.fire_crafting, self.fire_crafting.on_item_used),
             ("ServerPlaceBlockEntityEvent", self, self.on_bundle_placed),
@@ -328,8 +328,7 @@ class EnderIOServer(ServerSystem):
             self.pending_ports.add((dimension, adjacent(position, face)))
 
     def Update(self):
-        if self.fire_crafting.fires:
-            self.fire_crafting.update()
+        self.fire_crafting.update()
         if not self.pending_ports:
             return
         # Read the world after placement and removal callbacks have completed.

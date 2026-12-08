@@ -1,0 +1,16 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:suspicious_seed",
+      "category": "items"
+    },
+    "components": {
+      "minecraft:max_stack_size": 64,
+      "minecraft:foil": true,
+      "netease:customtips": {
+        "value": "§b%name%§r\n§8§o这个种子好像和周围的经验球有某种互动……§r"
+      }
+    }
+  }
+}
