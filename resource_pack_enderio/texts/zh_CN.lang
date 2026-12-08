@@ -1,3 +1,12 @@
 item.enderio:grains_of_infinity.name=无限粉
+item.enderio:suspicious_seed.name=可疑的种子
 tile.enderio:conduit_bundle.name=物品导管
 item.enderio:basic_item_filter.name=基础物品过滤器
+tile.enderio:void_chassis.name=虚空框架
+item.enderio:infinity_rod.name=无限杆
+item.enderio:basic_capacitor.name=基础电容
+tile.enderio:block_detector.name=方块探测器
+tile.enderio:reinforced_obsidian_block.name=强化黑曜石
+item.enderio:iron_gear.name=无限双金属齿轮
+item.enderio:yeta_wrench.name=耶塔扳手
+item.enderio:void_vial.name=瓶装虚空

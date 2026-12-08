@@ -6,6 +6,21 @@
   "texture_data": {
     "enderio:conduit_bundle": {
       "textures": "textures/blocks/conduit_bundle"
+    },
+    "enderio:void_chassis": {
+      "textures": "textures/blocks/void_chassis"
+    },
+    "enderio:block_detector_back": {
+      "textures": "textures/blocks/block_detector_back"
+    },
+    "enderio:block_detector_front": {
+      "textures": "textures/blocks/block_detector_front"
+    },
+    "enderio:machine_bottom": {
+      "textures": "textures/blocks/machine_bottom"
+    },
+    "enderio:reinforced_obsidian_block": {
+      "textures": "textures/blocks/reinforced_obsidian_block"
     }
   }
 }

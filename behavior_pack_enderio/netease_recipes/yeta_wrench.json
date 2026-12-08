@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_yeta_wrench"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "I I",
+      " G ",
+      " I "
+    ],
+    "key": {
+      "G": {
+        "tag": "c:dusts/grains_of_infinity"
+      },
+      "I": {
+        "tag": "c:ingots/copper"
+      }
+    },
+    "result": {
+      "item": "enderio:yeta_wrench",
+      "count": 1
+    }
+  }
+}

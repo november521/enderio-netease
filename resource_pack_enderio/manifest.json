@@ -4,14 +4,14 @@
     "name": "末影接口资源包",
     "description": "末影接口物品与方块资源",
     "uuid": "fecf586c-72e0-4e9e-9e8f-b11e3cd24bca",
-    "version": [0, 4, 43],
+    "version": [0, 4, 53],
     "min_engine_version": [1, 21, 130]
   },
   "modules": [
     {
       "type": "resources",
       "uuid": "f0f8f36e-442f-4963-8032-60552e58d66c",
-      "version": [0, 4, 43]
+      "version": [0, 4, 53]
     }
   ]
 }

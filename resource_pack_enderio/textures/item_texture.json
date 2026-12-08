@@ -7,6 +7,24 @@
     },
     "enderio_grains_of_infinity": {
       "textures": "textures/items/grains_of_infinity"
+    },
+    "enderio_suspicious_seed": {
+      "textures": "textures/items/suspicious_seed"
+    },
+    "enderio_infinity_rod": {
+      "textures": "textures/items/infinity_rod"
+    },
+    "enderio_basic_capacitor": {
+      "textures": "textures/items/basic_capacitor"
+    },
+    "enderio_iron_gear": {
+      "textures": "textures/items/iron_gear"
+    },
+    "enderio_yeta_wrench": {
+      "textures": "textures/items/yeta_wrench"
+    },
+    "enderio_void_vial": {
+      "textures": "textures/items/void_vial"
     }
   }
 }

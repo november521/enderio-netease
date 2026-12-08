@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_basic_capacitor"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " NG",
+      "NIN",
+      "GN "
+    ],
+    "key": {
+      "G": {
+        "tag": "c:dusts/grains_of_infinity"
+      },
+      "I": {
+        "tag": "c:ingots/copper"
+      },
+      "N": {
+        "tag": "c:nuggets/gold"
+      }
+    },
+    "result": {
+      "item": "enderio:basic_capacitor",
+      "count": 1
+    }
+  }
+}

@@ -1,5 +1,9 @@
 {
-  "format_version": [1, 1, 0],
+  "format_version": [
+    1,
+    1,
+    0
+  ],
   "enderio:conduit_bundle": {
     "textures": "enderio:conduit_bundle",
     "sound": "metal",
@@ -7,5 +11,14 @@
       "identifier": "enderio:conduit_ports",
       "hand_model_use_client_entity": false
     }
+  },
+  "enderio:void_chassis": {
+    "sound": "metal"
+  },
+  "enderio:block_detector": {
+    "sound": "metal"
+  },
+  "enderio:reinforced_obsidian_block": {
+    "sound": "stone"
   }
 }
