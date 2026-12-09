@@ -1,0 +1,42 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {"identifier": "geometry.enderio.io_decals", "texture_width": 16, "texture_height": 16,
+        "visible_bounds_width": 4, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},
+      "bones": [
+        {"name": "block_origin", "pivot": [0, 0, 0]},
+        {"name": "down", "parent": "block_origin", "pivot": [-8, 8, 8], "cubes": [
+          {"origin": [-15, -0.0625, 1], "size": [14, 0, 14], "uv": {
+            "down": {"uv": [0, 0], "uv_size": [16, 16]}
+          }}
+        ]},
+        {"name": "up", "parent": "block_origin", "pivot": [-8, 8, 8], "cubes": [
+          {"origin": [-15, 16.0625, 1], "size": [14, 0, 14], "uv": {
+            "up": {"uv": [0, 16], "uv_size": [16, -16]}
+          }}
+        ]},
+        {"name": "north", "parent": "block_origin", "pivot": [-8, 8, 8], "cubes": [
+          {"origin": [-15, 1, -0.0625], "size": [14, 14, 0], "uv": {
+            "north": {"uv": [0, 0], "uv_size": [16, 16]}
+          }}
+        ]},
+        {"name": "south", "parent": "block_origin", "pivot": [-8, 8, 8], "cubes": [
+          {"origin": [-15, 1, 16.0625], "size": [14, 14, 0], "uv": {
+            "south": {"uv": [0, 0], "uv_size": [16, 16]}
+          }}
+        ]},
+        {"name": "west", "parent": "block_origin", "pivot": [-8, 8, 8], "cubes": [
+          {"origin": [0.0625, 1, 1], "size": [0, 14, 14], "uv": {
+            "west": {"uv": [0, 0], "uv_size": [16, 16]}
+          }}
+        ]},
+        {"name": "east", "parent": "block_origin", "pivot": [-8, 8, 8], "cubes": [
+          {"origin": [-16.0625, 1, 1], "size": [0, 14, 14], "uv": {
+            "east": {"uv": [0, 0], "uv_size": [16, 16]}
+          }}
+        ]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "type": "item",
+  "identifier": "c:gears/iron",
+  "items": [
+    "enderio:iron_gear"
+  ]
+}

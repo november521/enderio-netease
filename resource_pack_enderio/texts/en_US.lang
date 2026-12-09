@@ -1,6 +1,7 @@
 item.enderio:grains_of_infinity.name=无限粉
 item.enderio:suspicious_seed.name=可疑的种子
 tile.enderio:conduit_bundle.name=物品导管
+tile.enderio:stirling_generator.name=斯特林发电机
 item.enderio:basic_item_filter.name=基础物品过滤器
 tile.enderio:void_chassis.name=虚空框架
 item.enderio:infinity_rod.name=无限杆

@@ -616,6 +616,17 @@
           "east_extract_dual": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 3.0"
         }
       ]
+    },
+    "controller.render.enderio.conduit_preview_core": {
+      "geometry": "Geometry.core",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.arm_frame_00"
+      ]
     }
   }
 }

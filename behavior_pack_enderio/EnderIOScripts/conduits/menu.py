@@ -1,27 +1,32 @@
+from EnderIOScripts.conduits import PORT_SCREEN
 from EnderIOScripts.conduits.bundle import BUNDLE_BLOCK_ID
+from EnderIOScripts.conduits.inventory import (
+    FILTER_SLOT_FIELDS, FIRST_SAMPLE_SLOT, INVENTORY_ACTIONS, PORT_COLLECTION, PORT_TITLE, PortInventory,
+)
 from EnderIOScripts.conduits.item_config import item_config_change, read_item_config
 from EnderIOScripts.conduits.item_filter import FILTER_FIELDS, SAMPLE_COUNT, filter_settings, is_filter_item
 from EnderIOScripts.conduits.ports import FACES, adjacent, choose_port, is_plate_hit, port_mode
-from EnderIOScripts.port_inventory import (
-    FILTER_SLOT_FIELDS, FIRST_SAMPLE_SLOT, INVENTORY_ACTIONS, PORT_COLLECTION, PORT_SCREEN, PORT_TITLE, PortInventory,
-)
 
 
 class PortMenu(object):
-    def __init__(self, server):
+    def __init__(self, server, network):
         self.server = server
+        self.network = network
         self.sessions = {}
         self.native_ready = set()
         self.pending_slots = {}
         self.serial = 0
-        self.inventory = PortInventory(server)
+        self.inventory = PortInventory(server, network)
 
     def on_use(self, args):
         block = args["blockName"]
         if args.get("cancel"):
             return
-        face = args["face"]
+        face = args.get("face")
         if face not in range(len(FACES)):
+            return
+        point = tuple(args.get("click" + axis) for axis in "XYZ")
+        if None in point:
             return
         item = args.get("itemDict") or {}
         holding_item = item.get("newItemName", item.get("itemName", "minecraft:air")) != "minecraft:air"
@@ -31,16 +36,15 @@ class PortMenu(object):
         player = args["playerId"]
         dimension = args["dimensionId"]
         position = (args["x"], args["y"], args["z"])
-        point = (args["clickX"], args["clickY"], args["clickZ"])
         if block != BUNDLE_BLOCK_ID:
             if not is_plate_hit(face, point):
                 return
             position, face = adjacent(position, face), face ^ 1
-            sides = self.server.read_item_sides(dimension, position)
+            sides = self.network.read_item_sides(dimension, position)
             if sides is None or not port_mode(sides, face):
                 return
         else:
-            sides = self.server.read_item_sides(dimension, position)
+            sides = self.network.read_item_sides(dimension, position)
             if sides is None:
                 return
             candidates = [side for side in range(len(FACES)) if self.server.item_port(
@@ -120,7 +124,7 @@ class PortMenu(object):
             self.clear_session(player)
             return
         _, dimension, position, face = session
-        sides = self.server.read_item_sides(dimension, position)
+        sides = self.network.read_item_sides(dimension, position)
         if sides is None or not self.can_edit(player, dimension, position, face):
             self.close(player)
             return
@@ -170,7 +174,7 @@ class PortMenu(object):
         if config[field] == updated:
             self.send_state(player, sides, request_id=request_id)
             return
-        sides = self.server.set_item_port_field(dimension, position, face, field, updated)
+        sides = self.network.set_item_port_field(dimension, position, face, field, updated)
         if sides is None:
             self.close(player)
             return
@@ -208,7 +212,7 @@ class PortMenu(object):
             return
         session = self.sessions[player]
         _, dimension, position, face = session
-        sides = self.server.read_item_sides(dimension, position)
+        sides = self.network.read_item_sides(dimension, position)
         if sides is None or not self.can_edit(player, dimension, position, face):
             args["cancel"] = True
             self.close(player)
@@ -250,7 +254,7 @@ class PortMenu(object):
 
     def sync_slots(self, player, session, slots):
         _, dimension, position, face = session
-        sides = self.server.read_item_sides(dimension, position)
+        sides = self.network.read_item_sides(dimension, position)
         if sides is not None:
             updated = self.inventory.save_slots(player, dimension, position, face, sides, slots)
             if updated is not None and updated != sides:
@@ -266,7 +270,7 @@ class PortMenu(object):
         dimension = self.server.factory.CreateDimension(player).GetPlayerDimensionId()
         if not self.can_edit(player, dimension, position, face):
             return
-        sides = self.server.read_item_sides(dimension, position)
+        sides = self.network.read_item_sides(dimension, position)
         if sides is not None and port_mode(sides, face):
             self.open(player, dimension, position, face, sides)
 
@@ -299,7 +303,7 @@ class PortMenu(object):
             _, dimension, position, face = session
             if pending:
                 if dropped_filters is None:
-                    sides = self.server.read_item_sides(dimension, position)
+                    sides = self.network.read_item_sides(dimension, position)
                     if sides is not None:
                         self.inventory.save_slots(player, dimension, position, face, sides, pending)
                 else:

@@ -9,9 +9,8 @@ from test_conduit_connections import Container
 
 BEHAVIOR = Path(__file__).resolve().parents[1] / "behavior_pack_enderio"
 with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
-    from EnderIOScripts.conduits.item_transfer import (
-        ItemRecovery, MAX_RETURNS_PER_SOURCE, RECOVERY_UPDATES_PER_CYCLE, transfer_component,
-    )
+    from EnderIOScripts.conduits.item_transfer import transfer_component
+    from EnderIOScripts.item_recovery import ItemRecovery, MAX_RETURNS_PER_SOURCE, RECOVERY_UPDATES_PER_CYCLE
     from EnderIOScripts.conduits.item_config import read_item_config
     from EnderIOScripts.conduits.item_routing import ItemEndpoint
 

@@ -131,7 +131,9 @@ class Engine:
         api.GetEngineSystemName = lambda: "server"
         api.GetEngineCompFactory = lambda: api
         api.GetLevelId = lambda: "test"
+        api.GetPlayerList = lambda: []
         api.GetSystem = lambda *_: self
+        api.CreateBlockState = lambda _: self
         api.CreateBlockEntityData = lambda _: self
         api.CreateBlockInfo = lambda _: self
         api.CreateRedStone = lambda _: self
@@ -155,6 +157,8 @@ class Engine:
         api.CreatePos = lambda _: self
         api.CreatePlayer = lambda _: self
         self.OpenNeteaseContainer = Mock(return_value=True)
+        self.register_block = Mock()
+        self.register_block_capability = Mock()
         modules = {
             "mod": ModuleType("mod"),
             "mod.server": ModuleType("mod.server"),
@@ -164,8 +168,8 @@ class Engine:
         modules["mod.server"].extraServerApi = api
         with patch.dict(sys.modules, modules), patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
             server = importlib.import_module("EnderIOScripts.server")
-            self.port_probe_budget = server.PORT_PROBES_PER_CYCLE
-            self.connected_bundles = server.connected_bundles
+            self.port_probe_budget = importlib.import_module("EnderIOScripts.conduits.network").PORT_PROBES_PER_CYCLE
+            self.connected_bundles = importlib.import_module("EnderIOScripts.conduits.item_routing").connected_bundles
             self.pick_port = importlib.import_module("EnderIOScripts.conduits.picking").pick_port
             self.port_boxes = importlib.import_module("EnderIOScripts.conduits.port_boxes").PORT_BOXES
             return server.EnderIOServer("enderio", "server")
@@ -241,7 +245,7 @@ class ConduitConnectionsTest(unittest.TestCase):
 
     def network(self, dimension, position):
         return set(self.engine.connected_bundles(
-            position, lambda neighbor: self.server.read_item_sides(dimension, neighbor), set()))
+            position, lambda neighbor: self.server.conduits.read_item_sides(dimension, neighbor), set()))
 
     def test_routing_reads_live_neighbors_in_all_six_directions(self):
         center = (7, 64, 7)
@@ -260,7 +264,7 @@ class ConduitConnectionsTest(unittest.TestCase):
                 self.assertEqual(self.network(1, center), {center})
                 for position in expected | {center}:
                     self.assertEqual(self.network(0, position), expected | {center})
-                views = self.server.port_views.chunks
+                views = self.server.conduits.views.chunks
                 appearance = views.get((0, 0, 0), {}).get(center, (0, 0, 0, 0))
                 self.assertEqual(appearance, (0, 0, 0, sum(1 << face for face, present in enumerate(layout) if present)))
                 self.assertNotIn((1, 0, 0), views)
@@ -277,7 +281,7 @@ class ConduitConnectionsTest(unittest.TestCase):
         saved = self.engine.block_entities[0, east][BLOCK_ID]
         saved["parts"]["enderio:item"]["sides"]["west"] = {"mode": "disabled"}
         self.server.Update()
-        views = self.server.port_views.chunks
+        views = self.server.conduits.views.chunks
         self.assertEqual(views[(0, -1, 0)][west][3], 1 << 5)
         self.assertEqual(views[(0, 0, 0)][east][3], 1 << 4)
         self.engine.unloaded.add((0, 0, 0))
@@ -302,7 +306,7 @@ class ConduitConnectionsTest(unittest.TestCase):
         notify = self.server.events["BlockNeighborChangedServerEvent"]
         for before, after in (("minecraft:air", BLOCK_ID), (BLOCK_ID, "minecraft:air")):
             notify(dict(chunk_entry(center), dimensionId=0, fromBlockName=before, toBlockName=after))
-            self.assertEqual(self.server.pending_ports, {(0, center)})
+            self.assertEqual(self.server.conduits.pending_ports, {(0, center)})
             self.server.Update()
 
     def test_single_state_arm_models_match_every_collision_box(self):
@@ -328,7 +332,8 @@ class ConduitConnectionsTest(unittest.TestCase):
         controller = controllers[arm_controller_id]
         visibility = {name: expression for condition in controller["part_visibility"]
                       for name, expression in condition.items()}
-        flipbook, = json.loads((RESOURCES / "textures/flipbook_textures.json").read_text())
+        flipbook, = [animation for animation in json.loads((RESOURCES / "textures/flipbook_textures.json").read_text())
+                     if animation["atlas_tile"] == BLOCK_ID]
         frames = controller["arrays"]["textures"]["Array.arm_frames"]
         self.assertEqual(frames, ["Texture.arm_frame_{:02d}".format(frame) for frame in flipbook["frames"]])
         self.assertEqual(controller["materials"], [{"*": "Material.default"}])
@@ -358,6 +363,22 @@ class ConduitConnectionsTest(unittest.TestCase):
                 width, height, depth = cube["size"]
                 self.assertEqual([-x - width, y, z], [value * 16 for value in box["min"]])
                 self.assertEqual([-x, y + height, z + depth], [value * 16 for value in box["max"]])
+
+    def test_conduit_preview_reuses_world_meshes_and_reads_doll_appearance(self):
+        with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
+            from EnderIOScripts.conduits.port_views import PORT_RENDER_VARIABLES, PORT_ACTOR_QUERIES
+        actor = json.loads((RESOURCES / "entity/conduit_port_visual.entity.json").read_text())
+        description = actor["minecraft:client_entity"]["description"]
+        for var, query in zip(PORT_RENDER_VARIABLES, PORT_ACTOR_QUERIES):
+            self.assertIn(f"{var} = variable.enderio_preview ? {var} : {query};", description["scripts"]["pre_animation"])
+        core = "controller.render.enderio.conduit_preview_core"
+        self.assertIn({core: "variable.enderio_preview"}, description["render_controllers"])
+        controllers = json.loads((RESOURCES / "render_controllers/conduit_ports.json").read_text())
+        self.assertEqual(controllers["render_controllers"][core]["geometry"], "Geometry.core")
+        block_models = json.loads((RESOURCES / "models/blocks/conduit_bundle.geo.json").read_text())
+        mesh = next(m for m in block_models["minecraft:geometry"]
+                    if m["description"]["identifier"] == description["geometry"]["core"])
+        self.assertEqual([bone["name"] for bone in mesh["bones"]], ["core"])
 
     def test_item_visual_uses_independent_geometry_and_shared_texture(self):
         components = DEFINITION["components"]
@@ -530,11 +551,11 @@ class ConduitConnectionsTest(unittest.TestCase):
         endpoints = self.engine.sided_item_ports
         endpoints[0, self.source_pos] = {}
         self.engine.timer()
-        self.assertEqual(self.server.port_views.get_mode(0, self.route[0], 4), 0)
+        self.assertEqual(self.server.conduits.views.get_mode(0, self.route[0], 4), 0)
         self.assertEqual((self.source.total(), self.target.total()), (10, 60))
         endpoints[0, self.source_pos]["east"] = self.source
         self.engine.timer()
-        self.assertEqual(self.server.port_views.get_mode(0, self.route[0], 4), 2)
+        self.assertEqual(self.server.conduits.views.get_mode(0, self.route[0], 4), 2)
         self.assertEqual((self.source.total(), self.target.total()), (0, 70))
         self.assertEqual(len(self.server.messages), 2)
         self.assertTrue(all(event == "ConduitPortAppearance" for _, event, _ in self.server.messages))
@@ -544,11 +565,11 @@ class ConduitConnectionsTest(unittest.TestCase):
         endpoints[0, self.target_pos] = {}
         self.source.inventory[0]["count"] = 10
         self.engine.timer()
-        self.assertEqual(self.server.port_views.get_mode(0, self.route[-1], 5), 0)
+        self.assertEqual(self.server.conduits.views.get_mode(0, self.route[-1], 5), 0)
         self.assertEqual((self.source.total(), self.target.total()), (10, 70))
         endpoints[0, self.target_pos]["west"] = self.target
         self.engine.timer()
-        self.assertEqual(self.server.port_views.get_mode(0, self.route[-1], 5), 1)
+        self.assertEqual(self.server.conduits.views.get_mode(0, self.route[-1], 5), 1)
         self.assertEqual((self.source.total(), self.target.total()), (0, 80))
 
     def test_idle_port_probes_are_bounded_and_rotate_across_loaded_candidates(self):
@@ -591,7 +612,7 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.assertEqual((self.source.total(), self.target.total()), (10, 60))
         self.engine.block_entities[0, position] = BlockEntityData()
         self.engine.timer()
-        self.assertEqual(self.server.port_views.get_mode(0, position, 4), 2)
+        self.assertEqual(self.server.conduits.views.get_mode(0, position, 4), 2)
         self.assertEqual((self.source.total(), self.target.total()), (0, 70))
 
     def test_long_route_queries_only_loaded_pipes_and_real_endpoints_per_cycle(self):
@@ -670,7 +691,7 @@ class ConduitConnectionsTest(unittest.TestCase):
         near, blue = Container(near_pos, 0), Container(blue_pos, 0)
         self.engine.containers[0, near_pos] = near
         self.engine.containers[0, blue_pos] = blue
-        self.server.queue_port_refresh(0, self.route[0])
+        self.server.conduits.queue_port_refresh(0, self.route[0])
         self.server.Update()
         for position, face in ((self.target_pos, 4), (near_pos, 3), (blue_pos, 2)):
             self.assertTrue(self.click(position, face))
@@ -749,7 +770,7 @@ class ConduitConnectionsTest(unittest.TestCase):
         near = Container(near_pos, 0)
         near.get_slots = lambda: (0,)
         self.engine.containers[0, near_pos] = near
-        self.server.queue_port_refresh(0, self.route[0])
+        self.server.conduits.queue_port_refresh(0, self.route[0])
         self.server.Update()
         for position, face in ((near_pos, 3), (self.target_pos, 4)):
             self.assertTrue(self.click(position, face))
@@ -766,13 +787,13 @@ class ConduitConnectionsTest(unittest.TestCase):
             self.assertEqual((self.source.total(), near.total(), self.target.total()), (0, near_count, far_count))
         location = 0, self.route[0]
         self.target.inventory = {slot: dict(newItemName="minecraft:apple", count=64) for slot in range(27)}
-        cursor = dict(self.server.rotation[location])
+        cursor = dict(self.server.conduits.rotation[location])
         self.source.inventory[0]["count"] = 10
         self.engine.timer()
         self.assertEqual(self.source.total(), 10)
-        self.assertEqual(self.server.rotation[location], cursor)
+        self.assertEqual(self.server.conduits.rotation[location], cursor)
         self.change("round_robin", False)
-        self.assertNotIn(location, self.server.rotation)
+        self.assertNotIn(location, self.server.conduits.rotation)
 
     def test_self_feed_moves_to_a_different_slot_without_recursion(self):
         self.setup_route()
@@ -808,8 +829,8 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.setup_route(barrel, shulker)
         self.assertIn(barrel + ":*", self.engine.use_whitelist)
         self.assertIn(shulker + ":*", self.engine.use_whitelist)
-        self.assertEqual(self.server.port_views.get_mode(0, self.route[0], 4), 2)
-        self.assertEqual(self.server.port_views.get_mode(0, self.route[-1], 5), 2)
+        self.assertEqual(self.server.conduits.views.get_mode(0, self.route[0], 4), 2)
+        self.assertEqual(self.server.conduits.views.get_mode(0, self.route[-1], 5), 2)
         self.source.inventory[0]["count"] = 40
         self.engine.timer()
         self.assertEqual((self.source.total(), self.target.total()), (40, 60))
@@ -834,11 +855,11 @@ class ConduitConnectionsTest(unittest.TestCase):
                 self.engine.containers[0, neighbor] = Container(neighbor, 0, identifier)
                 notify(dict(chunk_entry(pipe), dimensionId=0, fromBlockName="minecraft:air", toBlockName=identifier))
                 self.server.Update()
-                self.assertEqual(self.server.port_views.get_mode(0, pipe, 1), 2)
+                self.assertEqual(self.server.conduits.views.get_mode(0, pipe, 1), 2)
                 del self.engine.containers[0, neighbor]
                 notify(dict(chunk_entry(pipe), dimensionId=0, fromBlockName=identifier, toBlockName="minecraft:air"))
                 self.server.Update()
-                self.assertEqual(self.server.port_views.get_mode(0, pipe, 1), 0)
+                self.assertEqual(self.server.conduits.views.get_mode(0, pipe, 1), 0)
 
     def test_registered_component_uses_each_face_own_port(self):
         self.server.events["LoadServerAddonScriptsAfter"]({})
@@ -857,14 +878,14 @@ class ConduitConnectionsTest(unittest.TestCase):
             self.place(0, position)
         self.server.Update()
         self.assertNotIn(machine_id + ":*", self.engine.use_whitelist)
-        self.assertEqual(self.server.port_views.get_mode(0, west_pipe, 5), 2)
-        self.assertEqual(self.server.port_views.get_mode(0, north_pipe, 3), 0)
+        self.assertEqual(self.server.conduits.views.get_mode(0, west_pipe, 5), 2)
+        self.assertEqual(self.server.conduits.views.get_mode(0, north_pipe, 3), 0)
 
         self.engine.sided_item_ports[0, machine]["north"] = inlet
         self.server.events["BlockNeighborChangedServerEvent"](
             dict(chunk_entry(north_pipe), dimensionId=0, fromBlockName=machine_id, toBlockName=machine_id))
         self.server.Update()
-        self.assertEqual(self.server.port_views.get_mode(0, north_pipe, 3), 2)
+        self.assertEqual(self.server.conduits.views.get_mode(0, north_pipe, 3), 2)
         self.assertTrue(self.click(machine, 2, machine_id))
         self.assertEqual(self.server.messages[-1][2]["face"], "south")
         self.change("extract", False)
@@ -884,7 +905,7 @@ class ConduitConnectionsTest(unittest.TestCase):
     def test_endpoint_modes_and_reopening_hidden_endpoint(self):
         self.setup_route()
         endpoint = (0, self.route[0])
-        self.assertEqual(self.server.port_views.get_mode(*endpoint, 4), 2)
+        self.assertEqual(self.server.conduits.views.get_mode(*endpoint, 4), 2)
         stone = {"newItemName": "minecraft:stone"}
         before = len(self.server.messages)
         self.assertFalse(self.click(self.source_pos, 5, point=(1, 0.01, 0.5), item=stone))
@@ -897,11 +918,11 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.assertTrue(self.click(self.source_pos, 5, item=stone))
         self.assertEqual(self.server.messages[-1][2]["face"], "west")
         self.change("insert", True)
-        self.assertEqual(self.server.port_views.get_mode(*endpoint, 4), 3)
+        self.assertEqual(self.server.conduits.views.get_mode(*endpoint, 4), 3)
         self.change("extract", False)
-        self.assertEqual(self.server.port_views.get_mode(*endpoint, 4), 1)
+        self.assertEqual(self.server.conduits.views.get_mode(*endpoint, 4), 1)
         self.change("insert", False)
-        self.assertEqual(self.server.port_views.get_mode(*endpoint, 4), 0)
+        self.assertEqual(self.server.conduits.views.get_mode(*endpoint, 4), 0)
         self.assertFalse(self.click(self.source_pos, 5))
         self.assertTrue(self.click(self.route[0], 4, BLOCK_ID))
         self.assertFalse(self.server.messages[-1][2]["extract"])
@@ -913,7 +934,7 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.engine.player_dimension = 1
         self.change("insert", True)
         self.assertTrue(self.server.messages[-1][2]["closed"])
-        self.assertEqual(self.server.port_views.get_mode(0, self.route[0], 4), 2)
+        self.assertEqual(self.server.conduits.views.get_mode(0, self.route[0], 4), 2)
 
     def test_filter_slots_use_real_items_and_enforce_both_directions_of_transfer(self):
         self.setup_route()
@@ -937,7 +958,7 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.server.CreateEngineItemEntity = Mock(return_value="dropped")
 
         def act(option, value=None):
-            session = self.server.menu.sessions["player"][0]
+            session = self.server.conduits.menu.sessions["player"][0]
             self.server.events["ConduitPortAction"]({
                 "__id__": "player", "session": session, "option": option,
                 "request_id": 4, "value": value,
@@ -1027,11 +1048,11 @@ class ConduitConnectionsTest(unittest.TestCase):
         items.SpawnItemToPlayerInv.assert_not_called()
         inventory[13] = cursor
 
-        _, dimension, position, face = self.server.menu.sessions["player"]
-        sides = self.server.read_item_sides(dimension, position)
-        self.server.menu.open("observer", dimension, position, face, sides)
+        _, dimension, position, face = self.server.conduits.menu.sessions["player"]
+        sides = self.server.conduits.read_item_sides(dimension, position)
+        self.server.conduits.menu.open("observer", dimension, position, face, sides)
         self.assertEqual(self.server.messages[-1], ("observer", "ConduitPortState", {"busy": True}))
-        self.assertNotIn("observer", self.server.menu.sessions)
+        self.assertNotIn("observer", self.server.conduits.menu.sessions)
 
         # Move into the other slot and close before the completion event. The close
         # handler commits it and clears the actual native slot exactly once.
@@ -1045,7 +1066,7 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.assertIsNone(native_slots.get(44))
         self.server.events["PlayerIntendLeaveServerEvent"]({"playerId": "player"})
         self.assertIsNone(native_slots[43])
-        self.assertNotIn("player", self.server.menu.sessions)
+        self.assertNotIn("player", self.server.conduits.menu.sessions)
 
         self.assertTrue(self.click(self.target_pos, 4))
         act("ready")
@@ -1073,9 +1094,9 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.assertIsNone(native_slots[44])
         self.server.CreateEngineItemEntity.reset_mock()
 
-        self.server.on_chunk_unloaded(chunk_event(0, self.route[0], []))
+        self.server.events["ChunkAcquireDiscardedServerEvent"](chunk_event(0, self.route[0], []))
         self.server.CreateEngineItemEntity.assert_not_called()
-        self.server.on_chunk_loaded(chunk_event(0, self.route[0], self.route))
+        self.server.events["ChunkLoadedServerEvent"](chunk_event(0, self.route[0], self.route))
         self.server.Update()
         self.remove(0, self.route[0])
         self.server.CreateEngineItemEntity.assert_called_once()
@@ -1089,9 +1110,9 @@ class ConduitConnectionsTest(unittest.TestCase):
         position = self.route[0]
         self.assertTrue(self.click(self.source_pos, 5))
         session = self.server.messages[-1][2]["session"]
-        sides = self.server.read_item_sides(0, position)
-        self.assertTrue(self.server.menu.open("observer", 0, position, 4, sides))
-        self.assertNotIn("observer", self.server.menu.sessions)
+        sides = self.server.conduits.read_item_sides(0, position)
+        self.assertTrue(self.server.conduits.menu.open("observer", 0, position, 4, sides))
+        self.assertNotIn("observer", self.server.conduits.menu.sessions)
         self.assertEqual(self.server.messages[-1][2], {"busy": True})
         action = self.server.events["ConduitPortAction"]
         request = dict(__id__="player", session=session, option="round_robin", value=True, request_id=1)
@@ -1112,7 +1133,7 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.assertTrue(reply["rejected"])
         self.assertTrue(reply["round_robin"])
         action(dict(request, option="close"))
-        self.assertTrue(self.server.menu.open("observer", 0, position, 4, self.server.read_item_sides(0, position)))
+        self.assertTrue(self.server.conduits.menu.open("observer", 0, position, 4, self.server.conduits.read_item_sides(0, position)))
         self.assertTrue(self.server.messages[-1][2]["round_robin"])
 
     def test_chest_chunk_without_custom_blocks_refreshes_existing_border_conduit(self):
@@ -1122,11 +1143,11 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.engine.unloaded.add((0, 1, 0))
         self.engine.containers[0, chest] = Container(chest, 0)
         self.server.Update()
-        self.assertEqual(self.server.port_views.get_mode(0, chute, 5), 0)
+        self.assertEqual(self.server.conduits.views.get_mode(0, chute, 5), 0)
         self.engine.unloaded.clear()
         self.server.events["ChunkLoadedServerEvent"](chunk_event(0, chest, []))
         self.server.Update()
-        self.assertEqual(self.server.port_views.get_mode(0, chute, 5), 2)
+        self.assertEqual(self.server.conduits.views.get_mode(0, chute, 5), 2)
 
     def test_short_write_preserves_full_stack_data_in_recovery(self):
         self.setup_route()
@@ -1173,9 +1194,9 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.assertIn(("player", "ConduitPortAppearance", {"chunk": [0, 0, 0],
                        "ports": [list(self.route[0]) + [0, 0, 0, 1 << 5]]}), self.server.messages)
         actions({"__id__": "player", "chunk": [0, 0, 0], "leave": True})
-        self.server.on_chunk_unloaded(chunk_event(0, self.route[0], []))
-        self.server.on_chunk_loaded(chunk_event(0, self.route[0], self.route))
+        self.server.events["ChunkAcquireDiscardedServerEvent"](chunk_event(0, self.route[0], []))
+        self.server.events["ChunkLoadedServerEvent"](chunk_event(0, self.route[0], self.route))
         self.server.Update()
         actions({"__id__": "player", "chunk": [0, 0, 0]})
         self.assertEqual({tuple(row[:3]) for row in self.server.messages[-1][2]["ports"]}, set(self.route))
-        self.assertEqual(self.server.port_views.get_mode(0, self.route[0], 4), 0)
+        self.assertEqual(self.server.conduits.views.get_mode(0, self.route[0], 4), 0)

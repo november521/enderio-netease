@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 import json
 
+from EnderIOScripts.item_stack import item_name
+
 
 FILTER_ITEM = "enderio:basic_item_filter"
 FILTER_FIELDS = ("insert_filter", "extract_filter")
@@ -10,12 +12,6 @@ FILTER_CONFIG_HINT = u"装入导管后，点击齿轮配置"
 FILTER_MODE_LABELS = {False: u"白名单", True: u"黑名单"}
 FILTER_TIPS = {deny: (u"%name%\n§7" + FILTER_CONFIG_HINT + u"§r\n" + label).encode("utf-8")
                for deny, label in FILTER_MODE_LABELS.items()}
-
-
-def item_name(stack):
-    if stack:
-        return stack.get("newItemName") or stack.get("itemName")
-    return None
 
 
 def sample_item(stack):

@@ -1,0 +1,16 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "末影接口原生背包验证",
+    "description": "一个原生容器槽的交互与回调验证",
+    "uuid": "febbcf85-21a8-42e7-98bb-2ea2914fd638",
+    "version": [0, 1, 0],
+    "min_engine_version": [1, 21, 130]
+  },
+  "modules": [
+    {"type": "data", "uuid": "8982a743-1696-4136-8eb1-1c7540b0acd9", "version": [0, 1, 0]}
+  ],
+  "dependencies": [
+    {"uuid": "e48bf4e3-c343-489a-b539-ee17ab39d661", "version": [0, 1, 0]}
+  ]
+}

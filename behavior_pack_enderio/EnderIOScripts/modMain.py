@@ -2,7 +2,7 @@ from mod.common.mod import Mod
 import mod.server.extraServerApi as serverApi
 
 
-@Mod.Binding(name="EnderIO", version="0.4.53")
+@Mod.Binding(name="EnderIO", version="0.4.79")
 class EnderIO(object):
     @Mod.InitClient()
     def init_client(self):

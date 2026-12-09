@@ -1,0 +1,155 @@
+{
+  "namespace": "enderio_common",
+  "container_no_drop@common.root_panel": {
+    "size": ["100%", "100%"],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 0
+  },
+  "container_slot@common.container_item": {
+    "$item_collection_name": "netease_ui_container",
+    "$background_images": "enderio_common.empty",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left"
+  },
+  "player_inventory": {
+    "type": "panel",
+    "size": [162, 76],
+    "layer": 3,
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": [22, 112],
+    "controls": [
+      {"inventory@common.inventory_panel": {"size": [162, 80], "offset": [0, 4], "ignored": "$port_pocket"}},
+      {"hotbar@common.hotbar_grid_template": {"offset": [0, 0], "ignored": "$port_pocket"}},
+      {"pocket_background@enderio_common.atlas_slice": {"$region_size": [1, 1], "$region": [21, 110],
+        "size": [162, 76], "ignored": "(not $port_pocket)", "layer": 0}},
+      {"pocket_grid": {
+        "type": "grid",
+        "size": [162, 72],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "grid_dimensions": [9, 4],
+        "maximum_grid_items": 36,
+        "collection_name": "combined_hotbar_and_inventory_items",
+        "grid_item_template": "enderio_common.pocket_inventory_slot",
+        "ignored": "(not $port_pocket)",
+        "layer": 1
+      }}
+    ]
+  },
+  "pocket_inventory_slot@common.pocket_ui_container_item": {
+    "size": [18, 18],
+    "$cell_image_size": [18, 18],
+    "$item_renderer_panel_size": [18, 18],
+    "$item_renderer_size": [16, 16],
+    "$durability_bar_size": [13, 1],
+    "$durability_bar_offset": [0, 5],
+    "$item_collection_name": "combined_hotbar_and_inventory_items"
+  },
+  "atlas_slice": {
+    "type": "image",
+    "texture": "textures/ui/enderio/conduit",
+    "size": "$region_size",
+    "uv": "$region",
+    "uv_size": "$region_size",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 1
+  },
+  "icon": {
+    "type": "image",
+    "size": [16, 16],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 1
+  },
+  "label": {
+    "type": "label",
+    "color": [0.25, 0.25, 0.25],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 3
+  },
+  "empty": {"type": "panel", "size": ["100%", "100%"]},
+  "button@common.button": {
+    "$pressed_button_name|default": "button.enderio_port_action"
+  },
+  "touch_area@enderio_common.button": {
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 2,
+    "default_control": "idle",
+    "hover_control": "idle",
+    "pressed_control": "idle"
+  },
+  "picker_input@enderio_common.touch_area": {
+    "controls": [{"idle@enderio_common.empty": {}}]
+  },
+  "tooltip_layer": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 64,
+    "controls": [
+      {"hover@common.hover_text": {"visible": false, "property_bag": {"#hover_text": ""}}},
+      {"notice@common.item_panel_image": {
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "visible": false,
+        "alpha": 1.0,
+        "controls": [
+          {"text@common.item_text_label": {"text": "", "alpha": 1.0, "color": [1, 1, 1], "shadow": true}}
+        ]
+      }}
+    ]
+  },
+  "redstone_choices": {
+    "type": "panel",
+    "size": [96, 30],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 8,
+    "controls": [
+      {"frame@enderio_common.icon": {"texture": "textures/ui/enderio/redstone_picker_frame", "size": ["100%", "100%"]}},
+      {"frame_input@enderio_common.container_no_drop": {"layer": 1}},
+      {"always_active@enderio_common.redstone_choice": {"$icon": "textures/ui/enderio/redstone_always_active", "offset": [6, 6]}},
+      {"active_with_signal@enderio_common.redstone_choice": {"$icon": "textures/ui/enderio/redstone_active_with_signal", "$icon_offset": [1, 1.5], "offset": [28, 6]}},
+      {"active_without_signal@enderio_common.redstone_choice": {"$icon": "textures/ui/enderio/redstone_active_without_signal", "offset": [50, 6]}},
+      {"never_active@enderio_common.redstone_choice": {"$icon": "textures/ui/enderio/redstone_never_active", "offset": [72, 6]}}
+    ]
+  },
+  "redstone_choice@enderio_common.icon_button": {
+    "$frame": "textures/ui/enderio/button_18",
+    "$highlight": "textures/ui/enderio/button_highlighted_18",
+    "$icon_offset": [1, 1],
+    "size": [18, 18],
+    "layer": 10,
+    "controls": [
+      {"default": {"type": "image", "texture": "$frame", "size": ["100%", "100%"]}},
+      {"hover": {"type": "image", "texture": "$highlight", "size": ["100%", "100%"]}},
+      {"pressed": {"type": "image", "texture": "$highlight", "size": ["100%", "100%"]}},
+      {"icon@enderio_common.icon": {"texture": "$icon", "offset": "$icon_offset", "layer": 3}}
+    ]
+  },
+  "icon_button@enderio_common.button": {
+    "$frame|default": "textures/ui/enderio/button_16",
+    "$highlight|default": "textures/ui/enderio/button_highlighted_16",
+    "$icon_offset|default": [0, 0],
+    "$visual_size|default": [16, 16],
+    "size": [16, 16],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 2,
+    "default_control": "default",
+    "hover_control": "hover",
+    "pressed_control": "pressed",
+    "controls": [
+      {"default@enderio_common.icon": {"texture": "$frame", "size": "$visual_size"}},
+      {"hover@enderio_common.icon": {"texture": "$highlight", "size": "$visual_size"}},
+      {"pressed@enderio_common.icon": {"texture": "$highlight", "size": "$visual_size"}},
+      {"icon@enderio_common.icon": {"texture": "$icon", "size": "$visual_size", "offset": "$icon_offset", "layer": 3}}
+    ]
+  }
+}

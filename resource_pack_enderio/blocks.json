@@ -15,6 +15,13 @@
   "enderio:void_chassis": {
     "sound": "metal"
   },
+  "enderio:stirling_generator": {
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:stirling_io_model",
+      "hand_model_use_client_entity": false
+    }
+  },
   "enderio:block_detector": {
     "sound": "metal"
   },

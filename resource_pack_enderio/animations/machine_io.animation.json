@@ -1,0 +1,12 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.enderio.io_view": {
+      "loop": true,
+      "bones": {
+        "block_origin": {"position": [8, 0, -8]},
+        "body": {"rotation": [0, "variable.eio_body_yaw", 0]}
+      }
+    }
+  }
+}

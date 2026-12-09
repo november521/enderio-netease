@@ -1,0 +1,11 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "enderio.stirling_generator.burn": {
+      "category": "block",
+      "sounds": [
+        "sounds/block/stirling_generator/burn"
+      ]
+    }
+  }
+}
