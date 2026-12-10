@@ -3,11 +3,12 @@ import time
 
 import mod.client.extraClientApi as clientApi
 
-from EnderIOScripts.conduits import redstone_control
+from EnderIOScripts import redstone_control
+from EnderIOScripts.conduits.client.inventory_screen import PortInventoryScreen
 from EnderIOScripts.conduits.item_config import (
     CHANNEL_FIELDS, CHANNELS, EXTRACT_REDSTONE_CONTROL, EXTRACTION_TOGGLES, IO_FIELDS, PRIORITY_STEPS,
 )
-from EnderIOScripts.port_inventory_screen import PortInventoryScreen
+from EnderIOScripts.container_tooltip import ContainerTooltip
 
 
 CHANNEL_CAPTIONS = {"insert_channel": u"存入频道", "extract_channel": u"提取频道"}
@@ -28,13 +29,6 @@ TOGGLE_CAPTIONS = {"round_robin": u"轮送", "self_feed": u"自供给"}
 TOUCH_SWITCH_CAPTIONS = dict(TOGGLE_CAPTIONS, insert=u"存入", extract=u"提取")
 TOUCH_REDSTONE_CAPTIONS = dict(REDSTONE_CAPTIONS, active_with_signal=u"有信号时工作",
                                active_without_signal=u"无信号时工作")
-TOOLTIP_ROW_STEP = 11
-TOOLTIP_PADDING = 4
-TOOLTIP_INK_HEIGHT = 9
-TOOLTIP_CURSOR_GAP = 4
-TOOLTIP_PATH = "/tooltip_layer/tooltip"
-TOOLTIP_LINE_PATHS = ("/first_line", "/second_line", "/third_line")
-HOVER_BUTTON_SIZE = 18
 
 
 class ConduitPortScreen(object):
@@ -50,11 +44,7 @@ class ConduitPortScreen(object):
         self.redstone_picker_open = False
         self.step_index = 0
         self.hovered = None
-        self.cursor_position = None
-        self.cursor_scale = None
-        self.cursor_view_size = None
-        self.read_mouse = None
-        self.game = None
+        self.tooltip = ContainerTooltip(self.GetBaseUIControl)
         self.touch_mode = False
         self.channel_selection = None
         self.redstone_selection = None
@@ -67,13 +57,7 @@ class ConduitPortScreen(object):
         self.touch_mode = clientApi.GetPlatform() != 0 or clientApi.IsTouchWithMouse()
         if self.touch_mode:
             self.palette_picker = "/palette/touch_picker"
-        factory = clientApi.GetEngineCompFactory()
-        player = clientApi.GetLocalPlayerId()
         self.inventory.create()
-        self.game = factory.CreateGame(clientApi.GetLevelId())
-        if not self.touch_mode:
-            motion = factory.CreateActorMotion(player)
-            self.read_mouse = getattr(motion, "GetMousePosition", None)
         self.bind_button("/panel/close", self.close)
         self.bind_button("/panel/filter_editor/close", self.close)
         for name in IO_FIELDS + EXTRACTION_TOGGLES:
@@ -86,7 +70,7 @@ class ConduitPortScreen(object):
         self.bind_button("/palette_dismiss", self.back)
         self.bind_button("/panel/options/redstone", self.open_redstone_picker, tooltip=True)
         for mode in redstone_control.MODES:
-            self.bind_button("/panel/redstone_picker/" + mode, self.select_redstone_mode, tooltip=True)
+            self.bind_button("/panel/redstone_picker/choices/" + mode, self.select_redstone_mode, tooltip=True)
         self.bind_button("/panel/redstone_picker/cycle", self.open_redstone_picker, tooltip=True)
         self.bind_button("/panel/redstone_picker/dismiss", self.back)
         self.bind_button("/panel/options/priority_down", self.adjust_priority)
@@ -169,7 +153,7 @@ class ConduitPortScreen(object):
     def hide_tooltip(self):
         self.hovered = None
         self.touch_notice_until = None
-        self.GetBaseUIControl(TOOLTIP_PATH).SetVisible(False)
+        self.tooltip.hide()
 
     def show_overlays(self):
         self.hide_tooltip()
@@ -275,25 +259,12 @@ class ConduitPortScreen(object):
         self.show_notice(message, "/options/" + control)
 
     def show_notice(self, message, path):
-        width, height = self.draw_tooltip((message,))
-        trigger = self.control(path)
-        x, y = trigger.GetGlobalPosition()
-        view_width, view_height = self.GetBaseUIControl("/tooltip_layer").GetSize()
-        left = max(2, min(x, view_width - width - 2))
+        placement = "below"
         if self.channel_field is not None or self.redstone_picker_open:
             # A late reply may arrive with a picker open. Put the notice above its trigger.
-            top = y - height - 3
-        else:
-            top = y + trigger.GetSize()[1] + 3
-        top = max(2, min(top, view_height - height - 2))
-        tooltip = self.GetBaseUIControl(TOOLTIP_PATH)
-        tooltip.SetPosition((left, top))
-        tooltip.SetVisible(True)
+            placement = "above"
+        self.tooltip.show_notice((message,), self.control(path), placement)
         self.touch_notice_until = time.time() + 1.5
-
-    def on_render_tick(self):
-        if self.hovered is not None and self.read_mouse is not None:
-            self.follow_mouse()
 
     def position_palette(self, view_size):
         self.palette_view_size = view_size
@@ -318,51 +289,10 @@ class ConduitPortScreen(object):
             return
         if self.redstone_picker_open and "/redstone_picker/" not in path:
             return
-        x, y = args.get("TouchPosX"), args.get("TouchPosY")
-        if x is None or y is None or (x, y) == (0, 0):
+        if self.touch_notice_until is not None:
             self.hide_tooltip()
-            return
         self.hovered = path
-        self.cursor_scale = None
-        self.position_tooltip(x, y)
         self.update_tooltip()
-
-    def position_tooltip(self, x, y):
-        self.cursor_position = (x, y)
-        self.GetBaseUIControl(TOOLTIP_PATH).SetPosition((x + TOOLTIP_CURSOR_GAP, y + TOOLTIP_CURSOR_GAP))
-
-    def follow_mouse(self):
-        sample = self.read_mouse()
-        if sample is None or sample == (0, 0):
-            return
-        mouse_x, mouse_y = sample
-        view_size = self.GetBaseUIControl("/tooltip_layer").GetSize()
-        if self.cursor_scale is None or view_size != self.cursor_view_size:
-            self.cursor_scale = self.resolve_mouse_scale(mouse_x, mouse_y, view_size)
-            self.cursor_view_size = view_size
-        if self.cursor_scale is None:
-            return
-        scale_x, scale_y = self.cursor_scale
-        x, y = mouse_x * scale_x, mouse_y * scale_y
-        if (x, y) != self.cursor_position and 0 <= x < view_size[0] and 0 <= y < view_size[1]:
-            self.position_tooltip(x, y)
-
-    def resolve_mouse_scale(self, mouse_x, mouse_y, view_size):
-        # The hover event is in GUI units. The SDK does not specify the units of GetMousePosition.
-        view_width, view_height = view_size
-        pixel_width, pixel_height = self.game.GetScreenSize() or (0, 0)
-        scales = [(1.0, 1.0)]
-        if min(view_width, view_height, pixel_width, pixel_height) > 0:
-            scales.append((float(view_width) / pixel_width, float(view_height) / pixel_height))
-        x, y = self.cursor_position
-
-        def distance(scale):
-            return max(abs(mouse_x * scale[0] - x), abs(mouse_y * scale[1] - y))
-
-        scale = min(scales, key=distance)
-        if distance(scale) <= HOVER_BUTTON_SIZE:
-            return scale
-        return None
 
     def on_hover_out(self, args):
         if args["ButtonPath"] == self.hovered:
@@ -388,32 +318,7 @@ class ConduitPortScreen(object):
         if not lines:
             self.hide_tooltip()
             return
-        self.draw_tooltip(lines)
-        self.GetBaseUIControl(TOOLTIP_PATH).SetVisible(True)
-
-    def draw_tooltip(self, lines):
-        # These captions use the normal Chinese font, with room for its shadow.
-        text_width = max(len(line) for line in lines) * 9
-        width = text_width + 2 * TOOLTIP_PADDING
-        height = (len(lines) - 1) * TOOLTIP_ROW_STEP + TOOLTIP_INK_HEIGHT + 2 * TOOLTIP_PADDING
-        tooltip = self.GetBaseUIControl(TOOLTIP_PATH)
-        tooltip.SetSize((width, height))
-        self.GetBaseUIControl(TOOLTIP_PATH + "/background").SetSize((width, height))
-        item_tip = len(lines) == 3
-        for index, line_path in enumerate(TOOLTIP_LINE_PATHS):
-            label = self.GetBaseUIControl(TOOLTIP_PATH + line_path)
-            has_line = index < len(lines)
-            if has_line:
-                line_width = len(lines[index]) * 9 if item_tip else text_width
-                label.SetSize((line_width, TOOLTIP_ROW_STEP))
-                label.SetPosition((TOOLTIP_PADDING, TOOLTIP_PADDING + index * TOOLTIP_ROW_STEP))
-                text = lines[index]
-                text_label = label.asLabel()
-                text_label.SetText(text.encode("utf-8") if isinstance("", bytes) else text)
-                shade = 0.68 if item_tip and index == 1 else 1.0
-                text_label.SetTextColor((shade, shade, shade))
-            label.SetVisible(has_line)
-        return width, height
+        self.tooltip.show_hover(lines)
 
     def request(self, option, value, request_id=None):
         payload = {

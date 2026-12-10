@@ -6,7 +6,6 @@ from EnderIOScripts.conduits.item_filter import (
 from EnderIOScripts.conduits.ports import FACES
 
 
-PORT_SCREEN = "enderio_port.conduit_port_screen"
 PORT_TITLE = u"物品导管".encode("utf-8")
 PORT_COLLECTION = "netease_ui_container"
 # The engine shares these indices across UI containers for each player.
@@ -17,8 +16,9 @@ INVENTORY_ACTIONS = ("filter_editor", "filter_clear", "filter_mode")
 
 
 class PortInventory(object):
-    def __init__(self, server):
+    def __init__(self, server, network):
         self.server = server
+        self.network = network
         self.editors = {}
 
     def edit(self, player, dimension, position, face, sides, action, value):
@@ -127,4 +127,4 @@ class PortInventory(object):
         return self.save(dimension, position, face, field, configure_filter(installed, settings))
 
     def save(self, dimension, position, face, field, stack):
-        return self.server.set_item_port_field(dimension, position, face, field, stack)
+        return self.network.set_item_port_field(dimension, position, face, field, stack)

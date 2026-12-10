@@ -1,3 +1,4 @@
+from EnderIOScripts.block_faces import BLOCK_ACTOR_YAW
 from EnderIOScripts.conduits.port_views import PORT_ACTOR_ID, PORT_ACTOR_QUERIES
 
 
@@ -28,8 +29,8 @@ class PortActors(object):
         actor = self.ids.get(entry)
         if actor is None:
             x, y, z = entry[1]
-            # Actor yaw 0 turns the block-oriented mesh around on the horizontal plane.
-            actor = self.client.CreateClientEntityByTypeStr(PORT_ACTOR_ID, (x + 0.5, y, z + 0.5), (0, 180))
+            actor = self.client.CreateClientEntityByTypeStr(PORT_ACTOR_ID, (x + 0.5, y, z + 0.5),
+                                                            (0, BLOCK_ACTOR_YAW))
             if not actor:
                 return False
             self.ids[entry] = actor

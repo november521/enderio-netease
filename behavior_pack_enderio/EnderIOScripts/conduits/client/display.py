@@ -3,12 +3,12 @@ from math import floor, sqrt
 import mod.client.extraClientApi as clientApi
 
 from EnderIOScripts.conduits.bundle import BUNDLE_BLOCK_ID
+from EnderIOScripts.conduits.client.actors import PortActors
 from EnderIOScripts.conduits.picking import pick_port
 from EnderIOScripts.conduits.port_views import (
     ARMS_VARIABLE, EMPTY_APPEARANCE, EXTRACT_COLOR_VARIABLE, INSERT_COLOR_VARIABLE, INTEREST_EVENT, PORT_VARIABLE,
-    REACH, chunk_key,
+    PORT_ACTOR_ID, PORT_RENDER_FIELDS, REACH, chunk_key,
 )
-from EnderIOScripts.port_actors import PortActors
 
 
 class PortDisplay(object):
@@ -31,6 +31,13 @@ class PortDisplay(object):
     def on_world_ready(self, args):
         self.actors.start()
         self.world_ready = True
+
+    def preview_conduit(self, identifier, position):
+        if identifier != BUNDLE_BLOCK_ID:
+            return None
+        chunk = chunk_key(self.game.GetCurrentDimension(), position)
+        appearance = self.chunks.get(chunk, {}).get(position, EMPTY_APPEARANCE)
+        return dict(zip(PORT_RENDER_FIELDS, appearance))
 
     def on_model_loaded(self, args):
         if args["blockName"] != BUNDLE_BLOCK_ID:
@@ -146,8 +153,11 @@ class PortDisplay(object):
                     if chunk[0] == dimension:
                         self.apply(chunk, position, appearance, retries - 1)
 
+    def can_pick(self, args):
+        return not args.get("cancel") and self.client.ready and self.client.panel is None
+
     def on_right_click(self, args):
-        if args.get("cancel") or not self.client.ready or self.client.panel is not None:
+        if not self.can_pick(args):
             return
         origin, forward = self.camera.GetPosition(), self.camera.GetForward()
         if origin is None or forward is None:
@@ -157,12 +167,36 @@ class PortDisplay(object):
             return
         direction = tuple(value / length for value in forward)
         hit = self.camera.PickFacing() or {}
-        limit = REACH
+        point = None
         if hit.get("type") in ("Block", "Entity"):
-            # The camera ray also respects nearer vanilla blocks.
-            point = [hit.get("hitPos" + axis) for axis in "XYZ"]
-            if all(value is not None for value in point):
-                limit = min(limit, sqrt(sum((a - b) ** 2 for a, b in zip(origin, point))))
+            point = tuple(hit.get("hitPos" + axis) for axis in "XYZ")
+            if None in point:
+                point = None
+        self.open_port_on_ray(args, origin, direction, point)
+
+    def on_tap(self, args):
+        if not self.can_pick(args) or not self.rendered:
+            return
+        get_ray = getattr(self.camera, "GetWorldRayFromScreenPoint", None)
+        touch = clientApi.GetTouchPos()
+        if get_ray is None or touch is None:
+            return
+        ray = get_ray(*touch)
+        if not ray:
+            return
+        origin, direction = ray["origin"], ray["direction"]
+        filter_type = clientApi.GetMinecraftEnum().RayFilterType.BothEntitiesAndBlock
+        hits = clientApi.getEntitiesOrBlockFromRay(origin, direction, REACH, True, filter_type) or ()
+        player = clientApi.GetLocalPlayerId()
+        # Ignore the local player and decorative actors when finding the first obstruction.
+        point = next((hit.get("hitPos") for hit in hits
+                      if hit.get("entityId") != player and hit.get("identifier") != PORT_ACTOR_ID), None)
+        self.open_port_on_ray(args, origin, direction, point)
+
+    def open_port_on_ray(self, args, origin, direction, obstruction):
+        limit = REACH
+        if obstruction is not None:
+            limit = min(limit, sqrt(sum((a - b) ** 2 for a, b in zip(origin, obstruction))))
         dimension = self.game.GetCurrentDimension()
         x0, z0 = int(floor(origin[0] - limit)) // 16, int(floor(origin[2] - limit)) // 16
         x1, z1 = int(floor(origin[0] + limit)) // 16, int(floor(origin[2] + limit)) // 16

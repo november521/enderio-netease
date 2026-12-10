@@ -59,20 +59,18 @@
         "west_insert": "geometry.enderio.conduit_arrow_west_insert_visual",
         "west_extract": "geometry.enderio.conduit_arrow_west_extract_visual",
         "east_insert": "geometry.enderio.conduit_arrow_east_insert_visual",
-        "east_extract": "geometry.enderio.conduit_arrow_east_extract_visual"
+        "east_extract": "geometry.enderio.conduit_arrow_east_extract_visual",
+        "core": "geometry.enderio.conduit_bundle"
       },
       "scripts": {
         "initialize": [
-          "variable.enderio_ports = 0.0;",
-          "variable.enderio_insert_colors = 0.0;",
-          "variable.enderio_extract_colors = 0.0;",
-          "variable.enderio_arms = 0.0;"
+          "variable.enderio_preview = variable.enderio_preview ?? 0.0;"
         ],
         "pre_animation": [
-          "variable.enderio_ports = query.mod.enderio_ports;",
-          "variable.enderio_insert_colors = query.mod.enderio_insert_colors;",
-          "variable.enderio_extract_colors = query.mod.enderio_extract_colors;",
-          "variable.enderio_arms = query.mod.enderio_arms;"
+          "variable.enderio_ports = variable.enderio_preview ? variable.enderio_ports : query.mod.enderio_ports;",
+          "variable.enderio_insert_colors = variable.enderio_preview ? variable.enderio_insert_colors : query.mod.enderio_insert_colors;",
+          "variable.enderio_extract_colors = variable.enderio_preview ? variable.enderio_extract_colors : query.mod.enderio_extract_colors;",
+          "variable.enderio_arms = variable.enderio_preview ? variable.enderio_arms : query.mod.enderio_arms;"
         ]
       },
       "render_controllers": [
@@ -117,6 +115,9 @@
         },
         {
           "controller.render.enderio.conduit_arrow_east_extract": "math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.enderio_ports / 1024.0), 4.0) == 3.0"
+        },
+        {
+          "controller.render.enderio.conduit_preview_core": "variable.enderio_preview"
         }
       ]
     }

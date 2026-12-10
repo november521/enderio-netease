@@ -21,6 +21,21 @@
     },
     "enderio:reinforced_obsidian_block": {
       "textures": "textures/blocks/reinforced_obsidian_block"
+    },
+    "enderio:stirling_generator_front": {
+      "textures": "textures/blocks/stirling_generator_front"
+    },
+    "enderio:machine_top": {
+      "textures": "textures/blocks/machine_top"
+    },
+    "enderio:machine_side": {
+      "textures": "textures/blocks/machine_side"
+    },
+    "enderio:machine_back": {
+      "textures": "textures/blocks/machine_back"
+    },
+    "enderio:stirling_generator_front_active": {
+      "textures": "textures/blocks/stirling_generator_front_active"
     }
   }
 }

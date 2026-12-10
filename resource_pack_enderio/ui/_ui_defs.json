@@ -1,3 +1,8 @@
 {
-  "ui_defs": ["ui/enderio_port.json"]
+  "ui_defs": [
+    "ui/enderio_common.json",
+    "ui/enderio_port.json",
+    "ui/enderio_machine_io.json",
+    "ui/enderio_stirling.json"
+  ]
 }

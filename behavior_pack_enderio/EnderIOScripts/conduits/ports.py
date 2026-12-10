@@ -1,7 +1,7 @@
 from copy import deepcopy
 
 from EnderIOScripts.block_faces import FACES, OFFSETS, adjacent
-from EnderIOScripts.conduits.bundle import ITEM_PART
+from EnderIOScripts.conduits.bundle import BUNDLE_BLOCK_ID, ITEM_PART
 from EnderIOScripts.conduits.item_config import DEFAULT_ITEM_CONFIG
 
 
@@ -15,6 +15,7 @@ VANILLA_PORT_USE_BLOCKS = ("minecraft:chest", "minecraft:trapped_chest", "minecr
     for color in ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
                   "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")
 )
+NON_ENDPOINT_BLOCKS = frozenset((None, "minecraft:air", BUNDLE_BLOCK_ID))
 INSERT = 1
 EXTRACT = 2
 

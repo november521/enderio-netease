@@ -1,0 +1,40 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_stirling_generator"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "GFG",
+      "IVI",
+      "ODO"
+    ],
+    "key": {
+      "D": {
+        "item": "minecraft:deepslate"
+      },
+      "F": {
+        "item": "minecraft:furnace"
+      },
+      "G": {
+        "tag": "c:gears/iron"
+      },
+      "I": {
+        "tag": "c:ingots/iron"
+      },
+      "O": {
+        "tag": "c:obsidians"
+      },
+      "V": {
+        "item": "enderio:void_chassis"
+      }
+    },
+    "result": {
+      "item": "enderio:stirling_generator",
+      "count": 1
+    }
+  }
+}

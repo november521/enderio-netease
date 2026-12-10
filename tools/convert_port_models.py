@@ -1,9 +1,9 @@
 """Convert the original EIO connector and arm models into client render resources."""
 from copy import deepcopy
-import json
-import re
 import sys
 from pathlib import Path
+
+from model_json import read, write
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,18 +96,6 @@ def arrow_cube(element, side, row):
     return cube(offset, side, row)
 
 
-def read(path):
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def write(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    content = json.dumps(data, ensure_ascii=False, indent=2)
-    content = re.sub(r"\[\n\s*(-?\d+(?:\.\d+)?(?:,\n\s*-?\d+(?:\.\d+)?)+)\n\s*\]",
-                     lambda match: "[" + " ".join(match[1].split()) + "]", content)
-    path.write_text(content + "\n", encoding="utf-8")
-
-
 def block_entity_origin(origin):
     # The block geometry is horizontally centered, but the block entity starts at the block corner.
     x, y, z = origin
@@ -158,7 +146,8 @@ def main(upstream):
          [element for element in arrow_models["in_out"] if next(iter(element["faces"].values()))["tintindex"] == 0], 3),
     )
     geometry_ids = {"default": "geometry.enderio.conduit_ports", "arms": "geometry.enderio.conduit_arms"}
-    flipbook, = read(RESOURCE / "textures/flipbook_textures.json")
+    flipbook = next(entry for entry in read(RESOURCE / "textures/flipbook_textures.json")
+                    if entry["atlas_tile"] == "enderio:conduit_bundle")
     frame_aliases = {frame: "arm_frame_%02d" % frame for frame in flipbook["frames"]}
     texture_ids = {"default": "textures/entity/enderio_conduit_ports",
                    frame_aliases[0]: "textures/blocks/conduit_bundle"}
@@ -256,8 +245,16 @@ def main(upstream):
     actor = deepcopy(description)
     actor["identifier"] = PORT_ACTOR_ID
     actor["geometry"] = {alias: actor_geometry_names[name] for alias, name in geometry_ids.items()}
-    actor["scripts"]["pre_animation"] = ["%s = %s;" % (variable, query)
+    # A UI doll receives the synced appearance directly. A world actor reads its own queries.
+    actor["scripts"]["initialize"] = ["variable.enderio_preview = variable.enderio_preview ?? 0.0;"]
+    actor["scripts"]["pre_animation"] = ["%s = variable.enderio_preview ? %s : %s;" % (variable, variable, query)
                                          for variable, query in zip(PORT_RENDER_VARIABLES, PORT_ACTOR_QUERIES)]
+    actor["geometry"]["core"] = "geometry.enderio.conduit_bundle"
+    core_controller = "controller.render.enderio.conduit_preview_core"
+    controllers[core_controller] = {
+        "geometry": "Geometry.core", "materials": [{"*": "Material.default"}], "textures": ["Texture.arm_frame_00"],
+    }
+    actor["render_controllers"].append({core_controller: "variable.enderio_preview"})
     write(RESOURCE / "entity/conduit_port_visual.entity.json", {
         "format_version": "1.10.0",
         "minecraft:client_entity": {"description": actor},
@@ -274,4 +271,7 @@ def main(upstream):
 
 
 if __name__ == "__main__":
+    from build_io_conduit_scene import main as build_io_conduit_scene
+
     main(Path(sys.argv[1]))
+    build_io_conduit_scene()

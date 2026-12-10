@@ -1,4 +1,4 @@
-from EnderIOScripts.conduits import redstone_control
+from EnderIOScripts import redstone_control
 
 
 CHANNELS = (

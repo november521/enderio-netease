@@ -6,11 +6,10 @@ from EnderIOScripts.conduits.ports import FACES
 
 APPEARANCE_EVENT = "ConduitPortAppearance"
 INTEREST_EVENT = "ConduitPortInterest"
-PORT_VARIABLE = "variable.enderio_ports"
-INSERT_COLOR_VARIABLE = "variable.enderio_insert_colors"
-EXTRACT_COLOR_VARIABLE = "variable.enderio_extract_colors"
-ARMS_VARIABLE = "variable.enderio_arms"
-PORT_RENDER_VARIABLES = (PORT_VARIABLE, INSERT_COLOR_VARIABLE, EXTRACT_COLOR_VARIABLE, ARMS_VARIABLE)
+# The order is also the wire format used by chunk appearance rows.
+PORT_RENDER_FIELDS = ("ports", "insert_colors", "extract_colors", "arms")
+PORT_RENDER_VARIABLES = tuple("variable.enderio_" + name for name in PORT_RENDER_FIELDS)
+PORT_VARIABLE, INSERT_COLOR_VARIABLE, EXTRACT_COLOR_VARIABLE, ARMS_VARIABLE = PORT_RENDER_VARIABLES
 PORT_ACTOR_QUERIES = tuple(name.replace("variable.", "query.mod.") for name in PORT_RENDER_VARIABLES)
 PORT_ACTOR_ID = "enderio:conduit_port_visual"
 EMPTY_APPEARANCE = (0, 0, 0, 0)

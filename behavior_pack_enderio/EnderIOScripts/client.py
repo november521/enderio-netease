@@ -1,14 +1,20 @@
 # -*- coding: utf-8 -*-
 import mod.client.extraClientApi as clientApi
+
+from EnderIOScripts.conduits import PORT_SCREEN
+from EnderIOScripts.conduits.client.display import PortDisplay
+from EnderIOScripts.conduits.client.screen import ConduitPortScreen
 from EnderIOScripts.conduits.port_views import APPEARANCE_EVENT
 from EnderIOScripts.conduits.ports import VANILLA_PORT_USE_BLOCKS
-from EnderIOScripts.port_display import PortDisplay
-from EnderIOScripts.port_inventory import PORT_SCREEN
-from EnderIOScripts.port_screen import ConduitPortScreen
+from EnderIOScripts.machines import MENU_STATE, MODEL_STATE
+from EnderIOScripts.machines.client.model_display import MachineModelDisplay
+from EnderIOScripts.stirling import BLOCK as STIRLING_BLOCK, EFFECT as STIRLING_EFFECT
+from EnderIOScripts.stirling.client import StirlingView
 
 
 ClientSystem = clientApi.GetClientSystemCls()
 NATIVE_SCREEN_NAME = PORT_SCREEN.split(".")[1]
+PREVIEW_PROXY = "EnderIOScripts.machines.client.ioconfig.proxy.PreviewProxy"
 NATIVE_ROOT = "/variables_button_mappings_and_controls/safezone_screen_matrix/inner_matrix/safezone_screen_panel/root_screen_panel"
 
 
@@ -22,23 +28,44 @@ class EnderIOClient(ClientSystem):
         self.port_closing = False
         self.engine = (clientApi.GetEngineNamespace(), clientApi.GetEngineSystemName())
         self.display = PortDisplay(self, clientApi.GetEngineCompFactory(), clientApi.GetLevelId())
+        self.stirling = StirlingView(self, NATIVE_ROOT)
+        self.machine_models = MachineModelDisplay(self, clientApi, (STIRLING_BLOCK,))
+        self.machine_views = {self.stirling.screen: self.stirling}
+        self.preview_screens = []
+        if clientApi.GetPlatform() == 0:
+            manager = clientApi.GetNativeScreenManagerCls().instance()
+            for screen in self.machine_views:
+                if manager.RegisterScreenProxy(screen, PREVIEW_PROXY):
+                    self.preview_screens.append(screen)
+                else:
+                    print("[EnderIO][IOPreview] could not register mouse bindings for " + screen)
         self.listeners = (
             ("UiInitFinished", self, self.register),
             ("OnLocalPlayerStopLoading", self.display, self.display.on_world_ready),
-            ("ModBlockEntityLoadedClientEvent", self.display, self.display.on_model_loaded),
+            ("ModBlockEntityLoadedClientEvent", self, self.on_block_model_loaded),
             ("ChunkAcquireDiscardedClientEvent", self.display, self.display.on_chunk_unloaded),
             ("DimensionChangeClientEvent", self.display, self.display.on_dimension_changed),
             ("OnScriptTickClient", self, self.on_tick),
-            ("GameRenderTickEvent", self, self.on_render_tick),
+            ("GameRenderTickEvent", self, self.on_render_frame),
             ("PushScreenEvent", self, self.on_screen_pushed),
             ("PopScreenEvent", self, self.on_screen_popped),
+            ("PlayerTryPutCustomContainerItemClientEvent", self.stirling, self.stirling.on_put),
+            ("PlayerTryAddCustomContainerItemClientEvent", self.stirling, self.stirling.on_add),
             ("RightClickBeforeClientEvent", self.display, self.display.on_right_click),
+            ("TapBeforeClientEvent", self.display, self.display.on_tap),
         )
         # The SDK looks up the handler by name on its registered receiver.
         for event, receiver, handler in self.listeners:
             self.ListenForEvent(self.engine[0], self.engine[1], event, receiver, handler)
         self.ListenForEvent("enderio", "server", "ConduitPortState", self, self.show_port)
         self.ListenForEvent("enderio", "server", APPEARANCE_EVENT, self.display, self.display.on_appearance)
+        self.ListenForEvent("enderio", "server", MENU_STATE, self, self.on_machine_state)
+        self.ListenForEvent("enderio", "server", MODEL_STATE, self.machine_models, self.machine_models.on_state)
+        self.ListenForEvent("enderio", "server", STIRLING_EFFECT, self.stirling, self.stirling.on_effect)
+
+    def on_block_model_loaded(self, args):
+        self.display.on_model_loaded(args)
+        self.machine_models.on_load(args)
 
     def register(self, args):
         factory = clientApi.GetEngineCompFactory()
@@ -71,10 +98,14 @@ class EnderIOClient(ClientSystem):
         return args.get("screenDef") == PORT_SCREEN or args.get("screenName") in (PORT_SCREEN, NATIVE_SCREEN_NAME)
 
     def on_screen_pushed(self, args):
+        for view in self.machine_views.values():
+            view.on_push(args)
         if self.is_port_screen(args):
             self.port_pushed = True
 
     def on_screen_popped(self, args):
+        for view in self.machine_views.values():
+            view.on_pop(args)
         if not self.is_port_screen(args):
             return
         state = self.port_state
@@ -85,9 +116,23 @@ class EnderIOClient(ClientSystem):
         if state is not None:
             self.NotifyToServer("ConduitPortAction", {"session": state["session"], "option": "close"})
 
+    def on_machine_state(self, args):
+        view = self.machine_views.get(args.get("screen"))
+        if view is not None:
+            view.on_state(args)
+
     def on_tick(self):
         self.display.on_tick()
+        self.machine_models.tick()
         self.update_port()
+        for view in self.machine_views.values():
+            view.update()
+
+    def on_render_frame(self, args=None):
+        for view in self.machine_views.values():
+            preview = view.active_preview()
+            if preview is not None:
+                preview.render_frame()
 
     def update_port(self):
         if not self.port_pushed or self.port_state is None:
@@ -107,13 +152,16 @@ class EnderIOClient(ClientSystem):
             self.panel.request("ready", None)
         self.panel.Update()
 
-    def on_render_tick(self, args=None):
-        if self.panel is not None:
-            self.panel.on_render_tick()
-
     def Destroy(self):
+        for view in self.machine_views.values():
+            view.destroy()
+        for screen in self.preview_screens:
+            clientApi.GetNativeScreenManagerCls().instance().UnRegisterScreenProxy(screen, PREVIEW_PROXY)
         self.display.actors.shutdown()
         for event, receiver, handler in self.listeners:
             self.UnListenForEvent(self.engine[0], self.engine[1], event, receiver, handler)
         self.UnListenForEvent("enderio", "server", "ConduitPortState", self, self.show_port)
         self.UnListenForEvent("enderio", "server", APPEARANCE_EVENT, self.display, self.display.on_appearance)
+        self.UnListenForEvent("enderio", "server", MENU_STATE, self, self.on_machine_state)
+        self.UnListenForEvent("enderio", "server", MODEL_STATE, self.machine_models, self.machine_models.on_state)
+        self.UnListenForEvent("enderio", "server", STIRLING_EFFECT, self.stirling, self.stirling.on_effect)

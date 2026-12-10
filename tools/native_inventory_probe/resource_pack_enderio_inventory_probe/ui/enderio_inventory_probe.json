@@ -1,0 +1,106 @@
+{
+  "namespace": "enderio_inventory_probe",
+  "main@common.inventory_screen_common": {
+    "close_on_player_hurt": true,
+    "$use_custom_pocket_toast|default": false,
+    "use_custom_pocket_toast": "$use_custom_pocket_toast",
+    "variables": [
+      {
+        "requires": "$desktop_screen",
+        "$screen_content": "enderio_inventory_probe.desktop_panel",
+        "$screen_bg_content": "common.screen_background",
+        "$screen_background_alpha": 0.4
+      },
+      {
+        "requires": "$pocket_screen",
+        "$use_custom_pocket_toast": true,
+        "$screen_content": "enderio_inventory_probe.pocket_panel"
+      }
+    ]
+  },
+  "desktop_slot@common.container_item": {
+    "$item_collection_name": "netease_ui_container"
+  },
+  "pocket_slot@common.pocket_ui_container_item": {
+    "$item_collection_name": "netease_ui_container"
+  },
+  "test_grid": {
+    "type": "grid",
+    "size": [18, 18],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "grid_dimensions": [1, 1],
+    "maximum_grid_items": 1,
+    "grid_item_template": "enderio_inventory_probe.desktop_slot",
+    "collection_name": "netease_ui_container"
+  },
+  "desktop_panel": {
+    "type": "panel",
+    "controls": [
+      {"container_gamepad_helpers@common.container_gamepad_helpers": {}},
+      {"selected_item_details_factory@common.selected_item_details_factory": {}},
+      {"item_lock_notification_factory@common.item_lock_notification_factory": {}},
+      {
+        "root@common.root_panel": {
+          "size": [176, 146],
+          "layer": 1,
+          "controls": [
+            {"background@common.common_panel": {}},
+            {
+              "content": {
+                "type": "panel",
+                "size": ["100%", "100%"],
+                "layer": 5,
+                "controls": [
+                  {"title@chest.chest_label": {"text": "原生背包验证", "localize": false, "offset": [7, 10]}},
+                  {"test_slot@enderio_inventory_probe.test_grid": {"offset": [7, 26]}},
+                  {"inventory@common.inventory_panel_bottom_half_with_label": {}},
+                  {"hotbar@common.hotbar_grid_template": {}},
+                  {"inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {}},
+                  {"flying_item_renderer@common.flying_item_renderer": {"layer": 15}}
+                ]
+              }
+            },
+            {"inventory_selected_icon_button@common.inventory_selected_icon_button": {}},
+            {"gamepad_cursor@common.gamepad_cursor_button": {}}
+          ]
+        }
+      }
+    ]
+  },
+  "pocket_panel": {
+    "type": "panel",
+    "controls": [
+      {"container_gamepad_helpers@common.container_gamepad_helpers": {"layer": 3}},
+      {"header@pocket_containers.header_area": {"$container_title": "原生背包验证", "layer": 2}},
+      {"background@pocket_containers.background_panel": {"layer": 0}},
+      {"inventory@pocket_containers.half_screen": {
+        "$container_size": 36,
+        "$pane_collection": "combined_hotbar_and_inventory_items"
+      }},
+      {
+        "test_pane": {
+          "type": "panel",
+          "size": ["50%", "100%-27px"],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_left",
+          "offset": [0, 27],
+          "controls": [
+            {"test_slot@enderio_inventory_probe.test_grid": {
+              "size": [28, 28],
+              "anchor_from": "center",
+              "anchor_to": "center",
+              "grid_item_template": "enderio_inventory_probe.pocket_slot"
+            }}
+          ]
+        }
+      },
+      {"selected_item_details_factory@common.selected_item_details_factory": {}},
+      {"item_lock_notification_factory@common.item_lock_notification_factory": {"$offset": [0, "85%"]}},
+      {"gamepad_cursor@common.gamepad_cursor_button": {}},
+      {"inventory_selected_icon_button@common.inventory_selected_icon_button": {}},
+      {"hold_icon@common.inventory_take_progress_icon_button": {}},
+      {"flying_item_renderer@common.flying_item_renderer": {"layer": 12}}
+    ]
+  }
+}

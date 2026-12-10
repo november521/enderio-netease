@@ -1,0 +1,13 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "末影接口原生背包验证资源",
+    "description": "原生容器界面组件",
+    "uuid": "e48bf4e3-c343-489a-b539-ee17ab39d661",
+    "version": [0, 1, 0],
+    "min_engine_version": [1, 21, 130]
+  },
+  "modules": [
+    {"type": "resources", "uuid": "a58b85b7-f647-453d-8883-bd6ba6b6767a", "version": [0, 1, 0]}
+  ]
+}
