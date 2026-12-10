@@ -26,7 +26,7 @@ class MachinePreviewTest(unittest.TestCase):
         self.assertEqual(ui["scene_model"]["size"], ["100%", "100%"])
         cells = [child for row in scene["controls"] for key, child in row.items()
                  if key.endswith("@enderio_machine_io.scene_model")]
-        self.assertEqual(len(cells), 7)
+        self.assertEqual(len(cells), 2)
         self.assertTrue(all("size" not in cell for cell in cells))
 
     def test_whole_overlay_accepts_drags_and_the_buttons_keep_priority(self):
@@ -176,20 +176,6 @@ class MachinePreviewTest(unittest.TestCase):
         drag.finish(centre)
         self.assertEqual(pick.call_count, 2)
 
-    def test_palette_block_axes_match_projected_neighbor_positions(self):
-        for pitch in (-80, -20, 0, 36, 80):
-            for yaw in range(0, 360, 15):
-                camera = self.camera(pitch, yaw)
-                pose = camera.palette_pose()
-                for normal in self.faces.OFFSETS:
-                    # Reference mesh basis from the directional block faces.
-                    v = turn(turn(normal, 0, 90), 1, 180)
-                    v = turn(v, 2, pose["init_rot_z"])
-                    v = turn(v, 1, -pose["init_rot_y"])
-                    v = turn(v, 0, -pose["init_rot_x"])
-                    for actual, expected in zip((-v[0], -v[1], v[2]), camera.project(normal)):
-                        self.assertAlmostEqual(actual, expected)
-
     def test_neighbor_port_plate_touches_the_machine_face_throughout_orbit(self):
         models = json.loads((RESOURCES / "models/entity/conduit_port_visual.geo.json").read_text())
         plates = {b["name"]: b["cubes"][0] for b in models["minecraft:geometry"][0]["bones"]}
@@ -212,38 +198,34 @@ class MachinePreviewTest(unittest.TestCase):
                 for anchor, relative, target in zip(cell, plate_offset, machine_face):
                     self.assertAlmostEqual(anchor + relative, target, msg=(i, pitch, yaw))
 
-    def test_paper_dolls_render_one_cell_at_the_scale_used_for_picking(self):
-        from EnderIOScripts.machines.ioconfig.render import draw_cell
-        # 0.4.71 screenshot, GUI scale 7. Recover a cube edge from the two
-        # horizontal components of the orthogonal top edges (no yaw needed).
-        actor_edge = math.hypot(344, 269) / 7
-        palette_edge = math.hypot(113, 85) / 7
-        for pitch in (0, 18.5, 80, -80):
-            camera = self.camera(pitch, 3.7)
-            for model, method, measured, offset in (
-                    ({"entity_identifier": "machine"}, "RenderEntity", actor_edge, (0, 0, 0)),
-                    ({"block_geometry_model_name": "grass"}, "RenderBlockGeometryModel", palette_edge, (0, -1, 0)),
-                    ({"entity_identifier": "conduit"}, "RenderEntity", actor_edge, (1, 0, 0))):
-                control = Mock()
-                self.assertTrue(draw_cell(control, camera, model, offset))
-                doll = control.asNeteasePaperDoll.return_value
-                scale = getattr(doll, method).call_args.args[0]["scale"]
-                self.assertAlmostEqual(measured * scale / 2, camera.BLOCK_SIZE, delta=0.3)
-                expected_x, expected_y, _ = camera.project(offset)
-                x, y = control.SetPosition.call_args.args[0]
-                if method == "RenderEntity":
-                    # Measured vertical displacement is one projected block.
-                    y += math.cos(math.radians(pitch)) * camera.BLOCK_SIZE
-                self.assertAlmostEqual(x, expected_x * camera.BLOCK_SIZE)
-                self.assertAlmostEqual(y, expected_y * camera.BLOCK_SIZE)
+    def test_terrain_and_machine_actors_share_one_pivot_and_horizontal_drag_skips_layout(self):
+        from EnderIOScripts.machines.ioconfig.render import PreviewActor
+        for model in ({"entity_id": "terrain"}, {"entity_identifier": "enderio:stirling_io_preview"}):
+            control = Mock()
+            actor = PreviewActor(control)
+            camera = self.camera(35, 180)
+            actor.draw(camera, model)
+            control.SetPosition.assert_called_once_with((0, -20 * math.cos(math.radians(35))))
+            args = control.asNeteasePaperDoll.return_value.RenderEntity.call_args.args[0]
+            self.assertAlmostEqual(args["scale"] * 31.25, camera.BLOCK_SIZE)
+            for yaw in (240, 15, 60):
+                camera.set_angles(35, yaw)
+                actor.draw(camera, model)
+            control.SetPosition.assert_called_once()
+            control.SetVisible.assert_called_once_with(True)
+            control.asNeteasePaperDoll.assert_called_once()
+            actor.hide()
+            control.SetVisible.assert_called_with(False)
 
     def test_solid_preview_draws_after_neighbors_without_testing_their_depth(self):
         def load(path):
             return json.loads((RESOURCES / path).read_text(encoding="utf-8"))
         scene = next(c["scene"] for c in load("ui/enderio_machine_io.json")["io_overlay"]["controls"] if "scene" in c)
         layers = {key.split("@")[0]: value for c in scene["controls"] for key, value in c.items()}
-        self.assertGreater(layers["machine"]["layer"], layers["neighbor_shade"]["layer"])
-        self.assertGreater(layers["neighbor_shade"]["layer"], len(self.faces.FACES))
+        self.assertGreater(layers["machine"]["layer"], layers["neighbors"]["layer"])
+        self.assertNotIn("neighbor_shade", layers)
+        ghost = load("materials/entity.material")["materials"]["enderio_io_ghost:guardian_ghost"]
+        self.assertIn("DisableDepthWrite", ghost["+states"])
         actor = load("entity/stirling_io_preview.entity.json")["minecraft:client_entity"]["description"]
         material = actor["materials"]["default"]
         entry = load("materials/entity.material")["materials"][material + ":entity_alphatest_one_sided"]
@@ -277,17 +259,24 @@ class MachinePreviewTest(unittest.TestCase):
         self.assertNotIn("part_visibility", controller)
         self.assertTrue((RESOURCES / (ui["textures"]["default"] + ".png")).is_file())
 
-    def test_neighbor_layers_follow_depth_when_near_and_far_exchange_sides(self):
-        from EnderIOScripts.machines.ioconfig.neighbors import PreviewNeighbors
-        controls = {"/" + face: Mock() for face in self.faces.FACES}
-        neighbors = PreviewNeighbors(controls.__getitem__, "preview", Mock(), Mock(), "level")
-        neighbors.models = {face: {"block_geometry_model_name": face} for face in self.faces.FACES}
-        for yaw in (35, 215):
-            camera = self.camera(20, yaw)
-            neighbors.draw(camera)
-            order = sorted(self.faces.FACES, key=neighbors.layers.__getitem__)
-            depths = [camera.project(self.faces.OFFSETS[self.faces.FACES.index(face)])[2] for face in order]
-            self.assertEqual(depths, sorted(depths, reverse=True))
+    def test_ghost_scene_preserves_conduit_geometry_uvs_ports_and_offsets(self):
+        def read(name):
+            return json.loads((RESOURCES / name).read_text(encoding="utf-8"))
+        src = read("models/entity/conduit_port_visual.geo.json")["minecraft:geometry"]
+        copies = {g["description"]["identifier"]: g for g in read("models/entity/io_neighbors.geo.json")["minecraft:geometry"]}
+        controllers = read("render_controllers/io_neighbors.json")["render_controllers"]
+        for face, (x, y, z) in zip(self.faces.FACES, self.faces.OFFSETS):
+            delta = (-16 * x, 16 * y, 16 * z)
+            for model in src:
+                copy = copies[model["description"]["identifier"] + "_io_" + face]
+                for a, b in zip(model["bones"], copy["bones"]):
+                    self.assertEqual(a["name"], b["name"])
+                    for orig, inst in zip(a["cubes"], b["cubes"]):
+                        self.assertEqual(inst["uv"], orig["uv"])
+                        self.assertEqual(inst["size"], orig["size"])
+                        self.assertEqual(inst["origin"], [v + d for v, d in zip(orig["origin"], delta)])
+            self.assertIn("variable.eio_" + face + "_ports", str(controllers["controller.render.enderio.conduit_ports_io_" + face]))
+        self.assertTrue(all(c["color"]["a"] == "variable.eio_alpha" for c in controllers.values()))
 
     def test_world_model_load_and_edit_use_confirmed_face_data(self):
         server, machine = Mock(), Mock()

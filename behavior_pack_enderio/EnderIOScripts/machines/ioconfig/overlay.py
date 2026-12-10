@@ -18,13 +18,13 @@ NAMES = {
 
 
 class MachineIOOverlay(object):
-    def __init__(self, get_control, cycle_face, face_texture, appearance, model_name, screen_size, entity_at):
+    def __init__(self, get_control, cycle_face, face_texture, appearance, model_name, screen_size, conduit_at):
         self.get_control = get_control
         self.cycle_face = cycle_face
         self.face_texture = face_texture
         self.appearance = appearance
         self.preview = MachinePreview(get_control, model_name, clientApi,
-                                      screen_size, entity_at, self.select_face)
+                                      screen_size, conduit_at, self.select_face)
         self.visible = False
         self.selected_face = None
         self.position = None

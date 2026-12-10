@@ -1,6 +1,9 @@
 {
   "materials": {
     "version": "1.0.0",
+    "enderio_io_ghost:guardian_ghost": {
+      "+states": ["DisableDepthTest", "DisableDepthWrite"]
+    },
     "enderio_io_preview_solid:entity_alphatest_one_sided": {
       "+states": ["DisableDepthTest", "DisableDepthWrite"]
     }

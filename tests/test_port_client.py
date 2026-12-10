@@ -794,9 +794,8 @@ class PortClientTest(unittest.TestCase):
         display.on_tick()
         appearance = {"chunk": list(chunk), "ports": [list(position) + [768, 2, 15, 32]]}
         display.on_appearance(appearance)
-        preview = display.preview_entity(BLOCK_ID, position)
-        self.assertEqual(preview["molang_dict"]["variable.enderio_preview"], 1.0)
-        self.assertEqual(preview["molang_dict"]["variable.enderio_ports"], 768.0)
+        preview = display.preview_conduit(BLOCK_ID, position)
+        self.assertEqual(preview, {"ports": 768, "insert_colors": 2, "extract_colors": 15, "arms": 32})
         self.assertIn(entry, display.pending)
         for _ in range(5):
             display.on_tick()
@@ -847,9 +846,11 @@ class StirlingClientTest(unittest.TestCase):
             api_patch = patch.object(module, "clientApi", api)
             api_patch.start()
             self.addCleanup(api_patch.stop)
-        client.display = SimpleNamespace(preview_entity=Mock(return_value=None))
+        client.CreateClientEntityByTypeStr = Mock(return_value="ghost")
+        client.DestroyClientEntity = Mock()
+        client.display = SimpleNamespace(preview_conduit=Mock(return_value=None))
         view = stirling.StirlingView(client, "")
-        view.panel = stirling.StirlingPanel(screen.node, view.root, view.request, client.display.preview_entity)
+        view.panel = stirling.StirlingPanel(screen.node, view.root, view.request, client.display.preview_conduit)
         screen.GetBaseUIControl("/tooltip_layer").GetSize.return_value = (280, 210)
         screen.GetBaseUIControl("/redstone_overlay").GetGlobalPosition.return_value = (10, 8)
         screen.GetBaseUIControl("/redstone_overlay").GetSize.return_value = (276, 210)
@@ -875,36 +876,39 @@ class StirlingClientTest(unittest.TestCase):
         below = (8, 63, 8)
         world = {below: ("minecraft:grass", 0), (8, 64, 7): ("enderio:conduit_bundle", 0)}
         blocks.side_effect = lambda p: world.get(p, ("minecraft:air", 0))
-        entity_at = view.system.display.preview_entity
+        entity_at = view.system.display.preview_conduit
         entity_at.side_effect = lambda name, pos: (
-            {"entity_identifier": "enderio:conduit_port_visual", "molang_dict": {"variable.enderio_ports": 128}}
+            {"ports": 128, "insert_colors": 0, "extract_colors": 0, "arms": 0}
             if name == "enderio:conduit_bundle" else None)
         bake = factory.CreateBlockGeometry.return_value.CombineBlockFromPosListToGeometry
         renderer = panel.get("/io_overlay/scene/machine").asNeteasePaperDoll.return_value
-        grass = panel.get("/io_overlay/scene/down")
-        grass.GetVisible.return_value = False
-        grass.SetVisible.side_effect = lambda value: setattr(grass.GetVisible, "return_value", value)
-        conduit = panel.get("/io_overlay/scene/north")
+        ghost = panel.get("/io_overlay/scene/neighbors")
+        terrain = factory.CreateActorRender.return_value
         with patch.object(api, "GetEngineCompFactory", return_value=factory):
             self.tap_control(panel.get("/io"))
             panel.get("/inventory").SetVisible.assert_called_with(False)
             self.assertEqual(renderer.RenderEntity.call_args.args[0]["molang_dict"]["variable.eio_north"], 0)
-            pipe_params = conduit.asNeteasePaperDoll.return_value.RenderEntity.call_args.args[0]
-            self.assertEqual(pipe_params["molang_dict"]["variable.enderio_ports"], 128)
-            self.assertEqual(pipe_params["init_rot_y"], 180)
-            self.assertEqual(renderer.RenderEntity.call_args.args[0]["init_rot_y"], 180)
-            grass.SetPosition.assert_called_with((0, 20))
-            self.assertEqual(grass.asNeteasePaperDoll.return_value.RenderBlockGeometryModel.call_args.args[0]
-                             ["block_geometry_model_name"], "enderio_stirling_io_preview_down")
+            params = ghost.asNeteasePaperDoll.return_value.RenderEntity.call_args.args[0]
+            self.assertEqual(params["entity_id"], "ghost")
+            self.assertEqual(params["molang_dict"]["variable.eio_north_ports"], 128)
+            self.assertEqual(params["molang_dict"]["variable.eio_east_preview"], 0)
+            self.assertEqual(params["init_rot_y"], renderer.RenderEntity.call_args.args[0]["init_rot_y"])
+            mesh = "enderio_stirling_io_preview_down"
+            terrain.AddActorBlockGeometry.assert_called_once_with(mesh, (0, -1, 0))
+            terrain.EnableActorBlockGeometryTransparent.assert_called_once_with(mesh, True)
+            terrain.SetActorBlockGeometryTransparency.assert_called_once_with(mesh, 0.4)
             panel.animate(panel.state, 10)
             self.tap_control(panel.get("/io_overlay/neighbors"))
-            grass.SetVisible.assert_called_with(False)
+            ghost.SetVisible.assert_called_with(False)
+            view.system.DestroyClientEntity.assert_called_once_with("ghost")
             self.tap_control(panel.get("/io_overlay/neighbors"))
-            grass.SetVisible.assert_called_with(True)
-            bake.assert_called_once_with([below], "enderio_stirling_io_preview_down")
+            bake.assert_called_once_with([below], mesh)
             del world[below]
             panel.animate(panel.state, 20)
-            grass.SetVisible.assert_called_with(False)
+            self.assertEqual(view.system.DestroyClientEntity.call_count, 2)
+            params = ghost.asNeteasePaperDoll.return_value.RenderEntity.call_args.args[0]
+            self.assertEqual(params["entity_identifier"], "enderio:io_neighbors")
+            self.assertNotIn("entity_id", params)
             panel.io.preview.pick(0, 0)
             self.assertEqual(view.system.sent[-1], ("MachineMenuAction", {
                 "session": 7, "option": "cycle_io", "position": (8, 64, 8), "face": "north",
@@ -1144,34 +1148,74 @@ class StirlingClientTest(unittest.TestCase):
                 panel.io.preview.render_frame()
                 self.assertEqual(render.call_count, draws)
 
-    def test_drag_burst_draws_each_visible_cell_once_with_the_same_final_angle(self):
-        for count in (0, 1, 6):
-            with self.subTest(neighbors=count):
+    def test_neighbor_retry_and_topology_changes_while_camera_is_idle(self):
+        api, view = self.make_view(0)
+        panel, factory = view.panel, Mock()
+        factory.CreateRot.return_value.GetRot.return_value = (0, 0)
+        below, north = (8, 63, 8), (8, 64, 7)
+        world = {below: ("minecraft:grass", 0), north: ("minecraft:stone", 0)}
+        factory.CreateBlockInfo.return_value.GetBlock.side_effect = lambda p: world.get(p)
+        bake = factory.CreateBlockGeometry.return_value.CombineBlockFromPosListToGeometry
+        attachments = factory.CreateActorRender.return_value
+        draw = panel.get("/io_overlay/scene/neighbors").asNeteasePaperDoll.return_value.RenderEntity
+        draw.side_effect = [False, True, True]
+        with patch.object(api, "GetEngineCompFactory", return_value=factory):
+            self.tap_control(panel.get("/io"))
+        preview = panel.io.preview
+        preview.tick(10)
+        preview.tick(20)
+        self.assertEqual(draw.call_count, 2)
+        self.assertEqual(bake.call_count, 2)
+        bake.reset_mock()
+        attachments.AddActorBlockGeometry.reset_mock()
+        world[north] = ("minecraft:obsidian", 0)
+        preview.tick(30)
+        mesh = "enderio_stirling_io_preview_north"
+        bake.assert_called_once_with([north], mesh)
+        attachments.DeleteActorBlockGeometry.assert_called_once_with(mesh)
+        attachments.AddActorBlockGeometry.assert_called_once_with(mesh, (0, 0, -1))
+        world.clear()
+        preview.tick(40)
+        preview.close()
+        view.system.DestroyClientEntity.assert_called_once_with("ghost")
+        self.assertEqual(draw.call_count, 3)
+
+    def test_sustained_drag_submits_a_single_ghost_scene_for_any_neighbor_count(self):
+        for count, pipes in ((0, 0), (1, 0), (6, 0), (6, 3), (6, 6)):
+            with self.subTest(count=count, pipes=pipes):
                 api, view = self.make_view(1)
                 panel, factory = view.panel, Mock()
                 factory.CreateRot.return_value.GetRot.return_value = (0, 0)
                 blocks = factory.CreateBlockInfo.return_value.GetBlock
-                blocks.side_effect = [("minecraft:stone", 0)] * count + [("minecraft:air", 0)] * (6 - count)
+                blocks.side_effect = ([("enderio:conduit_bundle", 0)] * pipes
+                                      + [("minecraft:stone", 0)] * (count - pipes)
+                                      + [("minecraft:air", 0)] * (6 - count))
+                view.system.display.preview_conduit.side_effect = lambda name, pos: (
+                    {"ports": 1, "arms": 4} if name == "enderio:conduit_bundle" else None)
                 with patch.object(api, "GetEngineCompFactory", return_value=factory):
                     self.tap_control(panel.get("/io"))
                 preview = panel.io.preview
-                cells = [preview.scene_control("/machine")]
-                cells.extend(preview.scene_control("/" + face) for face in preview.neighbors.models)
-                self.assertEqual(len(cells), count + 1)
-                for cell in cells:
-                    cell.reset_mock()
-                    cell.GetVisible.return_value = True
-                for _ in range(4):
-                    preview.rotate(1 / 64.0, 1 / 128.0)
-                for cell in cells:
-                    cell.SetPosition.assert_not_called()
+                machine = preview.scene_control("/machine").asNeteasePaperDoll.return_value.RenderEntity
+                ghost = preview.scene_control("/neighbors").asNeteasePaperDoll.return_value.RenderEntity
+                machine.reset_mock()
+                ghost.reset_mock()
+                factory.CreateBlockGeometry.reset_mock()
+                for unused in range(60):
+                    preview.rotate(1 / 128.0, 1 / 256.0)
+                    preview.rotate(1 / 128.0, 1 / 256.0)
+                    preview.render_frame()
                 preview.render_frame()
-                preview.render_frame()  # No additional input.
-                self.assertEqual((preview.camera.yaw, preview.camera.pitch), (45, 11.25))
-                for cell in cells:
-                    cell.SetPosition.assert_called_once()
-                    cell.SetVisible.assert_not_called()
+                self.assertEqual(machine.call_count, 60)
+                self.assertEqual(ghost.call_count, 60 if count else 0)
+                if count:
+                    for main_call, ghost_call in zip(machine.call_args_list, ghost.call_args_list):
+                        for key in ("init_rot_x", "init_rot_y", "init_rot_z"):
+                            self.assertEqual(main_call.args[0][key], ghost_call.args[0][key])
                 self.assertEqual(blocks.call_count, 6)
+                factory.CreateBlockGeometry.assert_not_called()
+                self.assertEqual(view.system.CreateClientEntityByTypeStr.call_count, int(count > pipes))
+                preview.close()
+                self.assertEqual(view.system.DestroyClientEntity.call_count, int(count > pipes))
 
     def test_machine_view_waits_for_native_container_and_ignores_an_old_session(self):
         api, view = self.make_view(0)

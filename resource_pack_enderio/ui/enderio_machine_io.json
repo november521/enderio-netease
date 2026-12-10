@@ -29,15 +29,7 @@
         "anchor_to": "center",
         "layer": 2,
         "controls": [
-          {"down@enderio_machine_io.scene_model": {}},
-          {"up@enderio_machine_io.scene_model": {}},
-          {"north@enderio_machine_io.scene_model": {}},
-          {"south@enderio_machine_io.scene_model": {}},
-          {"west@enderio_machine_io.scene_model": {}},
-          {"east@enderio_machine_io.scene_model": {}},
-          {"neighbor_shade@enderio_common.icon": {
-            "texture": "textures/ui/Black", "alpha": 0.6, "size": ["100%", "100%"], "layer": 7
-          }},
+          {"neighbors@enderio_machine_io.scene_model": {"layer": 1}},
           {"machine@enderio_machine_io.scene_model": {"layer": 9}}
         ]
       }},

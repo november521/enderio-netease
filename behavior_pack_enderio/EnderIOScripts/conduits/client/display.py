@@ -7,7 +7,7 @@ from EnderIOScripts.conduits.client.actors import PortActors
 from EnderIOScripts.conduits.picking import pick_port
 from EnderIOScripts.conduits.port_views import (
     ARMS_VARIABLE, EMPTY_APPEARANCE, EXTRACT_COLOR_VARIABLE, INSERT_COLOR_VARIABLE, INTEREST_EVENT, PORT_VARIABLE,
-    PORT_ACTOR_ID, PORT_RENDER_VARIABLES, REACH, chunk_key,
+    PORT_ACTOR_ID, REACH, chunk_key,
 )
 
 
@@ -32,14 +32,12 @@ class PortDisplay(object):
         self.actors.start()
         self.world_ready = True
 
-    def preview_entity(self, identifier, position):
+    def preview_conduit(self, identifier, position):
         if identifier != BUNDLE_BLOCK_ID:
             return None
         chunk = chunk_key(self.game.GetCurrentDimension(), position)
         appearance = self.chunks.get(chunk, {}).get(position, EMPTY_APPEARANCE)
-        variables = dict(zip(PORT_RENDER_VARIABLES, map(float, appearance)))
-        variables["variable.enderio_preview"] = 1.0
-        return {"entity_identifier": PORT_ACTOR_ID, "molang_dict": variables}
+        return dict(zip(("ports", "insert_colors", "extract_colors", "arms"), appearance))
 
     def on_model_loaded(self, args):
         if args["blockName"] != BUNDLE_BLOCK_ID:

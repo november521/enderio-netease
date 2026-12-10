@@ -43,12 +43,3 @@ class PreviewCamera(object):
     def paper_doll_pose(self):
         # Present the same actor heading as the world, relative to the viewer.
         return {"init_rot_y": BLOCK_ACTOR_YAW - self.yaw, "init_rot_x": self.pitch, "init_rot_z": 0.0}
-
-    def palette_pose(self):
-        # In the captured palette meshes, up runs along depth: the top of an
-        # east-facing furnace points left, and that of a west-facing one right.
-        # Undo the mesh basis before orbit: Rx(-p) Ry(y) Rx(-90) Ry(180)
-        # equals Rx(-p-90) Ry(180) Rz(-y). In the palette renderer the
-        # roll parameter turns in screen space: positive roll mirrored the
-        # grass silhouette relative to the entity in the 0.4.71 capture.
-        return {"init_rot_x": self.pitch + 90.0, "init_rot_y": 180.0, "init_rot_z": -self.yaw}

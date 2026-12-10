@@ -352,7 +352,7 @@ class StirlingGeneratorTest(unittest.TestCase):
         scene = io["scene"]
         layers = {key: value for child in scene["controls"] for key, value in child.items()}
         models = [name.split("@")[0] for name in layers if name.endswith("@enderio_machine_io.scene_model")]
-        self.assertEqual(set(models), {"machine", "up", "down", "north", "south", "east", "west"})
+        self.assertEqual(set(models), {"machine", "neighbors"})
         drag = io["drag@enderio_common.picker_input"]
         self.assertNotIn("modifications", drag)
         self.assertEqual(drag["button_mappings"], [])

@@ -153,6 +153,9 @@ class EnderIOClient(ClientSystem):
         self.panel.Update()
 
     def Destroy(self):
+        for view in self.machine_views.values():
+            if view.panel and view.panel.io:
+                view.panel.io.preview.close()
         for screen in self.preview_screens:
             clientApi.GetNativeScreenManagerCls().instance().UnRegisterScreenProxy(screen, PREVIEW_PROXY)
         self.display.actors.shutdown()

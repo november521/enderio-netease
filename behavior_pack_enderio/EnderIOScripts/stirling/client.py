@@ -49,7 +49,7 @@ def preview_appearance(state):
 
 class StirlingView(MachineView):
     def __init__(self, system, root):
-        panel = partial(StirlingPanel, entity_at=system.display.preview_entity)
+        panel = partial(StirlingPanel, conduit_at=system.display.preview_conduit)
         super(StirlingView, self).__init__(system, root, SCREEN, "/panel/stirling_marker", panel)
         self.clock = 0
         self.sounds = {}
@@ -112,11 +112,11 @@ class StirlingView(MachineView):
 
 
 class StirlingPanel(MachineScreen):
-    def __init__(self, node, root, request, entity_at):
+    def __init__(self, node, root, request, conduit_at):
         super(StirlingPanel, self).__init__(node, root, request)
         self.redstone_open = False
         self.pending_redstone = None
-        self.add_io_config(face_texture, preview_appearance, "enderio_stirling_io_preview", entity_at)
+        self.add_io_config(face_texture, preview_appearance, "enderio_stirling_io_preview", conduit_at)
         self.bind("/panel/redstone", self.open_redstone, "redstone")
         self.bind("/panel/status", None, "status")
         self.bind("/panel/energy_hit", None, "energy")

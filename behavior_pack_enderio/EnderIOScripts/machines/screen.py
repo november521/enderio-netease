@@ -51,6 +51,8 @@ class MachineView(object):
     def on_state(self, args):
         if args.get("open"):
             if self.state is None or self.state["session"] != args["session"]:
+                if self.panel and self.panel.io:
+                    self.panel.io.preview.close()
                 self.panel = None
             self.state = args
         elif self.state is not None and args["session"] == self.state["session"]:
@@ -92,10 +94,10 @@ class MachineScreen(object):
         self.touch = clientApi.GetPlatform() != 0 or clientApi.IsTouchWithMouse()
         self.tooltip = ContainerTooltip(self.get_control)
 
-    def add_io_config(self, face_texture, appearance, model_name, entity_at):
+    def add_io_config(self, face_texture, appearance, model_name, conduit_at):
         self.io = MachineIOOverlay(lambda path: self.get("/io_overlay" + path),
                                    self.cycle_io, face_texture, appearance, model_name,
-                                   lambda: self.get_control("/tooltip_layer").GetSize(), entity_at)
+                                   lambda: self.get_control("/tooltip_layer").GetSize(), conduit_at)
         self.bind("/panel/io", self.toggle_io, "io")
 
     def toggle_io(self, args):

@@ -1,9 +1,9 @@
 """Convert the original EIO connector and arm models into client render resources."""
 from copy import deepcopy
-import json
-import re
 import sys
 from pathlib import Path
+
+from model_json import read, write
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,18 +94,6 @@ def arrow_cube(element, side, row):
         elif normal > 0:
             offset["to"][axis] += ARROW_DEPTH
     return cube(offset, side, row)
-
-
-def read(path):
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def write(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    content = json.dumps(data, ensure_ascii=False, indent=2)
-    content = re.sub(r"\[\n\s*(-?\d+(?:\.\d+)?(?:,\n\s*-?\d+(?:\.\d+)?)+)\n\s*\]",
-                     lambda match: "[" + " ".join(match[1].split()) + "]", content)
-    path.write_text(content + "\n", encoding="utf-8")
 
 
 def block_entity_origin(origin):
@@ -283,4 +271,7 @@ def main(upstream):
 
 
 if __name__ == "__main__":
+    from build_io_conduit_scene import main as build_io_conduit_scene
+
     main(Path(sys.argv[1]))
+    build_io_conduit_scene()
