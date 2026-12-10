@@ -1,0 +1,1105 @@
+{
+  "namespace": "enderio_creative",
+  "classic": {
+    "type": "stack_panel",
+    "size": [
+      "100%",
+      "100%c"
+    ],
+    "controls": [
+      {
+        "native@crafting.scroll_grid_panel": {
+          "bindings": [
+            {
+              "binding_name": "#tab_label_text"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#tab_label_text = '末影接口') or (#tab_label_text = 'itemCategory.name.enderio')))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "enderio_ordered_slots": {
+          "type": "collection_panel",
+          "collection_name": "recipe_book",
+          "size": [
+            "100%",
+            54
+          ],
+          "bindings": [
+            {
+              "binding_name": "#tab_label_text"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "((#tab_label_text = '末影接口') or (#tab_label_text = 'itemCategory.name.enderio'))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "cell_0@crafting.grid_item_for_recipe_book": {
+                "collection_index": 7,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_1@crafting.grid_item_for_recipe_book": {
+                "collection_index": 15,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  18,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_2@crafting.grid_item_for_recipe_book": {
+                "collection_index": 42,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  36,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_3@crafting.grid_item_for_recipe_book": {
+                "collection_index": 36,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  54,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_4@crafting.grid_item_for_recipe_book": {
+                "collection_index": 35,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  72,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_5@crafting.grid_item_for_recipe_book": {
+                "collection_index": 11,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  90,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_6@crafting.grid_item_for_recipe_book": {
+                "collection_index": 39,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  108,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_7@crafting.grid_item_for_recipe_book": {
+                "collection_index": 13,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  126,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_8@crafting.grid_item_for_recipe_book": {
+                "collection_index": 38,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  144,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_9@crafting.grid_item_for_recipe_book": {
+                "collection_index": 21,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  162,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_10@crafting.grid_item_for_recipe_book": {
+                "collection_index": 23,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  180,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_11@crafting.grid_item_for_recipe_book": {
+                "collection_index": 9,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  198,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_12@crafting.grid_item_for_recipe_book": {
+                "collection_index": 8,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  216,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_13@crafting.grid_item_for_recipe_book": {
+                "collection_index": 24,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  234,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_14@crafting.grid_item_for_recipe_book": {
+                "collection_index": 41,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  252,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_15@crafting.grid_item_for_recipe_book": {
+                "collection_index": 1,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  270,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_16@crafting.grid_item_for_recipe_book": {
+                "collection_index": 12,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  288,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_17@crafting.grid_item_for_recipe_book": {
+                "collection_index": 25,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  0,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_18@crafting.grid_item_for_recipe_book": {
+                "collection_index": 30,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  18,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_19@crafting.grid_item_for_recipe_book": {
+                "collection_index": 32,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  36,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_20@crafting.grid_item_for_recipe_book": {
+                "collection_index": 34,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  54,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_21@crafting.grid_item_for_recipe_book": {
+                "collection_index": 31,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  72,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_22@crafting.grid_item_for_recipe_book": {
+                "collection_index": 33,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  90,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_23@crafting.grid_item_for_recipe_book": {
+                "collection_index": 26,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  108,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_24@crafting.grid_item_for_recipe_book": {
+                "collection_index": 27,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  126,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_25@crafting.grid_item_for_recipe_book": {
+                "collection_index": 29,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  144,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_26@crafting.grid_item_for_recipe_book": {
+                "collection_index": 28,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  162,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_27@crafting.grid_item_for_recipe_book": {
+                "collection_index": 44,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  180,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_28@crafting.grid_item_for_recipe_book": {
+                "collection_index": 45,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  198,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_29@crafting.grid_item_for_recipe_book": {
+                "collection_index": 16,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  216,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_30@crafting.grid_item_for_recipe_book": {
+                "collection_index": 17,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  234,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_31@crafting.grid_item_for_recipe_book": {
+                "collection_index": 14,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  252,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_32@crafting.grid_item_for_recipe_book": {
+                "collection_index": 10,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  270,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_33@crafting.grid_item_for_recipe_book": {
+                "collection_index": 2,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  288,
+                  18
+                ]
+              }
+            },
+            {
+              "cell_34@crafting.grid_item_for_recipe_book": {
+                "collection_index": 43,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  0,
+                  36
+                ]
+              }
+            },
+            {
+              "cell_35@crafting.grid_item_for_recipe_book": {
+                "collection_index": 37,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  18,
+                  36
+                ]
+              }
+            },
+            {
+              "cell_36@crafting.grid_item_for_recipe_book": {
+                "collection_index": 22,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  36,
+                  36
+                ]
+              }
+            },
+            {
+              "cell_37@crafting.grid_item_for_recipe_book": {
+                "collection_index": 0,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  54,
+                  36
+                ]
+              }
+            },
+            {
+              "cell_38@crafting.grid_item_for_recipe_book": {
+                "collection_index": 40,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  72,
+                  36
+                ]
+              }
+            },
+            {
+              "cell_39@crafting.grid_item_for_recipe_book": {
+                "collection_index": 3,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  90,
+                  36
+                ]
+              }
+            },
+            {
+              "cell_40@crafting.grid_item_for_recipe_book": {
+                "collection_index": 4,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  108,
+                  36
+                ]
+              }
+            },
+            {
+              "cell_41@crafting.grid_item_for_recipe_book": {
+                "collection_index": 18,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  126,
+                  36
+                ]
+              }
+            },
+            {
+              "cell_42@crafting.grid_item_for_recipe_book": {
+                "collection_index": 5,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  144,
+                  36
+                ]
+              }
+            },
+            {
+              "cell_43@crafting.grid_item_for_recipe_book": {
+                "collection_index": 19,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  162,
+                  36
+                ]
+              }
+            },
+            {
+              "cell_44@crafting.grid_item_for_recipe_book": {
+                "collection_index": 6,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  180,
+                  36
+                ]
+              }
+            },
+            {
+              "cell_45@crafting.grid_item_for_recipe_book": {
+                "collection_index": 20,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  198,
+                  36
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "pocket": {
+    "type": "stack_panel",
+    "size": [
+      "100%",
+      "100%c"
+    ],
+    "controls": [
+      {
+        "native@crafting.scroll_grid_panel": {
+          "bindings": [
+            {
+              "binding_name": "#tab_label_text"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#tab_label_text = '末影接口') or (#tab_label_text = 'itemCategory.name.enderio')))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "enderio_ordered_slots": {
+          "type": "collection_panel",
+          "collection_name": "recipe_book",
+          "size": [
+            "100%",
+            224
+          ],
+          "bindings": [
+            {
+              "binding_name": "#tab_label_text"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "((#tab_label_text = '末影接口') or (#tab_label_text = 'itemCategory.name.enderio'))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "cell_0@crafting.grid_item_for_recipe_book": {
+                "collection_index": 7,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_1@crafting.grid_item_for_recipe_book": {
+                "collection_index": 15,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  28,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_2@crafting.grid_item_for_recipe_book": {
+                "collection_index": 42,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  56,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_3@crafting.grid_item_for_recipe_book": {
+                "collection_index": 36,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  84,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_4@crafting.grid_item_for_recipe_book": {
+                "collection_index": 35,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  112,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_5@crafting.grid_item_for_recipe_book": {
+                "collection_index": 11,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  140,
+                  0
+                ]
+              }
+            },
+            {
+              "cell_6@crafting.grid_item_for_recipe_book": {
+                "collection_index": 39,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  0,
+                  28
+                ]
+              }
+            },
+            {
+              "cell_7@crafting.grid_item_for_recipe_book": {
+                "collection_index": 13,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  28,
+                  28
+                ]
+              }
+            },
+            {
+              "cell_8@crafting.grid_item_for_recipe_book": {
+                "collection_index": 38,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  56,
+                  28
+                ]
+              }
+            },
+            {
+              "cell_9@crafting.grid_item_for_recipe_book": {
+                "collection_index": 21,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  84,
+                  28
+                ]
+              }
+            },
+            {
+              "cell_10@crafting.grid_item_for_recipe_book": {
+                "collection_index": 23,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  112,
+                  28
+                ]
+              }
+            },
+            {
+              "cell_11@crafting.grid_item_for_recipe_book": {
+                "collection_index": 9,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  140,
+                  28
+                ]
+              }
+            },
+            {
+              "cell_12@crafting.grid_item_for_recipe_book": {
+                "collection_index": 8,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  0,
+                  56
+                ]
+              }
+            },
+            {
+              "cell_13@crafting.grid_item_for_recipe_book": {
+                "collection_index": 24,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  28,
+                  56
+                ]
+              }
+            },
+            {
+              "cell_14@crafting.grid_item_for_recipe_book": {
+                "collection_index": 41,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  56,
+                  56
+                ]
+              }
+            },
+            {
+              "cell_15@crafting.grid_item_for_recipe_book": {
+                "collection_index": 1,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  84,
+                  56
+                ]
+              }
+            },
+            {
+              "cell_16@crafting.grid_item_for_recipe_book": {
+                "collection_index": 12,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  112,
+                  56
+                ]
+              }
+            },
+            {
+              "cell_17@crafting.grid_item_for_recipe_book": {
+                "collection_index": 25,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  140,
+                  56
+                ]
+              }
+            },
+            {
+              "cell_18@crafting.grid_item_for_recipe_book": {
+                "collection_index": 30,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  0,
+                  84
+                ]
+              }
+            },
+            {
+              "cell_19@crafting.grid_item_for_recipe_book": {
+                "collection_index": 32,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  28,
+                  84
+                ]
+              }
+            },
+            {
+              "cell_20@crafting.grid_item_for_recipe_book": {
+                "collection_index": 34,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  56,
+                  84
+                ]
+              }
+            },
+            {
+              "cell_21@crafting.grid_item_for_recipe_book": {
+                "collection_index": 31,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  84,
+                  84
+                ]
+              }
+            },
+            {
+              "cell_22@crafting.grid_item_for_recipe_book": {
+                "collection_index": 33,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  112,
+                  84
+                ]
+              }
+            },
+            {
+              "cell_23@crafting.grid_item_for_recipe_book": {
+                "collection_index": 26,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  140,
+                  84
+                ]
+              }
+            },
+            {
+              "cell_24@crafting.grid_item_for_recipe_book": {
+                "collection_index": 27,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  0,
+                  112
+                ]
+              }
+            },
+            {
+              "cell_25@crafting.grid_item_for_recipe_book": {
+                "collection_index": 29,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  28,
+                  112
+                ]
+              }
+            },
+            {
+              "cell_26@crafting.grid_item_for_recipe_book": {
+                "collection_index": 28,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  56,
+                  112
+                ]
+              }
+            },
+            {
+              "cell_27@crafting.grid_item_for_recipe_book": {
+                "collection_index": 44,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  84,
+                  112
+                ]
+              }
+            },
+            {
+              "cell_28@crafting.grid_item_for_recipe_book": {
+                "collection_index": 45,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  112,
+                  112
+                ]
+              }
+            },
+            {
+              "cell_29@crafting.grid_item_for_recipe_book": {
+                "collection_index": 16,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  140,
+                  112
+                ]
+              }
+            },
+            {
+              "cell_30@crafting.grid_item_for_recipe_book": {
+                "collection_index": 17,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  0,
+                  140
+                ]
+              }
+            },
+            {
+              "cell_31@crafting.grid_item_for_recipe_book": {
+                "collection_index": 14,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  28,
+                  140
+                ]
+              }
+            },
+            {
+              "cell_32@crafting.grid_item_for_recipe_book": {
+                "collection_index": 10,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  56,
+                  140
+                ]
+              }
+            },
+            {
+              "cell_33@crafting.grid_item_for_recipe_book": {
+                "collection_index": 2,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  84,
+                  140
+                ]
+              }
+            },
+            {
+              "cell_34@crafting.grid_item_for_recipe_book": {
+                "collection_index": 43,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  112,
+                  140
+                ]
+              }
+            },
+            {
+              "cell_35@crafting.grid_item_for_recipe_book": {
+                "collection_index": 37,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  140,
+                  140
+                ]
+              }
+            },
+            {
+              "cell_36@crafting.grid_item_for_recipe_book": {
+                "collection_index": 22,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  0,
+                  168
+                ]
+              }
+            },
+            {
+              "cell_37@crafting.grid_item_for_recipe_book": {
+                "collection_index": 0,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  28,
+                  168
+                ]
+              }
+            },
+            {
+              "cell_38@crafting.grid_item_for_recipe_book": {
+                "collection_index": 40,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  56,
+                  168
+                ]
+              }
+            },
+            {
+              "cell_39@crafting.grid_item_for_recipe_book": {
+                "collection_index": 3,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  84,
+                  168
+                ]
+              }
+            },
+            {
+              "cell_40@crafting.grid_item_for_recipe_book": {
+                "collection_index": 4,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  112,
+                  168
+                ]
+              }
+            },
+            {
+              "cell_41@crafting.grid_item_for_recipe_book": {
+                "collection_index": 18,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  140,
+                  168
+                ]
+              }
+            },
+            {
+              "cell_42@crafting.grid_item_for_recipe_book": {
+                "collection_index": 5,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  0,
+                  196
+                ]
+              }
+            },
+            {
+              "cell_43@crafting.grid_item_for_recipe_book": {
+                "collection_index": 19,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  28,
+                  196
+                ]
+              }
+            },
+            {
+              "cell_44@crafting.grid_item_for_recipe_book": {
+                "collection_index": 6,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  56,
+                  196
+                ]
+              }
+            },
+            {
+              "cell_45@crafting.grid_item_for_recipe_book": {
+                "collection_index": 20,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  84,
+                  196
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

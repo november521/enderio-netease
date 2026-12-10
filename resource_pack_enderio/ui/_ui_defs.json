@@ -5,6 +5,9 @@
     "ui/enderio_machine_io.json",
     "ui/enderio_machine.json",
     "ui/enderio_stirling.json",
-    "ui/enderio_alloy.json"
+    "ui/enderio_alloy.json",
+    "ui/enderio_creative.json",
+    "ui/enderio_creative_classic.json",
+    "ui/enderio_creative_pocket.json"
   ]
 }

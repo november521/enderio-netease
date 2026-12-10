@@ -1,0 +1,7 @@
+{
+  "namespace": "crafting",
+  "recipe_book_scroll_panel@crafting.scroll_panel": {
+    "$scrolling_content": "enderio_creative.classic",
+    "$collection_name": "recipe_book"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "namespace": "crafting_pocket",
+  "recipe_book_scroll_panel_pocket@crafting_pocket.scroll_panel_pocket": {
+    "$scrolling_content": "enderio_creative.pocket",
+    "$collection_name": "recipe_book"
+  }
+}
