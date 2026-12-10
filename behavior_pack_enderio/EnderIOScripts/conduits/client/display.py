@@ -7,7 +7,7 @@ from EnderIOScripts.conduits.client.actors import PortActors
 from EnderIOScripts.conduits.picking import pick_port
 from EnderIOScripts.conduits.port_views import (
     ARMS_VARIABLE, EMPTY_APPEARANCE, EXTRACT_COLOR_VARIABLE, INSERT_COLOR_VARIABLE, INTEREST_EVENT, PORT_VARIABLE,
-    PORT_ACTOR_ID, REACH, chunk_key,
+    PORT_ACTOR_ID, PORT_RENDER_FIELDS, REACH, chunk_key,
 )
 
 
@@ -37,7 +37,7 @@ class PortDisplay(object):
             return None
         chunk = chunk_key(self.game.GetCurrentDimension(), position)
         appearance = self.chunks.get(chunk, {}).get(position, EMPTY_APPEARANCE)
-        return dict(zip(("ports", "insert_colors", "extract_colors", "arms"), appearance))
+        return dict(zip(PORT_RENDER_FIELDS, appearance))
 
     def on_model_loaded(self, args):
         if args["blockName"] != BUNDLE_BLOCK_ID:

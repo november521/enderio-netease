@@ -110,6 +110,8 @@
 
 0.4.81 修复 I/O 页读到邻块却只显示机身的问题。普通方块使用原生方块网格控件，导管使用独立的实体类型预览。旋转时每帧最多提交一次地形、一次导管和一次机身。导管沿用 0.4 不透明度；普通地形在黑底上压暗，重叠的地形仍由原生网格处理。打开日志分别记录两类邻块数量和各自的提交结果。
 
+0.4.82 将机器的原生容器会话、面板和 I/O 预览归入客户端目录。关闭后的会话会忽略迟到的消息。区块加载时若机器方块暂不可读，客户端会重试写入世界模型的面贴图。
+
 ## 移植基准
 
 以 [Ender IO 8.2.14-beta（NeoForge 1.21.1）](https://modrinth.com/mod/enderio/version/dwJgjnxp) 的发行包为准。新增或修改物品时，逐项核对发行包简中语言文件中的名称、模型实际引用的贴图，以及配方中的材料 ID 和产出数量。网易版的适配差异在对应改动中说明。
@@ -155,16 +157,21 @@ behavior_pack_enderio/
     item_recovery.py       搬运中退回失败的物品持久化与重试
     fire_crafting/         火焰合成配方和火焰生命周期
     machines/
-      menu.py / screen.py  共用服务端会话和客户端机器界面
-      io_config.py         逐面模式、切换与存档
-      model_sync.py        世界模型状态同步
-      ioconfig/            IO 配置控件，供各机器的 screen 调用
-        overlay.py         面按钮、模式文字和服务端状态反馈
-        preview.py         中心机器与邻块共用的预览场景
-        camera.py / render.py     投影、选面及原生模型绘制
-        drag.py / proxy.py        拖动与原生容器鼠标事件
-        neighbors.py       六向邻块采样与显示
-    stirling/              发电、燃料、电容槽和斯特林专属界面
+      menu.py              服务端容器会话、距离校验与操作分发
+      io_config.py         六面模式及其存档读写
+      model_sync.py        向客户端同步世界机器的六面模式
+      client/
+        view.py            原生容器开关、会话校验与面板生命周期
+        screen.py          共用机器面板和 I/O 浮层入口
+        model_display.py   客户端方块模型状态写入与加载重试
+        ioconfig/
+          overlay.py       面按钮、模式文字和服务端状态反馈
+          preview.py       组合中心机器和六向邻块的预览
+          camera.py / render.py   投影、选面与原生模型绘制
+          drag.py / proxy.py      拖动与原生容器鼠标事件
+          neighbors.py     采样邻块、烘焙地形与更新预览
+    stirling/              发电、燃料和电容槽
+      client.py / screen.py     斯特林的容器事件、声效与面板
     conduits/
       network.py           区块生命周期、端口刷新和搬运调度
       menu.py / inventory.py    端口会话、过滤器与原生暂存槽
@@ -194,7 +201,7 @@ resource_pack_enderio/
   texts/                   简中显示文本
 ```
 
-上游的 `MachineScreen.addIOConfigOverlay` 负责挂载 `IOConfigOverlay`。本项目通过 `MachineScreen.add_io_config` 挂载同一个配置面板。新增机器时，机器界面提供面贴图、预览模型参数和邻块实体查询，拖动、选面和模式反馈由 `machines/ioconfig/` 统一处理。
+上游的 `MachineScreen.addIOConfigOverlay` 负责挂载 `IOConfigOverlay`。本项目通过 `MachineScreen.add_io_config` 挂载同一个配置面板。新增机器时，机器界面提供面贴图、预览模型参数和邻块实体查询，拖动、选面和模式反馈由 `machines/client/ioconfig/` 统一处理。
 
 导管束方块使用稳定 ID `enderio:conduit_bundle`。当前用它的原生方块物品完成放置和回收，游戏内显示为“物品导管”。放置时方块实体创建版本为 1 的导管束数据，初始包含 `enderio:item` 部件。以后同格安装其他导管时，继续在这份导管束数据中记录部件和逐面配置。
 

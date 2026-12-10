@@ -1,8 +1,8 @@
 from EnderIOScripts.block_faces import FACES, OFFSETS, adjacent
-from EnderIOScripts.machines.ioconfig.render import PreviewModel
+from EnderIOScripts.conduits.client.preview import CONDUIT_SCENE, scene_model
+from EnderIOScripts.machines.client.ioconfig.render import PreviewModel
 
 
-CONDUIT_SCENE = "enderio:io_neighbors"
 AIR = (None, "minecraft:air", "minecraft:cave_air", "minecraft:void_air")
 
 
@@ -61,12 +61,7 @@ class PreviewNeighbors(object):
             self.conduit_source = conduits
             self.conduit_model = None
             if conduits:
-                variables = {"variable.eio_" + face + "_preview": 0.0 for face in FACES}
-                for face, appearance in conduits:
-                    prefix = "variable.eio_" + face + "_"
-                    variables[prefix + "preview"] = 1.0
-                    variables.update((prefix + k, float(v)) for k, v in appearance.items())
-                self.conduit_model = {"entity_identifier": CONDUIT_SCENE, "molang_dict": variables}
+                self.conduit_model = scene_model(conduits)
                 self.conduit_attempts = self.MAX_ATTEMPTS
             else:
                 self.conduits.hide()

@@ -10,9 +10,9 @@ class PreviewProxy(clientApi.GetUIScreenProxyCls()):
     def active_drag(self):
         system = clientApi.GetSystem("enderio", "client")
         view = system.machine_views.get(self.GetScreenName()) if system else None
-        panel = view.panel if view else None
-        if panel and panel.io and panel.io.visible:
-            return panel.io.preview.drag
+        preview = view.active_preview() if view else None
+        if preview is not None:
+            return preview.drag
 
     @ViewBinder.binding(ViewBinder.BF_ButtonClick, "#enderio_preview_rotate")
     def rotate(self, args):

@@ -37,8 +37,12 @@ class IOConfig(object):
         self.state_key = state_key
         self.supports_mode = supports_mode
 
+    def get_modes(self, data):
+        faces = (data[self.state_key] or {}).get("faces")
+        return faces if isinstance(faces, dict) else {}
+
     def get_mode(self, data, face):
-        return mode_at((data[self.state_key] or {}).get("faces"), face)
+        return mode_at(self.get_modes(data), face)
 
     def cycle_mode(self, data, face):
         if face not in FACES:

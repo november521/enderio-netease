@@ -1,9 +1,9 @@
 import time
 
-from EnderIOScripts.machines.ioconfig.camera import PreviewCamera
-from EnderIOScripts.machines.ioconfig.drag import PreviewDrag
-from EnderIOScripts.machines.ioconfig.neighbors import PreviewNeighbors
-from EnderIOScripts.machines.ioconfig.render import PreviewModel
+from EnderIOScripts.machines.client.ioconfig.camera import PreviewCamera
+from EnderIOScripts.machines.client.ioconfig.drag import PreviewDrag
+from EnderIOScripts.machines.client.ioconfig.neighbors import PreviewNeighbors
+from EnderIOScripts.machines.client.ioconfig.render import PreviewModel
 
 
 class MachinePreview(object):

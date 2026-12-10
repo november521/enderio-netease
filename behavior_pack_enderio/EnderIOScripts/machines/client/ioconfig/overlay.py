@@ -4,7 +4,7 @@ import mod.client.extraClientApi as clientApi
 from EnderIOScripts.block_faces import FACES
 from EnderIOScripts.container_tooltip import set_label_text
 from EnderIOScripts.machines import io_config
-from EnderIOScripts.machines.ioconfig.preview import MachinePreview
+from EnderIOScripts.machines.client.ioconfig.preview import MachinePreview
 
 
 TEXTURES = "textures/ui/enderio/machine_io/"

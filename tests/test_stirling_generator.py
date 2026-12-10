@@ -6,7 +6,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from test_conduit_connections import BEHAVIOR, BLOCK_ID, RESOURCES, BlockEntityData, Engine, chunk_entry
+from pack_paths import BEHAVIOR, RESOURCES
+from server_fixture import BLOCK_ID, BlockEntityData, Engine, chunk_entry
 
 
 BLOCK = "enderio:stirling_generator"

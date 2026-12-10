@@ -1,13 +1,12 @@
 from copy import deepcopy
-from pathlib import Path
 import sys
 import unittest
 from unittest.mock import Mock, patch
 
-from test_conduit_connections import Container
+from pack_paths import BEHAVIOR
+from server_fixture import Container
 
 
-BEHAVIOR = Path(__file__).resolve().parents[1] / "behavior_pack_enderio"
 with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
     from EnderIOScripts.conduits.item_transfer import transfer_component
     from EnderIOScripts.item_recovery import ItemRecovery, MAX_RETURNS_PER_SOURCE, RECOVERY_UPDATES_PER_CYCLE

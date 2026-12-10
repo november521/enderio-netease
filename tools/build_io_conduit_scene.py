@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESOURCE = ROOT / "resource_pack_enderio"
 sys.path.insert(0, str(ROOT / "behavior_pack_enderio"))
 from EnderIOScripts.block_faces import FACES, OFFSETS
+from EnderIOScripts.conduits.client.preview import CONDUIT_SCENE, slot_prefix
 
 
 def translate_geometry(original, face, offset):
@@ -33,7 +34,7 @@ def main():
     models = {}
     for path in ("models/entity/conduit_port_visual.geo.json", "models/blocks/conduit_bundle.geo.json"):
         models.update((m["description"]["identifier"], m) for m in read(RESOURCE / path)["minecraft:geometry"])
-    actor = dict(identifier="enderio:io_neighbors", materials={"default": "enderio_io_ghost"},
+    actor = dict(identifier=CONDUIT_SCENE, materials={"default": "enderio_io_ghost"},
                  textures=source["textures"], geometry={}, render_controllers=[])
     geometry = []
     controllers = {}
@@ -42,18 +43,18 @@ def main():
             model = translate_geometry(models[model_id], face, offset)
             geometry.append(model)
             actor["geometry"][face + "_" + alias] = model["description"]["identifier"]
+        prefix = slot_prefix(face)
+        occupied = prefix + "preview"
         for link in source["render_controllers"]:
             name, condition = next(iter(link.items()))
             key = name + "_io_" + face
             # Reuse the world's part masks, arrow colour selection, UVs and animation.
-            prefix = "variable.eio_" + face + "_"
             controller = json.loads(json.dumps(original[name]).replace("variable.enderio_", prefix))
             controller["geometry"] = controller["geometry"].replace("Geometry.", "Geometry." + face + "_")
             controller["color"] = {"r": 1, "g": 1, "b": 1, "a": 0.4}
             controllers[key] = controller
             condition = condition.replace("variable.enderio_", prefix)
-            occupied = prefix + "preview"
-            actor["render_controllers"].append({key: occupied if condition == prefix + "preview"
+            actor["render_controllers"].append({key: occupied if condition == occupied
                                                else occupied + " && (" + condition + ")"})
     actor["geometry"]["default"] = actor["geometry"]["down_core"]
     write(RESOURCE / "entity/io_neighbors.entity.json",

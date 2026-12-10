@@ -5,7 +5,7 @@ import sys
 import unittest
 from unittest.mock import Mock, patch
 
-from test_conduit_connections import BEHAVIOR, RESOURCES
+from pack_paths import BEHAVIOR, RESOURCES
 
 
 def turn(v, axis, angle):
@@ -49,10 +49,11 @@ class MachinePreviewTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
-            cls.camera = importlib.import_module("EnderIOScripts.machines.ioconfig.camera").PreviewCamera
-            cls.drag = importlib.import_module("EnderIOScripts.machines.ioconfig.drag").PreviewDrag
+            cls.camera = importlib.import_module("EnderIOScripts.machines.client.ioconfig.camera").PreviewCamera
+            cls.drag = importlib.import_module("EnderIOScripts.machines.client.ioconfig.drag").PreviewDrag
             cls.faces = importlib.import_module("EnderIOScripts.block_faces")
             cls.config = importlib.import_module("EnderIOScripts.machines.io_config")
+            cls.display = importlib.import_module("EnderIOScripts.machines.client.model_display").MachineModelDisplay
             cls.sync = importlib.import_module("EnderIOScripts.machines.model_sync")
 
     def test_camera_pick_matches_projected_face_centres_at_every_cardinal_and_oblique_view(self):
@@ -213,7 +214,7 @@ class MachinePreviewTest(unittest.TestCase):
                     self.assertAlmostEqual(anchor + relative, target, msg=(i, pitch, yaw))
 
     def test_conduit_and_machine_actors_share_one_pivot_and_horizontal_drag_skips_layout(self):
-        from EnderIOScripts.machines.ioconfig.render import PreviewModel
+        from EnderIOScripts.machines.client.ioconfig.render import PreviewModel
         for model in ({"entity_identifier": "enderio:io_neighbors"}, {"entity_identifier": "enderio:stirling_io_preview"}):
             control = Mock()
             actor = PreviewModel(control)
@@ -296,7 +297,7 @@ class MachinePreviewTest(unittest.TestCase):
     def test_world_model_load_and_edit_use_confirmed_face_data(self):
         server, machine = Mock(), Mock()
         pos = (2, 65, 7)
-        machine.io_config.state_key = "machine"
+        machine.io_config = self.config.IOConfig("machine")
         machine.data_at.return_value = {"machine": {"faces": {"north": "push"}}}
         server.factory.CreateDimension.return_value.GetPlayerDimensionId.return_value = 0
         server.factory.CreatePos.return_value.GetFootPos.return_value = pos
@@ -306,7 +307,7 @@ class MachinePreviewTest(unittest.TestCase):
         player, event, state = server.NotifyToClient.call_args.args
         self.assertEqual((player, state["faces"]), ("one", {"north": "push"}))
         client, api = Mock(), Mock()
-        display = self.sync.MachineModelDisplay(client, api, ["test:machine"])
+        display = self.display(client, api, ["test:machine"])
         factory = api.GetEngineCompFactory.return_value
         factory.CreateGame.return_value.GetCurrentDimension.return_value = 0
         block = factory.CreateBlockInfo.return_value
@@ -324,6 +325,36 @@ class MachinePreviewTest(unittest.TestCase):
         display.on_state(server.NotifyToClient.call_args.args[2])
         block.SetBlockEntityMolangValue.assert_any_call(pos, "variable.eio_north", 0.0)
         block.SetBlockEntityMolangValue.assert_any_call(pos, "variable.eio_south", 4.0)
+
+    def test_world_model_retries_an_unavailable_block_and_drops_replaced_targets(self):
+        pos = (2, 65, 7)
+        state = {"dimension": 0, "position": pos, "faces": {"north": "push"}}
+        api = Mock()
+        display = self.display(Mock(), api, ["test:machine"])
+        factory = api.GetEngineCompFactory.return_value
+        factory.CreateGame.return_value.GetCurrentDimension.return_value = 0
+        blocks = factory.CreateBlockInfo.return_value
+        blocks.GetBlock.side_effect = [None, (None, 0), ("test:machine", 0)]
+        display.on_state(state)
+        display.tick()
+        blocks.SetBlockEntityMolangValue.assert_not_called()
+        display.tick()
+        self.assertEqual(blocks.SetBlockEntityMolangValue.call_count, 6)
+        self.assertFalse(display.pending)
+
+        blocks.reset_mock()
+        blocks.GetBlock.side_effect = [None, ("minecraft:stone", 0)]
+        display.on_state(state)
+        display.tick()
+        self.assertFalse(display.pending)
+        blocks.SetBlockEntityMolangValue.assert_not_called()
+        blocks.GetBlock.side_effect = None
+        blocks.GetBlock.return_value = None
+        display.on_state(state)
+        for _ in range(10):
+            display.tick()
+        self.assertEqual(blocks.GetBlock.call_count, 2 + 5)
+        self.assertFalse(display.pending)
 
     def test_each_decal_pass_draws_only_the_confirmed_world_face(self):
         def load(name):

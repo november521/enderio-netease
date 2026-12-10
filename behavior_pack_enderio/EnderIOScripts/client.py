@@ -7,14 +7,14 @@ from EnderIOScripts.conduits.client.screen import ConduitPortScreen
 from EnderIOScripts.conduits.port_views import APPEARANCE_EVENT
 from EnderIOScripts.conduits.ports import VANILLA_PORT_USE_BLOCKS
 from EnderIOScripts.machines import MENU_STATE, MODEL_STATE
-from EnderIOScripts.machines.model_sync import MachineModelDisplay
+from EnderIOScripts.machines.client.model_display import MachineModelDisplay
 from EnderIOScripts.stirling import BLOCK as STIRLING_BLOCK, EFFECT as STIRLING_EFFECT
 from EnderIOScripts.stirling.client import StirlingView
 
 
 ClientSystem = clientApi.GetClientSystemCls()
 NATIVE_SCREEN_NAME = PORT_SCREEN.split(".")[1]
-PREVIEW_PROXY = "EnderIOScripts.machines.ioconfig.proxy.PreviewProxy"
+PREVIEW_PROXY = "EnderIOScripts.machines.client.ioconfig.proxy.PreviewProxy"
 NATIVE_ROOT = "/variables_button_mappings_and_controls/safezone_screen_matrix/inner_matrix/safezone_screen_panel/root_screen_panel"
 
 
@@ -130,9 +130,9 @@ class EnderIOClient(ClientSystem):
 
     def on_render_frame(self, args=None):
         for view in self.machine_views.values():
-            panel = view.panel
-            if view.pushed and not view.closing and panel and panel.io and panel.io.visible:
-                panel.io.preview.render_frame()
+            preview = view.active_preview()
+            if preview is not None:
+                preview.render_frame()
 
     def update_port(self):
         if not self.port_pushed or self.port_state is None:
@@ -154,12 +154,10 @@ class EnderIOClient(ClientSystem):
 
     def Destroy(self):
         for view in self.machine_views.values():
-            if view.panel and view.panel.io:
-                view.panel.io.preview.close()
+            view.destroy()
         for screen in self.preview_screens:
             clientApi.GetNativeScreenManagerCls().instance().UnRegisterScreenProxy(screen, PREVIEW_PROXY)
         self.display.actors.shutdown()
-        self.stirling.destroy()
         for event, receiver, handler in self.listeners:
             self.UnListenForEvent(self.engine[0], self.engine[1], event, receiver, handler)
         self.UnListenForEvent("enderio", "server", "ConduitPortState", self, self.show_port)
