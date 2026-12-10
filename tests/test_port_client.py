@@ -882,33 +882,35 @@ class StirlingClientTest(unittest.TestCase):
             if name == "enderio:conduit_bundle" else None)
         bake = factory.CreateBlockGeometry.return_value.CombineBlockFromPosListToGeometry
         renderer = panel.get("/io_overlay/scene/machine").asNeteasePaperDoll.return_value
-        ghost = panel.get("/io_overlay/scene/neighbors")
-        terrain = factory.CreateActorRender.return_value
+        ghost = panel.get("/io_overlay/scene/conduits")
+        terrain_control = panel.get("/io_overlay/scene/terrain")
+        terrain = terrain_control.asNeteasePaperDoll.return_value.RenderBlockGeometryModel
         with patch.object(api, "GetEngineCompFactory", return_value=factory):
             self.tap_control(panel.get("/io"))
             panel.get("/inventory").SetVisible.assert_called_with(False)
             self.assertEqual(renderer.RenderEntity.call_args.args[0]["molang_dict"]["variable.eio_north"], 0)
             params = ghost.asNeteasePaperDoll.return_value.RenderEntity.call_args.args[0]
-            self.assertEqual(params["entity_id"], "ghost")
+            self.assertEqual(params["entity_identifier"], "enderio:io_neighbors")
+            self.assertNotIn("entity_id", params)
             self.assertEqual(params["molang_dict"]["variable.eio_north_ports"], 128)
             self.assertEqual(params["molang_dict"]["variable.eio_east_preview"], 0)
             self.assertEqual(params["init_rot_y"], renderer.RenderEntity.call_args.args[0]["init_rot_y"])
-            mesh = "enderio_stirling_io_preview_down"
-            terrain.AddActorBlockGeometry.assert_called_once_with(mesh, (0, -1, 0))
-            terrain.EnableActorBlockGeometryTransparent.assert_called_once_with(mesh, True)
-            terrain.SetActorBlockGeometryTransparency.assert_called_once_with(mesh, 0.4)
+            mesh = "enderio_stirling_io_preview_terrain"
+            self.assertEqual(terrain.call_args.args[0]["block_geometry_model_name"], mesh)
+            self.assertEqual(terrain.call_args.args[0]["scale"], 2.0)
+            terrain_control.SetPosition.assert_called_with((0, 20))
             panel.animate(panel.state, 10)
             self.tap_control(panel.get("/io_overlay/neighbors"))
             ghost.SetVisible.assert_called_with(False)
-            view.system.DestroyClientEntity.assert_called_once_with("ghost")
+            terrain_control.SetVisible.assert_called_with(False)
             self.tap_control(panel.get("/io_overlay/neighbors"))
             bake.assert_called_once_with([below], mesh)
             del world[below]
             panel.animate(panel.state, 20)
-            self.assertEqual(view.system.DestroyClientEntity.call_count, 2)
-            params = ghost.asNeteasePaperDoll.return_value.RenderEntity.call_args.args[0]
-            self.assertEqual(params["entity_identifier"], "enderio:io_neighbors")
-            self.assertNotIn("entity_id", params)
+            terrain_control.SetVisible.assert_called_with(False)
+            self.assertTrue(panel.io.preview.neighbors.conduits.visible)
+            factory.CreateActorRender.assert_not_called()
+            view.system.CreateClientEntityByTypeStr.assert_not_called()
             panel.io.preview.pick(0, 0)
             self.assertEqual(view.system.sent[-1], ("MachineMenuAction", {
                 "session": 7, "option": "cycle_io", "position": (8, 64, 8), "face": "north",
@@ -1156,31 +1158,52 @@ class StirlingClientTest(unittest.TestCase):
         world = {below: ("minecraft:grass", 0), north: ("minecraft:stone", 0)}
         factory.CreateBlockInfo.return_value.GetBlock.side_effect = lambda p: world.get(p)
         bake = factory.CreateBlockGeometry.return_value.CombineBlockFromPosListToGeometry
-        attachments = factory.CreateActorRender.return_value
-        draw = panel.get("/io_overlay/scene/neighbors").asNeteasePaperDoll.return_value.RenderEntity
+        terrain = panel.get("/io_overlay/scene/terrain")
+        draw = terrain.asNeteasePaperDoll.return_value.RenderBlockGeometryModel
         draw.side_effect = [False, True, True]
+        mesh = "enderio_stirling_io_preview_terrain"
         with patch.object(api, "GetEngineCompFactory", return_value=factory):
             self.tap_control(panel.get("/io"))
         preview = panel.io.preview
         preview.tick(10)
         preview.tick(20)
         self.assertEqual(draw.call_count, 2)
-        self.assertEqual(bake.call_count, 2)
+        bake.assert_called_once_with([below, north], mesh)
+        self.assertEqual(preview.neighbors.pivot, (0, -0.5, -0.5))
         bake.reset_mock()
-        attachments.AddActorBlockGeometry.reset_mock()
         world[north] = ("minecraft:obsidian", 0)
         preview.tick(30)
-        mesh = "enderio_stirling_io_preview_north"
-        bake.assert_called_once_with([north], mesh)
-        attachments.DeleteActorBlockGeometry.assert_called_once_with(mesh)
-        attachments.AddActorBlockGeometry.assert_called_once_with(mesh, (0, 0, -1))
+        bake.assert_called_once_with([below, north], mesh)
         world.clear()
         preview.tick(40)
+        terrain.SetVisible.assert_called_with(False)
         preview.close()
-        view.system.DestroyClientEntity.assert_called_once_with("ghost")
+        view.system.CreateClientEntityByTypeStr.assert_not_called()
         self.assertEqual(draw.call_count, 3)
 
-    def test_sustained_drag_submits_a_single_ghost_scene_for_any_neighbor_count(self):
+    def test_conduit_remains_visible_when_terrain_cannot_be_baked(self):
+        api, view = self.make_view(0)
+        panel, factory = view.panel, Mock()
+        factory.CreateRot.return_value.GetRot.return_value = (25, 45)
+        factory.CreateBlockInfo.return_value.GetBlock.side_effect = lambda pos: {
+            (8, 63, 8): ("minecraft:grass", 0), (8, 64, 9): ("enderio:conduit_bundle", 0)}.get(pos)
+        view.system.display.preview_conduit.side_effect = lambda name, pos: (
+            {"ports": 32} if name == "enderio:conduit_bundle" else None)
+        bake = factory.CreateBlockGeometry.return_value.CombineBlockFromPosListToGeometry
+        bake.return_value = None
+        with patch.object(api, "GetEngineCompFactory", return_value=factory):
+            self.tap_control(panel.get("/io"))
+        preview = panel.io.preview
+        for tick in (10, 20, 30, 40):
+            preview.tick(tick)
+        self.assertEqual(bake.call_count, 3)
+        self.assertFalse(preview.neighbors.terrain.visible)
+        self.assertTrue(preview.neighbors.conduits.visible)
+        args = preview.scene_control("/conduits").asNeteasePaperDoll.return_value.RenderEntity.call_args.args[0]
+        self.assertNotIn("entity_id", args)
+        self.assertEqual(args["molang_dict"]["variable.eio_south_ports"], 32.0)
+
+    def test_sustained_drag_submits_only_the_occupied_model_types_for_any_neighbor_count(self):
         for count, pipes in ((0, 0), (1, 0), (6, 0), (6, 3), (6, 6)):
             with self.subTest(count=count, pipes=pipes):
                 api, view = self.make_view(1)
@@ -1196,7 +1219,9 @@ class StirlingClientTest(unittest.TestCase):
                     self.tap_control(panel.get("/io"))
                 preview = panel.io.preview
                 machine = preview.scene_control("/machine").asNeteasePaperDoll.return_value.RenderEntity
-                ghost = preview.scene_control("/neighbors").asNeteasePaperDoll.return_value.RenderEntity
+                ghost = preview.scene_control("/conduits").asNeteasePaperDoll.return_value.RenderEntity
+                terrain = preview.scene_control("/terrain").asNeteasePaperDoll.return_value.RenderBlockGeometryModel
+                terrain.reset_mock()
                 machine.reset_mock()
                 ghost.reset_mock()
                 factory.CreateBlockGeometry.reset_mock()
@@ -1206,16 +1231,17 @@ class StirlingClientTest(unittest.TestCase):
                     preview.render_frame()
                 preview.render_frame()
                 self.assertEqual(machine.call_count, 60)
-                self.assertEqual(ghost.call_count, 60 if count else 0)
-                if count:
+                self.assertEqual(ghost.call_count, 60 if pipes else 0)
+                self.assertEqual(terrain.call_count, 60 if count > pipes else 0)
+                if pipes:
                     for main_call, ghost_call in zip(machine.call_args_list, ghost.call_args_list):
                         for key in ("init_rot_x", "init_rot_y", "init_rot_z"):
                             self.assertEqual(main_call.args[0][key], ghost_call.args[0][key])
                 self.assertEqual(blocks.call_count, 6)
                 factory.CreateBlockGeometry.assert_not_called()
-                self.assertEqual(view.system.CreateClientEntityByTypeStr.call_count, int(count > pipes))
+                view.system.CreateClientEntityByTypeStr.assert_not_called()
                 preview.close()
-                self.assertEqual(view.system.DestroyClientEntity.call_count, int(count > pipes))
+                view.system.DestroyClientEntity.assert_not_called()
 
     def test_machine_view_waits_for_native_container_and_ignores_an_old_session(self):
         api, view = self.make_view(0)

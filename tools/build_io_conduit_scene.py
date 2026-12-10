@@ -34,11 +34,8 @@ def main():
     for path in ("models/entity/conduit_port_visual.geo.json", "models/blocks/conduit_bundle.geo.json"):
         models.update((m["description"]["identifier"], m) for m in read(RESOURCE / path)["minecraft:geometry"])
     actor = dict(identifier="enderio:io_neighbors", materials={"default": "enderio_io_ghost"},
-                 textures=source["textures"], geometry={"default": "geometry.enderio.io_scene_origin"},
-                 render_controllers=["controller.render.default"])
-    geometry = [{"description": {"identifier": actor["geometry"]["default"], "texture_width": 16,
-                                  "texture_height": 16, "visible_bounds_width": 4, "visible_bounds_height": 4,
-                                  "visible_bounds_offset": [0, 0.5, 0]}, "bones": [{"name": "origin"}]}]
+                 textures=source["textures"], geometry={}, render_controllers=[])
+    geometry = []
     controllers = {}
     for face, offset in zip(FACES, OFFSETS):
         for alias, model_id in source["geometry"].items():
@@ -52,12 +49,13 @@ def main():
             prefix = "variable.eio_" + face + "_"
             controller = json.loads(json.dumps(original[name]).replace("variable.enderio_", prefix))
             controller["geometry"] = controller["geometry"].replace("Geometry.", "Geometry." + face + "_")
-            controller["color"] = {"r": 1, "g": 1, "b": 1, "a": "variable.eio_alpha"}
+            controller["color"] = {"r": 1, "g": 1, "b": 1, "a": 0.4}
             controllers[key] = controller
             condition = condition.replace("variable.enderio_", prefix)
-            occupied = "(" + prefix + "preview ?? 0.0)"
+            occupied = prefix + "preview"
             actor["render_controllers"].append({key: occupied if condition == prefix + "preview"
                                                else occupied + " && (" + condition + ")"})
+    actor["geometry"]["default"] = actor["geometry"]["down_core"]
     write(RESOURCE / "entity/io_neighbors.entity.json",
          {"format_version": "1.10.0", "minecraft:client_entity": {"description": actor}})
     write(RESOURCE / "models/entity/io_neighbors.geo.json", {"format_version": "1.21.0", "minecraft:geometry": geometry})

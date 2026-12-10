@@ -3,7 +3,7 @@ import time
 from EnderIOScripts.machines.ioconfig.camera import PreviewCamera
 from EnderIOScripts.machines.ioconfig.drag import PreviewDrag
 from EnderIOScripts.machines.ioconfig.neighbors import PreviewNeighbors
-from EnderIOScripts.machines.ioconfig.render import PreviewActor
+from EnderIOScripts.machines.ioconfig.render import PreviewModel
 
 
 class MachinePreview(object):
@@ -12,7 +12,7 @@ class MachinePreview(object):
 
     def __init__(self, control, model_name, api, screen_size, conduit_at, select):
         self.scene_control = lambda path: control("/scene" + path)
-        self.machine = PreviewActor(self.scene_control("/machine"))
+        self.machine = PreviewModel(self.scene_control("/machine"))
         self.name = model_name
         self.api = api
         self.conduit_at = conduit_at
@@ -27,7 +27,7 @@ class MachinePreview(object):
     def close(self):
         if self.neighbors is not None:
             try:
-                self.neighbors.close()
+                self.neighbors.hide()
             finally:
                 self.neighbors = None
         self.drag.leave()
@@ -50,21 +50,22 @@ class MachinePreview(object):
             rotation = factory.CreateRot(self.api.GetLocalPlayerId()).GetRot()
             self.camera = PreviewCamera(*(rotation or (25.0, 45.0)))
         self.position = position
-        self.neighbors = PreviewNeighbors(self.scene_control("/neighbors"), self.name, self.conduit_at, factory,
-                                          self.api.GetLevelId(), self.api.GetSystem("enderio", "client"))
+        self.neighbors = PreviewNeighbors(self.scene_control, self.name, self.conduit_at, factory, self.api.GetLevelId())
         self.refresh_neighbors()
         self.attempts_left = self.MAX_ATTEMPTS
         self.draw_machine()
         print("[EnderIO][IOPreview] open pos={} model={} pitch={:.1f} yaw={:.1f} "
-              "neighbors={} submitted={}".format(position, self.appearance["entity_identifier"],
-                  self.camera.pitch, self.camera.yaw, sum(bool(s) for s in (self.neighbors.sources or ())), self.ready))
+              "machine_submit={} show_neighbors={} terrain={} terrain_submit={} conduits={} conduit_submit={}".format(
+                  position, self.appearance["entity_identifier"], self.camera.pitch, self.camera.yaw, self.ready,
+                  self.show_neighbors, len(self.neighbors.terrain_source), self.neighbors.terrain.visible,
+                  len(self.neighbors.conduit_source), self.neighbors.conduits.visible))
 
     def refresh_neighbors(self):
         if self.show_neighbors:
             self.neighbors.sample(self.position)
             self.neighbors.draw(self.camera)
         else:
-            self.neighbors.close()
+            self.neighbors.hide()
 
     def toggle_neighbors(self, args):
         if self.neighbors is not None:

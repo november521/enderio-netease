@@ -46,7 +46,6 @@
         "red": "textures/entity/conduit_arrows/red"
       },
       "geometry": {
-        "default": "geometry.enderio.io_scene_origin",
         "down_default": "geometry.enderio.conduit_ports_visual_io_down",
         "down_arms": "geometry.enderio.conduit_arms_visual_io_down",
         "down_down_insert": "geometry.enderio.conduit_arrow_down_insert_visual_io_down",
@@ -136,279 +135,279 @@
         "east_west_extract": "geometry.enderio.conduit_arrow_west_extract_visual_io_east",
         "east_east_insert": "geometry.enderio.conduit_arrow_east_insert_visual_io_east",
         "east_east_extract": "geometry.enderio.conduit_arrow_east_extract_visual_io_east",
-        "east_core": "geometry.enderio.conduit_bundle_io_east"
+        "east_core": "geometry.enderio.conduit_bundle_io_east",
+        "default": "geometry.enderio.conduit_bundle_io_down"
       },
       "render_controllers": [
-        "controller.render.default",
         {
-          "controller.render.enderio.conduit_ports_io_down": "(variable.eio_down_preview ?? 0.0) && (variable.eio_down_ports > 0.0)"
+          "controller.render.enderio.conduit_ports_io_down": "variable.eio_down_preview && (variable.eio_down_ports > 0.0)"
         },
         {
-          "controller.render.enderio.conduit_arms_io_down": "(variable.eio_down_preview ?? 0.0) && (variable.eio_down_arms > 0.0)"
+          "controller.render.enderio.conduit_arms_io_down": "variable.eio_down_preview && (variable.eio_down_arms > 0.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_down_insert_io_down": "(variable.eio_down_preview ?? 0.0) && (math.mod(math.floor(variable.eio_down_ports / 1.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_down_ports / 1.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_down_insert_io_down": "variable.eio_down_preview && (math.mod(math.floor(variable.eio_down_ports / 1.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_down_ports / 1.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_down_extract_io_down": "(variable.eio_down_preview ?? 0.0) && (math.mod(math.floor(variable.eio_down_ports / 1.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_down_ports / 1.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_down_extract_io_down": "variable.eio_down_preview && (math.mod(math.floor(variable.eio_down_ports / 1.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_down_ports / 1.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_up_insert_io_down": "(variable.eio_down_preview ?? 0.0) && (math.mod(math.floor(variable.eio_down_ports / 4.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_down_ports / 4.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_up_insert_io_down": "variable.eio_down_preview && (math.mod(math.floor(variable.eio_down_ports / 4.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_down_ports / 4.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_up_extract_io_down": "(variable.eio_down_preview ?? 0.0) && (math.mod(math.floor(variable.eio_down_ports / 4.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_down_ports / 4.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_up_extract_io_down": "variable.eio_down_preview && (math.mod(math.floor(variable.eio_down_ports / 4.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_down_ports / 4.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_north_insert_io_down": "(variable.eio_down_preview ?? 0.0) && (math.mod(math.floor(variable.eio_down_ports / 16.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_down_ports / 16.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_north_insert_io_down": "variable.eio_down_preview && (math.mod(math.floor(variable.eio_down_ports / 16.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_down_ports / 16.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_north_extract_io_down": "(variable.eio_down_preview ?? 0.0) && (math.mod(math.floor(variable.eio_down_ports / 16.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_down_ports / 16.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_north_extract_io_down": "variable.eio_down_preview && (math.mod(math.floor(variable.eio_down_ports / 16.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_down_ports / 16.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_south_insert_io_down": "(variable.eio_down_preview ?? 0.0) && (math.mod(math.floor(variable.eio_down_ports / 64.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_down_ports / 64.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_south_insert_io_down": "variable.eio_down_preview && (math.mod(math.floor(variable.eio_down_ports / 64.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_down_ports / 64.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_south_extract_io_down": "(variable.eio_down_preview ?? 0.0) && (math.mod(math.floor(variable.eio_down_ports / 64.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_down_ports / 64.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_south_extract_io_down": "variable.eio_down_preview && (math.mod(math.floor(variable.eio_down_ports / 64.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_down_ports / 64.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_west_insert_io_down": "(variable.eio_down_preview ?? 0.0) && (math.mod(math.floor(variable.eio_down_ports / 256.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_down_ports / 256.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_west_insert_io_down": "variable.eio_down_preview && (math.mod(math.floor(variable.eio_down_ports / 256.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_down_ports / 256.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_west_extract_io_down": "(variable.eio_down_preview ?? 0.0) && (math.mod(math.floor(variable.eio_down_ports / 256.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_down_ports / 256.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_west_extract_io_down": "variable.eio_down_preview && (math.mod(math.floor(variable.eio_down_ports / 256.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_down_ports / 256.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_east_insert_io_down": "(variable.eio_down_preview ?? 0.0) && (math.mod(math.floor(variable.eio_down_ports / 1024.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_down_ports / 1024.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_east_insert_io_down": "variable.eio_down_preview && (math.mod(math.floor(variable.eio_down_ports / 1024.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_down_ports / 1024.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_east_extract_io_down": "(variable.eio_down_preview ?? 0.0) && (math.mod(math.floor(variable.eio_down_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_down_ports / 1024.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_east_extract_io_down": "variable.eio_down_preview && (math.mod(math.floor(variable.eio_down_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_down_ports / 1024.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_preview_core_io_down": "(variable.eio_down_preview ?? 0.0)"
+          "controller.render.enderio.conduit_preview_core_io_down": "variable.eio_down_preview"
         },
         {
-          "controller.render.enderio.conduit_ports_io_up": "(variable.eio_up_preview ?? 0.0) && (variable.eio_up_ports > 0.0)"
+          "controller.render.enderio.conduit_ports_io_up": "variable.eio_up_preview && (variable.eio_up_ports > 0.0)"
         },
         {
-          "controller.render.enderio.conduit_arms_io_up": "(variable.eio_up_preview ?? 0.0) && (variable.eio_up_arms > 0.0)"
+          "controller.render.enderio.conduit_arms_io_up": "variable.eio_up_preview && (variable.eio_up_arms > 0.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_down_insert_io_up": "(variable.eio_up_preview ?? 0.0) && (math.mod(math.floor(variable.eio_up_ports / 1.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_up_ports / 1.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_down_insert_io_up": "variable.eio_up_preview && (math.mod(math.floor(variable.eio_up_ports / 1.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_up_ports / 1.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_down_extract_io_up": "(variable.eio_up_preview ?? 0.0) && (math.mod(math.floor(variable.eio_up_ports / 1.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_up_ports / 1.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_down_extract_io_up": "variable.eio_up_preview && (math.mod(math.floor(variable.eio_up_ports / 1.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_up_ports / 1.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_up_insert_io_up": "(variable.eio_up_preview ?? 0.0) && (math.mod(math.floor(variable.eio_up_ports / 4.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_up_ports / 4.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_up_insert_io_up": "variable.eio_up_preview && (math.mod(math.floor(variable.eio_up_ports / 4.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_up_ports / 4.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_up_extract_io_up": "(variable.eio_up_preview ?? 0.0) && (math.mod(math.floor(variable.eio_up_ports / 4.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_up_ports / 4.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_up_extract_io_up": "variable.eio_up_preview && (math.mod(math.floor(variable.eio_up_ports / 4.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_up_ports / 4.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_north_insert_io_up": "(variable.eio_up_preview ?? 0.0) && (math.mod(math.floor(variable.eio_up_ports / 16.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_up_ports / 16.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_north_insert_io_up": "variable.eio_up_preview && (math.mod(math.floor(variable.eio_up_ports / 16.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_up_ports / 16.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_north_extract_io_up": "(variable.eio_up_preview ?? 0.0) && (math.mod(math.floor(variable.eio_up_ports / 16.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_up_ports / 16.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_north_extract_io_up": "variable.eio_up_preview && (math.mod(math.floor(variable.eio_up_ports / 16.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_up_ports / 16.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_south_insert_io_up": "(variable.eio_up_preview ?? 0.0) && (math.mod(math.floor(variable.eio_up_ports / 64.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_up_ports / 64.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_south_insert_io_up": "variable.eio_up_preview && (math.mod(math.floor(variable.eio_up_ports / 64.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_up_ports / 64.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_south_extract_io_up": "(variable.eio_up_preview ?? 0.0) && (math.mod(math.floor(variable.eio_up_ports / 64.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_up_ports / 64.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_south_extract_io_up": "variable.eio_up_preview && (math.mod(math.floor(variable.eio_up_ports / 64.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_up_ports / 64.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_west_insert_io_up": "(variable.eio_up_preview ?? 0.0) && (math.mod(math.floor(variable.eio_up_ports / 256.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_up_ports / 256.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_west_insert_io_up": "variable.eio_up_preview && (math.mod(math.floor(variable.eio_up_ports / 256.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_up_ports / 256.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_west_extract_io_up": "(variable.eio_up_preview ?? 0.0) && (math.mod(math.floor(variable.eio_up_ports / 256.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_up_ports / 256.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_west_extract_io_up": "variable.eio_up_preview && (math.mod(math.floor(variable.eio_up_ports / 256.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_up_ports / 256.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_east_insert_io_up": "(variable.eio_up_preview ?? 0.0) && (math.mod(math.floor(variable.eio_up_ports / 1024.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_up_ports / 1024.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_east_insert_io_up": "variable.eio_up_preview && (math.mod(math.floor(variable.eio_up_ports / 1024.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_up_ports / 1024.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_east_extract_io_up": "(variable.eio_up_preview ?? 0.0) && (math.mod(math.floor(variable.eio_up_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_up_ports / 1024.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_east_extract_io_up": "variable.eio_up_preview && (math.mod(math.floor(variable.eio_up_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_up_ports / 1024.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_preview_core_io_up": "(variable.eio_up_preview ?? 0.0)"
+          "controller.render.enderio.conduit_preview_core_io_up": "variable.eio_up_preview"
         },
         {
-          "controller.render.enderio.conduit_ports_io_north": "(variable.eio_north_preview ?? 0.0) && (variable.eio_north_ports > 0.0)"
+          "controller.render.enderio.conduit_ports_io_north": "variable.eio_north_preview && (variable.eio_north_ports > 0.0)"
         },
         {
-          "controller.render.enderio.conduit_arms_io_north": "(variable.eio_north_preview ?? 0.0) && (variable.eio_north_arms > 0.0)"
+          "controller.render.enderio.conduit_arms_io_north": "variable.eio_north_preview && (variable.eio_north_arms > 0.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_down_insert_io_north": "(variable.eio_north_preview ?? 0.0) && (math.mod(math.floor(variable.eio_north_ports / 1.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_north_ports / 1.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_down_insert_io_north": "variable.eio_north_preview && (math.mod(math.floor(variable.eio_north_ports / 1.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_north_ports / 1.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_down_extract_io_north": "(variable.eio_north_preview ?? 0.0) && (math.mod(math.floor(variable.eio_north_ports / 1.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_north_ports / 1.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_down_extract_io_north": "variable.eio_north_preview && (math.mod(math.floor(variable.eio_north_ports / 1.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_north_ports / 1.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_up_insert_io_north": "(variable.eio_north_preview ?? 0.0) && (math.mod(math.floor(variable.eio_north_ports / 4.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_north_ports / 4.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_up_insert_io_north": "variable.eio_north_preview && (math.mod(math.floor(variable.eio_north_ports / 4.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_north_ports / 4.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_up_extract_io_north": "(variable.eio_north_preview ?? 0.0) && (math.mod(math.floor(variable.eio_north_ports / 4.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_north_ports / 4.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_up_extract_io_north": "variable.eio_north_preview && (math.mod(math.floor(variable.eio_north_ports / 4.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_north_ports / 4.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_north_insert_io_north": "(variable.eio_north_preview ?? 0.0) && (math.mod(math.floor(variable.eio_north_ports / 16.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_north_ports / 16.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_north_insert_io_north": "variable.eio_north_preview && (math.mod(math.floor(variable.eio_north_ports / 16.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_north_ports / 16.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_north_extract_io_north": "(variable.eio_north_preview ?? 0.0) && (math.mod(math.floor(variable.eio_north_ports / 16.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_north_ports / 16.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_north_extract_io_north": "variable.eio_north_preview && (math.mod(math.floor(variable.eio_north_ports / 16.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_north_ports / 16.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_south_insert_io_north": "(variable.eio_north_preview ?? 0.0) && (math.mod(math.floor(variable.eio_north_ports / 64.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_north_ports / 64.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_south_insert_io_north": "variable.eio_north_preview && (math.mod(math.floor(variable.eio_north_ports / 64.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_north_ports / 64.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_south_extract_io_north": "(variable.eio_north_preview ?? 0.0) && (math.mod(math.floor(variable.eio_north_ports / 64.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_north_ports / 64.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_south_extract_io_north": "variable.eio_north_preview && (math.mod(math.floor(variable.eio_north_ports / 64.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_north_ports / 64.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_west_insert_io_north": "(variable.eio_north_preview ?? 0.0) && (math.mod(math.floor(variable.eio_north_ports / 256.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_north_ports / 256.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_west_insert_io_north": "variable.eio_north_preview && (math.mod(math.floor(variable.eio_north_ports / 256.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_north_ports / 256.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_west_extract_io_north": "(variable.eio_north_preview ?? 0.0) && (math.mod(math.floor(variable.eio_north_ports / 256.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_north_ports / 256.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_west_extract_io_north": "variable.eio_north_preview && (math.mod(math.floor(variable.eio_north_ports / 256.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_north_ports / 256.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_east_insert_io_north": "(variable.eio_north_preview ?? 0.0) && (math.mod(math.floor(variable.eio_north_ports / 1024.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_north_ports / 1024.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_east_insert_io_north": "variable.eio_north_preview && (math.mod(math.floor(variable.eio_north_ports / 1024.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_north_ports / 1024.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_east_extract_io_north": "(variable.eio_north_preview ?? 0.0) && (math.mod(math.floor(variable.eio_north_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_north_ports / 1024.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_east_extract_io_north": "variable.eio_north_preview && (math.mod(math.floor(variable.eio_north_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_north_ports / 1024.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_preview_core_io_north": "(variable.eio_north_preview ?? 0.0)"
+          "controller.render.enderio.conduit_preview_core_io_north": "variable.eio_north_preview"
         },
         {
-          "controller.render.enderio.conduit_ports_io_south": "(variable.eio_south_preview ?? 0.0) && (variable.eio_south_ports > 0.0)"
+          "controller.render.enderio.conduit_ports_io_south": "variable.eio_south_preview && (variable.eio_south_ports > 0.0)"
         },
         {
-          "controller.render.enderio.conduit_arms_io_south": "(variable.eio_south_preview ?? 0.0) && (variable.eio_south_arms > 0.0)"
+          "controller.render.enderio.conduit_arms_io_south": "variable.eio_south_preview && (variable.eio_south_arms > 0.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_down_insert_io_south": "(variable.eio_south_preview ?? 0.0) && (math.mod(math.floor(variable.eio_south_ports / 1.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_south_ports / 1.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_down_insert_io_south": "variable.eio_south_preview && (math.mod(math.floor(variable.eio_south_ports / 1.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_south_ports / 1.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_down_extract_io_south": "(variable.eio_south_preview ?? 0.0) && (math.mod(math.floor(variable.eio_south_ports / 1.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_south_ports / 1.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_down_extract_io_south": "variable.eio_south_preview && (math.mod(math.floor(variable.eio_south_ports / 1.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_south_ports / 1.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_up_insert_io_south": "(variable.eio_south_preview ?? 0.0) && (math.mod(math.floor(variable.eio_south_ports / 4.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_south_ports / 4.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_up_insert_io_south": "variable.eio_south_preview && (math.mod(math.floor(variable.eio_south_ports / 4.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_south_ports / 4.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_up_extract_io_south": "(variable.eio_south_preview ?? 0.0) && (math.mod(math.floor(variable.eio_south_ports / 4.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_south_ports / 4.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_up_extract_io_south": "variable.eio_south_preview && (math.mod(math.floor(variable.eio_south_ports / 4.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_south_ports / 4.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_north_insert_io_south": "(variable.eio_south_preview ?? 0.0) && (math.mod(math.floor(variable.eio_south_ports / 16.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_south_ports / 16.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_north_insert_io_south": "variable.eio_south_preview && (math.mod(math.floor(variable.eio_south_ports / 16.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_south_ports / 16.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_north_extract_io_south": "(variable.eio_south_preview ?? 0.0) && (math.mod(math.floor(variable.eio_south_ports / 16.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_south_ports / 16.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_north_extract_io_south": "variable.eio_south_preview && (math.mod(math.floor(variable.eio_south_ports / 16.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_south_ports / 16.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_south_insert_io_south": "(variable.eio_south_preview ?? 0.0) && (math.mod(math.floor(variable.eio_south_ports / 64.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_south_ports / 64.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_south_insert_io_south": "variable.eio_south_preview && (math.mod(math.floor(variable.eio_south_ports / 64.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_south_ports / 64.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_south_extract_io_south": "(variable.eio_south_preview ?? 0.0) && (math.mod(math.floor(variable.eio_south_ports / 64.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_south_ports / 64.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_south_extract_io_south": "variable.eio_south_preview && (math.mod(math.floor(variable.eio_south_ports / 64.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_south_ports / 64.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_west_insert_io_south": "(variable.eio_south_preview ?? 0.0) && (math.mod(math.floor(variable.eio_south_ports / 256.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_south_ports / 256.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_west_insert_io_south": "variable.eio_south_preview && (math.mod(math.floor(variable.eio_south_ports / 256.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_south_ports / 256.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_west_extract_io_south": "(variable.eio_south_preview ?? 0.0) && (math.mod(math.floor(variable.eio_south_ports / 256.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_south_ports / 256.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_west_extract_io_south": "variable.eio_south_preview && (math.mod(math.floor(variable.eio_south_ports / 256.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_south_ports / 256.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_east_insert_io_south": "(variable.eio_south_preview ?? 0.0) && (math.mod(math.floor(variable.eio_south_ports / 1024.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_south_ports / 1024.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_east_insert_io_south": "variable.eio_south_preview && (math.mod(math.floor(variable.eio_south_ports / 1024.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_south_ports / 1024.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_east_extract_io_south": "(variable.eio_south_preview ?? 0.0) && (math.mod(math.floor(variable.eio_south_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_south_ports / 1024.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_east_extract_io_south": "variable.eio_south_preview && (math.mod(math.floor(variable.eio_south_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_south_ports / 1024.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_preview_core_io_south": "(variable.eio_south_preview ?? 0.0)"
+          "controller.render.enderio.conduit_preview_core_io_south": "variable.eio_south_preview"
         },
         {
-          "controller.render.enderio.conduit_ports_io_west": "(variable.eio_west_preview ?? 0.0) && (variable.eio_west_ports > 0.0)"
+          "controller.render.enderio.conduit_ports_io_west": "variable.eio_west_preview && (variable.eio_west_ports > 0.0)"
         },
         {
-          "controller.render.enderio.conduit_arms_io_west": "(variable.eio_west_preview ?? 0.0) && (variable.eio_west_arms > 0.0)"
+          "controller.render.enderio.conduit_arms_io_west": "variable.eio_west_preview && (variable.eio_west_arms > 0.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_down_insert_io_west": "(variable.eio_west_preview ?? 0.0) && (math.mod(math.floor(variable.eio_west_ports / 1.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_west_ports / 1.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_down_insert_io_west": "variable.eio_west_preview && (math.mod(math.floor(variable.eio_west_ports / 1.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_west_ports / 1.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_down_extract_io_west": "(variable.eio_west_preview ?? 0.0) && (math.mod(math.floor(variable.eio_west_ports / 1.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_west_ports / 1.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_down_extract_io_west": "variable.eio_west_preview && (math.mod(math.floor(variable.eio_west_ports / 1.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_west_ports / 1.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_up_insert_io_west": "(variable.eio_west_preview ?? 0.0) && (math.mod(math.floor(variable.eio_west_ports / 4.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_west_ports / 4.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_up_insert_io_west": "variable.eio_west_preview && (math.mod(math.floor(variable.eio_west_ports / 4.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_west_ports / 4.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_up_extract_io_west": "(variable.eio_west_preview ?? 0.0) && (math.mod(math.floor(variable.eio_west_ports / 4.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_west_ports / 4.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_up_extract_io_west": "variable.eio_west_preview && (math.mod(math.floor(variable.eio_west_ports / 4.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_west_ports / 4.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_north_insert_io_west": "(variable.eio_west_preview ?? 0.0) && (math.mod(math.floor(variable.eio_west_ports / 16.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_west_ports / 16.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_north_insert_io_west": "variable.eio_west_preview && (math.mod(math.floor(variable.eio_west_ports / 16.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_west_ports / 16.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_north_extract_io_west": "(variable.eio_west_preview ?? 0.0) && (math.mod(math.floor(variable.eio_west_ports / 16.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_west_ports / 16.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_north_extract_io_west": "variable.eio_west_preview && (math.mod(math.floor(variable.eio_west_ports / 16.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_west_ports / 16.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_south_insert_io_west": "(variable.eio_west_preview ?? 0.0) && (math.mod(math.floor(variable.eio_west_ports / 64.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_west_ports / 64.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_south_insert_io_west": "variable.eio_west_preview && (math.mod(math.floor(variable.eio_west_ports / 64.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_west_ports / 64.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_south_extract_io_west": "(variable.eio_west_preview ?? 0.0) && (math.mod(math.floor(variable.eio_west_ports / 64.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_west_ports / 64.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_south_extract_io_west": "variable.eio_west_preview && (math.mod(math.floor(variable.eio_west_ports / 64.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_west_ports / 64.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_west_insert_io_west": "(variable.eio_west_preview ?? 0.0) && (math.mod(math.floor(variable.eio_west_ports / 256.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_west_ports / 256.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_west_insert_io_west": "variable.eio_west_preview && (math.mod(math.floor(variable.eio_west_ports / 256.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_west_ports / 256.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_west_extract_io_west": "(variable.eio_west_preview ?? 0.0) && (math.mod(math.floor(variable.eio_west_ports / 256.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_west_ports / 256.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_west_extract_io_west": "variable.eio_west_preview && (math.mod(math.floor(variable.eio_west_ports / 256.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_west_ports / 256.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_east_insert_io_west": "(variable.eio_west_preview ?? 0.0) && (math.mod(math.floor(variable.eio_west_ports / 1024.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_west_ports / 1024.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_east_insert_io_west": "variable.eio_west_preview && (math.mod(math.floor(variable.eio_west_ports / 1024.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_west_ports / 1024.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_east_extract_io_west": "(variable.eio_west_preview ?? 0.0) && (math.mod(math.floor(variable.eio_west_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_west_ports / 1024.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_east_extract_io_west": "variable.eio_west_preview && (math.mod(math.floor(variable.eio_west_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_west_ports / 1024.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_preview_core_io_west": "(variable.eio_west_preview ?? 0.0)"
+          "controller.render.enderio.conduit_preview_core_io_west": "variable.eio_west_preview"
         },
         {
-          "controller.render.enderio.conduit_ports_io_east": "(variable.eio_east_preview ?? 0.0) && (variable.eio_east_ports > 0.0)"
+          "controller.render.enderio.conduit_ports_io_east": "variable.eio_east_preview && (variable.eio_east_ports > 0.0)"
         },
         {
-          "controller.render.enderio.conduit_arms_io_east": "(variable.eio_east_preview ?? 0.0) && (variable.eio_east_arms > 0.0)"
+          "controller.render.enderio.conduit_arms_io_east": "variable.eio_east_preview && (variable.eio_east_arms > 0.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_down_insert_io_east": "(variable.eio_east_preview ?? 0.0) && (math.mod(math.floor(variable.eio_east_ports / 1.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_east_ports / 1.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_down_insert_io_east": "variable.eio_east_preview && (math.mod(math.floor(variable.eio_east_ports / 1.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_east_ports / 1.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_down_extract_io_east": "(variable.eio_east_preview ?? 0.0) && (math.mod(math.floor(variable.eio_east_ports / 1.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_east_ports / 1.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_down_extract_io_east": "variable.eio_east_preview && (math.mod(math.floor(variable.eio_east_ports / 1.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_east_ports / 1.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_up_insert_io_east": "(variable.eio_east_preview ?? 0.0) && (math.mod(math.floor(variable.eio_east_ports / 4.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_east_ports / 4.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_up_insert_io_east": "variable.eio_east_preview && (math.mod(math.floor(variable.eio_east_ports / 4.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_east_ports / 4.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_up_extract_io_east": "(variable.eio_east_preview ?? 0.0) && (math.mod(math.floor(variable.eio_east_ports / 4.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_east_ports / 4.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_up_extract_io_east": "variable.eio_east_preview && (math.mod(math.floor(variable.eio_east_ports / 4.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_east_ports / 4.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_north_insert_io_east": "(variable.eio_east_preview ?? 0.0) && (math.mod(math.floor(variable.eio_east_ports / 16.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_east_ports / 16.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_north_insert_io_east": "variable.eio_east_preview && (math.mod(math.floor(variable.eio_east_ports / 16.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_east_ports / 16.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_north_extract_io_east": "(variable.eio_east_preview ?? 0.0) && (math.mod(math.floor(variable.eio_east_ports / 16.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_east_ports / 16.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_north_extract_io_east": "variable.eio_east_preview && (math.mod(math.floor(variable.eio_east_ports / 16.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_east_ports / 16.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_south_insert_io_east": "(variable.eio_east_preview ?? 0.0) && (math.mod(math.floor(variable.eio_east_ports / 64.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_east_ports / 64.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_south_insert_io_east": "variable.eio_east_preview && (math.mod(math.floor(variable.eio_east_ports / 64.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_east_ports / 64.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_south_extract_io_east": "(variable.eio_east_preview ?? 0.0) && (math.mod(math.floor(variable.eio_east_ports / 64.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_east_ports / 64.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_south_extract_io_east": "variable.eio_east_preview && (math.mod(math.floor(variable.eio_east_ports / 64.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_east_ports / 64.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_west_insert_io_east": "(variable.eio_east_preview ?? 0.0) && (math.mod(math.floor(variable.eio_east_ports / 256.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_east_ports / 256.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_west_insert_io_east": "variable.eio_east_preview && (math.mod(math.floor(variable.eio_east_ports / 256.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_east_ports / 256.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_west_extract_io_east": "(variable.eio_east_preview ?? 0.0) && (math.mod(math.floor(variable.eio_east_ports / 256.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_east_ports / 256.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_west_extract_io_east": "variable.eio_east_preview && (math.mod(math.floor(variable.eio_east_ports / 256.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_east_ports / 256.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_east_insert_io_east": "(variable.eio_east_preview ?? 0.0) && (math.mod(math.floor(variable.eio_east_ports / 1024.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_east_ports / 1024.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_east_insert_io_east": "variable.eio_east_preview && (math.mod(math.floor(variable.eio_east_ports / 1024.0), 4.0) == 1.0 || math.mod(math.floor(variable.eio_east_ports / 1024.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_arrow_east_extract_io_east": "(variable.eio_east_preview ?? 0.0) && (math.mod(math.floor(variable.eio_east_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_east_ports / 1024.0), 4.0) == 3.0)"
+          "controller.render.enderio.conduit_arrow_east_extract_io_east": "variable.eio_east_preview && (math.mod(math.floor(variable.eio_east_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_east_ports / 1024.0), 4.0) == 3.0)"
         },
         {
-          "controller.render.enderio.conduit_preview_core_io_east": "(variable.eio_east_preview ?? 0.0)"
+          "controller.render.enderio.conduit_preview_core_io_east": "variable.eio_east_preview"
         }
       ]
     }

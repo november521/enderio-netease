@@ -43,3 +43,8 @@ class PreviewCamera(object):
     def paper_doll_pose(self):
         # Present the same actor heading as the world, relative to the viewer.
         return {"init_rot_y": BLOCK_ACTOR_YAW - self.yaw, "init_rot_x": self.pitch, "init_rot_z": 0.0}
+
+    def palette_pose(self):
+        # Paper doll palette meshes and entity portraits have different native axes.
+        # This is the mesh rotation calibrated against the grass and furnace in 0.4.79.
+        return {"init_rot_x": self.pitch + 90.0, "init_rot_y": 180.0, "init_rot_z": -self.yaw}

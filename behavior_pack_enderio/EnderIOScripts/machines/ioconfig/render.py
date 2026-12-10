@@ -1,32 +1,40 @@
 """A retained NetEase paper doll anchored to the centre of the IO viewport."""
 
 
-class PreviewActor(object):
+class PreviewModel(object):
     # In the 94 x 76 viewport a scale of 2 gives a 62.5 GUI-unit cube.
-    UNITS_PER_SCALE = 31.25
+    ACTOR_UNITS_PER_SCALE = 31.25
+    MESH_UNITS_PER_SCALE = 10.0
 
     def __init__(self, control):
         self.control = control
         self.doll = None
         self.visible = False
-        self.offset_y = None
+        self.position = None
 
-    def draw(self, camera, model):
-        # The portrait pivot sits one projected block above the centre of a
-        # floor-origin actor. Horizontal orbit never changes this offset.
-        offset = camera.down[1] * camera.BLOCK_SIZE
-        if self.offset_y != offset:
-            self.control.SetPosition((0, offset))
-            self.offset_y = offset
+    def draw(self, camera, model, pivot=(0, 0, 0)):
+        mesh = "block_geometry_model_name" in model
+        if mesh:
+            sx, sy, _ = camera.project(pivot)
+            position = (sx * camera.BLOCK_SIZE, sy * camera.BLOCK_SIZE)
+            params = dict(model, scale=camera.BLOCK_SIZE / self.MESH_UNITS_PER_SCALE, **camera.palette_pose())
+        else:
+            # The portrait pivot is one projected block above the actor centre.
+            position = (0, camera.down[1] * camera.BLOCK_SIZE)
+            params = dict(model, scale=camera.BLOCK_SIZE / self.ACTOR_UNITS_PER_SCALE,
+                          render_depth=-50, **camera.paper_doll_pose())
+        if self.position != position:
+            self.control.SetPosition(position)
+            self.position = position
         if not self.visible:
             self.control.SetVisible(True)
             self.visible = True
-        params = dict(model, scale=camera.BLOCK_SIZE / self.UNITS_PER_SCALE,
-                      render_depth=-50, **camera.paper_doll_pose())
         if self.doll is None:
             self.doll = self.control.asNeteasePaperDoll()
-        if self.doll and self.doll.RenderEntity(params):
-            return True
+        if self.doll:
+            submit = self.doll.RenderBlockGeometryModel if mesh else self.doll.RenderEntity
+            if submit(params):
+                return True
         self.hide()
         return False
 

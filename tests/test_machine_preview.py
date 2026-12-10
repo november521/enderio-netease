@@ -26,7 +26,7 @@ class MachinePreviewTest(unittest.TestCase):
         self.assertEqual(ui["scene_model"]["size"], ["100%", "100%"])
         cells = [child for row in scene["controls"] for key, child in row.items()
                  if key.endswith("@enderio_machine_io.scene_model")]
-        self.assertEqual(len(cells), 2)
+        self.assertEqual(len(cells), 3)
         self.assertTrue(all("size" not in cell for cell in cells))
 
     def test_whole_overlay_accepts_drags_and_the_buttons_keep_priority(self):
@@ -176,6 +176,20 @@ class MachinePreviewTest(unittest.TestCase):
         drag.finish(centre)
         self.assertEqual(pick.call_count, 2)
 
+    def test_palette_block_axes_match_projected_neighbor_positions(self):
+        for pitch in (-80, -20, 0, 36, 80):
+            for yaw in range(0, 360, 15):
+                camera = self.camera(pitch, yaw)
+                pose = camera.palette_pose()
+                for normal in self.faces.OFFSETS:
+                    # Reference mesh basis from the directional block faces.
+                    v = turn(turn(normal, 0, 90), 1, 180)
+                    v = turn(v, 2, pose["init_rot_z"])
+                    v = turn(v, 1, -pose["init_rot_y"])
+                    v = turn(v, 0, -pose["init_rot_x"])
+                    for actual, expected in zip((-v[0], -v[1], v[2]), camera.project(normal)):
+                        self.assertAlmostEqual(actual, expected)
+
     def test_neighbor_port_plate_touches_the_machine_face_throughout_orbit(self):
         models = json.loads((RESOURCES / "models/entity/conduit_port_visual.geo.json").read_text())
         plates = {b["name"]: b["cubes"][0] for b in models["minecraft:geometry"][0]["bones"]}
@@ -198,11 +212,11 @@ class MachinePreviewTest(unittest.TestCase):
                 for anchor, relative, target in zip(cell, plate_offset, machine_face):
                     self.assertAlmostEqual(anchor + relative, target, msg=(i, pitch, yaw))
 
-    def test_terrain_and_machine_actors_share_one_pivot_and_horizontal_drag_skips_layout(self):
-        from EnderIOScripts.machines.ioconfig.render import PreviewActor
-        for model in ({"entity_id": "terrain"}, {"entity_identifier": "enderio:stirling_io_preview"}):
+    def test_conduit_and_machine_actors_share_one_pivot_and_horizontal_drag_skips_layout(self):
+        from EnderIOScripts.machines.ioconfig.render import PreviewModel
+        for model in ({"entity_identifier": "enderio:io_neighbors"}, {"entity_identifier": "enderio:stirling_io_preview"}):
             control = Mock()
-            actor = PreviewActor(control)
+            actor = PreviewModel(control)
             camera = self.camera(35, 180)
             actor.draw(camera, model)
             control.SetPosition.assert_called_once_with((0, -20 * math.cos(math.radians(35))))
@@ -222,8 +236,9 @@ class MachinePreviewTest(unittest.TestCase):
             return json.loads((RESOURCES / path).read_text(encoding="utf-8"))
         scene = next(c["scene"] for c in load("ui/enderio_machine_io.json")["io_overlay"]["controls"] if "scene" in c)
         layers = {key.split("@")[0]: value for c in scene["controls"] for key, value in c.items()}
-        self.assertGreater(layers["machine"]["layer"], layers["neighbors"]["layer"])
-        self.assertNotIn("neighbor_shade", layers)
+        self.assertLess(layers["terrain"]["layer"], layers["terrain_shade"]["layer"])
+        self.assertLess(layers["terrain_shade"]["layer"], layers["conduits"]["layer"])
+        self.assertLess(layers["conduits"]["layer"], layers["machine"]["layer"])
         ghost = load("materials/entity.material")["materials"]["enderio_io_ghost:guardian_ghost"]
         self.assertIn("DisableDepthWrite", ghost["+states"])
         actor = load("entity/stirling_io_preview.entity.json")["minecraft:client_entity"]["description"]
@@ -276,7 +291,7 @@ class MachinePreviewTest(unittest.TestCase):
                         self.assertEqual(inst["size"], orig["size"])
                         self.assertEqual(inst["origin"], [v + d for v, d in zip(orig["origin"], delta)])
             self.assertIn("variable.eio_" + face + "_ports", str(controllers["controller.render.enderio.conduit_ports_io_" + face]))
-        self.assertTrue(all(c["color"]["a"] == "variable.eio_alpha" for c in controllers.values()))
+        self.assertTrue(all(c["color"]["a"] == 0.4 for c in controllers.values()))
 
     def test_world_model_load_and_edit_use_confirmed_face_data(self):
         server, machine = Mock(), Mock()

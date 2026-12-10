@@ -3,21 +3,6 @@
   "minecraft:geometry": [
     {
       "description": {
-        "identifier": "geometry.enderio.io_scene_origin",
-        "texture_width": 16,
-        "texture_height": 16,
-        "visible_bounds_width": 4,
-        "visible_bounds_height": 4,
-        "visible_bounds_offset": [0, 0.5, 0]
-      },
-      "bones": [
-        {
-          "name": "origin"
-        }
-      ]
-    },
-    {
-      "description": {
         "identifier": "geometry.enderio.conduit_ports_visual_io_down",
         "texture_width": 256,
         "texture_height": 256,
