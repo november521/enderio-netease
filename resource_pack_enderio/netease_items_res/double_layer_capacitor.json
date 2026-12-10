@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:double_layer_capacitor"
+    },
+    "components": {
+      "minecraft:icon": "enderio_double_layer_capacitor"
+    }
+  }
+}

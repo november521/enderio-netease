@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:octadic_capacitor"
+    },
+    "components": {
+      "minecraft:icon": "enderio_octadic_capacitor"
+    }
+  }
+}

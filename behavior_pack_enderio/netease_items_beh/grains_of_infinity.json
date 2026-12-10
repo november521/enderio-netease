@@ -3,7 +3,7 @@
   "minecraft:item": {
     "description": {
       "identifier": "enderio:grains_of_infinity",
-      "category": "items"
+      "category": "enderio"
     },
     "components": {
       "minecraft:max_stack_size": 64

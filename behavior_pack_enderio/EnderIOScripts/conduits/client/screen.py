@@ -11,7 +11,9 @@ from EnderIOScripts.conduits.item_config import (
 from EnderIOScripts.container_tooltip import ContainerTooltip
 
 
-CHANNEL_CAPTIONS = {"insert_channel": u"存入频道", "extract_channel": u"提取频道"}
+SIGNAL_CHANNEL = "extract_redstone_channel"
+CHANNEL_CAPTIONS = {"insert_channel": u"存入频道", "extract_channel": u"提取频道", SIGNAL_CHANNEL: u"红石频道"}
+ENERGY_ICONS = ("energy", "enhanced_energy", "ender_energy")
 COLOR_CAPTIONS = {
     "green": u"绿色", "brown": u"棕色", "blue": u"蓝色", "purple": u"紫色",
     "cyan": u"青色", "light_gray": u"淡灰色", "gray": u"灰色", "pink": u"粉红色",
@@ -60,9 +62,11 @@ class ConduitPortScreen(object):
         self.inventory.create()
         self.bind_button("/panel/close", self.close)
         self.bind_button("/panel/filter_editor/close", self.close)
+        self.bind_button("/panel/first_part", self.select_part)
+        self.bind_button("/panel/second_part", self.select_part)
         for name in IO_FIELDS + EXTRACTION_TOGGLES:
             self.bind_button("/panel/options/" + name, self.toggle, tooltip=name in TOGGLE_CAPTIONS)
-        for field in CHANNEL_FIELDS:
+        for field in CHANNEL_FIELDS + (SIGNAL_CHANNEL,):
             self.bind_button("/panel/options/" + field, self.open_palette, tooltip=True)
             self.bind_button("/panel/palette/" + field, self.open_palette, tooltip=True)
         for channel in CHANNELS:
@@ -105,11 +109,12 @@ class ConduitPortScreen(object):
     def set_state(self, state, initial=False):
         previous = self.state
         session_changed = previous["session"] != state["session"]
+        part_changed = previous.get("part", "item") != state.get("part", "item")
         self.state = state
         self.session = state["session"]
 
         def changed(field):
-            return initial or session_changed or previous[field] != state[field]
+            return initial or session_changed or part_changed or previous.get(field) != state.get(field)
 
         for field in IO_FIELDS:
             if changed(field):
@@ -126,7 +131,7 @@ class ConduitPortScreen(object):
             margin = int(self.touch_mode)
             self.set_icon("redstone", "redstone_" + mode,
                           offset=(margin, margin + (0.5 if mode == redstone_control.ACTIVE_WITH_SIGNAL else 0)))
-        if session_changed:
+        if session_changed or part_changed:
             self.channel_field = None
             self.redstone_picker_open = False
             self.step_index = 0
@@ -141,8 +146,40 @@ class ConduitPortScreen(object):
                 self.update_touch_redstone_selection(mode)
             self.confirm_touch_setting()
         self.inventory.set_state(state, session_changed)
+        if (initial or session_changed or part_changed or any(previous.get(key) != state.get(key)
+                for key in ("parts", "energy_tier", "filter_editor", EXTRACT_REDSTONE_CONTROL, SIGNAL_CHANNEL))):
+            self.draw_parts()
         if self.hovered is not None:
             self.update_tooltip()
+
+    def select_part(self, args):
+        part = "energy" if args["ButtonPath"].endswith("/first_part") else "item"
+        if part != self.state.get("part", "item") and part in self.state.get("parts", ()):
+            self.request("select_part", part)
+
+    def draw_parts(self):
+        state = self.state
+        energy = state.get("part") == "energy"
+        editing = bool(state.get("filter_editor"))
+        two = len(state.get("parts") or ()) > 1 and not editing
+        icon = ENERGY_ICONS[max(0, min(2, (state.get("energy_tier") or 1) - 1))]
+        self.control("/tab_icon").asImage().SetSprite(ICON_ROOT + (icon if energy or two else "item"))
+        for path in ("/first_part", "/second_tab", "/second_icon", "/second_part"):
+            self.control(path).SetVisible(two)
+        if not editing:
+            self.control("/tab_join").SetPosition((203, 30 if two and not energy else 4))
+        self.control("/filter_slots").SetVisible(not energy and not editing)
+        for field in CHANNEL_FIELDS + EXTRACTION_TOGGLES:
+            self.control("/options/" + field).SetVisible(not energy)
+        for field in CHANNEL_FIELDS:
+            self.control("/palette/" + field).SetVisible(not energy)
+        show_signal = energy and redstone_control.is_signal_sensitive(state[EXTRACT_REDSTONE_CONTROL])
+        if not show_signal and self.channel_field == SIGNAL_CHANNEL:
+            self.back(None)
+        for group in ("/options/", "/palette/"):
+            self.control(group + SIGNAL_CHANNEL).SetVisible(show_signal)
+        if show_signal:
+            self.set_icon(SIGNAL_CHANNEL, "dye_color/" + state.get(SIGNAL_CHANNEL, "red"))
 
     def set_icon(self, control, asset, offset=None):
         icon = self.control("/options/" + control + "/icon")
@@ -243,7 +280,7 @@ class ConduitPortScreen(object):
             return
         value = self.state[field]
         control = field
-        if field in CHANNEL_FIELDS:
+        if field in CHANNEL_CAPTIONS:
             message = COLOR_CAPTIONS[value]
         elif field in TOUCH_SWITCH_CAPTIONS:
             message = TOUCH_SWITCH_CAPTIONS[field] + (u"启用" if value else u"禁用")
@@ -324,6 +361,8 @@ class ConduitPortScreen(object):
         payload = {
             "session": self.session, "option": option, "value": value,
         }
+        if self.state.get("part"):
+            payload["part"] = self.state["part"]
         if request_id is not None:
             payload["request_id"] = request_id
         self.client.NotifyToServer("ConduitPortAction", payload)

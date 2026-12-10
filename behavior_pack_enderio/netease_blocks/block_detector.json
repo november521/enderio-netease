@@ -8,9 +8,7 @@
           "enabled_states": ["minecraft:facing_direction"]
         }
       },
-      "menu_category": {
-        "category": "construction"
-      }
+      "category": "enderio"
     },
     "components": {
       "minecraft:geometry": {

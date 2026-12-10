@@ -3,7 +3,7 @@
   "minecraft:item": {
     "description": {
       "identifier": "enderio:void_vial",
-      "category": "items"
+      "category": "enderio"
     },
     "components": {
       "minecraft:max_stack_size": 1

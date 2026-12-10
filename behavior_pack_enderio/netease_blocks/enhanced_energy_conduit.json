@@ -1,0 +1,311 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:enhanced_energy_conduit",
+      "category": "enderio",
+      "states": {
+        "enderio:content": [0, 1, 2, 3, 4, 5, 6, 7]
+      }
+    },
+    "components": {
+      "netease:solid": {
+        "value": false
+      },
+      "netease:render_layer": {
+        "value": "alpha"
+      },
+      "netease:tier": {
+        "digger": "pickaxe"
+      },
+      "netease:block_entity": {
+        "tick": false,
+        "movable": false
+      },
+      "netease:neighborchanged_sendto_script": {
+        "value": true
+      },
+      "netease:listen_block_remove": {
+        "value": true
+      },
+      "netease:redstone": {
+        "type": "consumer"
+      },
+      "netease:connection": {
+        "blocks": [
+          "enderio:conduit_bundle",
+          "enderio:energy_conduit",
+          "enderio:enhanced_energy_conduit",
+          "enderio:ender_energy_conduit"
+        ]
+      },
+      "netease:aabb": {
+        "clip": [
+          {
+            "min": [0.40625, 0.40625, 0.40625],
+            "max": [0.59375, 0.59375, 0.59375]
+          },
+          {
+            "min": [0.4375, 0.0, 0.4375],
+            "max": [0.5625, 0.40625, 0.5625],
+            "enable": "query.is_connect(0)"
+          },
+          {
+            "min": [0.4375, 0.59375, 0.4375],
+            "max": [0.5625, 1.0, 0.5625],
+            "enable": "query.is_connect(1)"
+          },
+          {
+            "min": [0.4375, 0.4375, 0.0],
+            "max": [0.5625, 0.5625, 0.40625],
+            "enable": "query.is_connect(2)"
+          },
+          {
+            "min": [0.4375, 0.4375, 0.59375],
+            "max": [0.5625, 0.5625, 1.0],
+            "enable": "query.is_connect(3)"
+          },
+          {
+            "min": [0.0, 0.4375, 0.4375],
+            "max": [0.40625, 0.5625, 0.5625],
+            "enable": "query.is_connect(4)"
+          },
+          {
+            "min": [0.59375, 0.4375, 0.4375],
+            "max": [1.0, 0.5625, 0.5625],
+            "enable": "query.is_connect(5)"
+          }
+        ],
+        "collision": [
+          {
+            "min": [0.40625, 0.40625, 0.40625],
+            "max": [0.59375, 0.59375, 0.59375]
+          },
+          {
+            "min": [0.4375, 0.0, 0.4375],
+            "max": [0.5625, 0.40625, 0.5625],
+            "enable": "query.is_connect(0)"
+          },
+          {
+            "min": [0.4375, 0.59375, 0.4375],
+            "max": [0.5625, 1.0, 0.5625],
+            "enable": "query.is_connect(1)"
+          },
+          {
+            "min": [0.4375, 0.4375, 0.0],
+            "max": [0.5625, 0.5625, 0.40625],
+            "enable": "query.is_connect(2)"
+          },
+          {
+            "min": [0.4375, 0.4375, 0.59375],
+            "max": [0.5625, 0.5625, 1.0],
+            "enable": "query.is_connect(3)"
+          },
+          {
+            "min": [0.0, 0.4375, 0.4375],
+            "max": [0.40625, 0.5625, 0.5625],
+            "enable": "query.is_connect(4)"
+          },
+          {
+            "min": [0.59375, 0.4375, 0.4375],
+            "max": [1.0, 0.5625, 0.5625],
+            "enable": "query.is_connect(5)"
+          }
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.5
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:geometry": {
+        "identifier": "geometry.enderio.conduit_bundle"
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "enderio:enhanced_energy_conduit",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:item_visual": {
+        "geometry": "geometry.enderio.conduit_item",
+        "material_instances": {
+          "*": {
+            "texture": "enderio:enhanced_energy_conduit",
+            "render_method": "alpha_test"
+          }
+        }
+      },
+      "minecraft:loot": "loot_tables/blocks/enhanced_energy_conduit.json"
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('enderio:content') >= 5",
+        "components": {
+          "netease:aabb": {
+            "clip": [
+              {
+                "min": [0.40625, 0.21875, 0.40625],
+                "max": [0.59375, 0.78125, 0.59375]
+              },
+              {
+                "min": [0.40625, 0.40625, 0.21875],
+                "max": [0.59375, 0.59375, 0.78125]
+              },
+              {
+                "min": [0.4375, 0.0, 0.25],
+                "max": [0.5625, 0.40625, 0.75],
+                "enable": "query.is_connect(0)"
+              },
+              {
+                "min": [0.4375, 0.59375, 0.25],
+                "max": [0.5625, 1.0, 0.75],
+                "enable": "query.is_connect(1)"
+              },
+              {
+                "min": [0.4375, 0.25, 0.0],
+                "max": [0.5625, 0.75, 0.40625],
+                "enable": "query.is_connect(2)"
+              },
+              {
+                "min": [0.4375, 0.25, 0.59375],
+                "max": [0.5625, 0.75, 1.0],
+                "enable": "query.is_connect(3)"
+              },
+              {
+                "min": [0.0, 0.25, 0.4375],
+                "max": [0.40625, 0.75, 0.5625],
+                "enable": "query.is_connect(4)"
+              },
+              {
+                "min": [0.59375, 0.25, 0.4375],
+                "max": [1.0, 0.75, 0.5625],
+                "enable": "query.is_connect(5)"
+              }
+            ],
+            "collision": [
+              {
+                "min": [0.40625, 0.21875, 0.40625],
+                "max": [0.59375, 0.78125, 0.59375]
+              },
+              {
+                "min": [0.40625, 0.40625, 0.21875],
+                "max": [0.59375, 0.59375, 0.78125]
+              },
+              {
+                "min": [0.4375, 0.0, 0.25],
+                "max": [0.5625, 0.40625, 0.75],
+                "enable": "query.is_connect(0)"
+              },
+              {
+                "min": [0.4375, 0.59375, 0.25],
+                "max": [0.5625, 1.0, 0.75],
+                "enable": "query.is_connect(1)"
+              },
+              {
+                "min": [0.4375, 0.25, 0.0],
+                "max": [0.5625, 0.75, 0.40625],
+                "enable": "query.is_connect(2)"
+              },
+              {
+                "min": [0.4375, 0.25, 0.59375],
+                "max": [0.5625, 0.75, 1.0],
+                "enable": "query.is_connect(3)"
+              },
+              {
+                "min": [0.0, 0.25, 0.4375],
+                "max": [0.40625, 0.75, 0.5625],
+                "enable": "query.is_connect(4)"
+              },
+              {
+                "min": [0.59375, 0.25, 0.4375],
+                "max": [1.0, 0.75, 0.5625],
+                "enable": "query.is_connect(5)"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('enderio:content') == 1",
+        "components": {
+          "minecraft:loot": "loot_tables/blocks/conduit_bundle.json",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "enderio:conduit_bundle",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('enderio:content') == 2",
+        "components": {
+          "minecraft:loot": "loot_tables/blocks/energy_conduit.json",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "enderio:energy_conduit",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('enderio:content') == 4",
+        "components": {
+          "minecraft:loot": "loot_tables/blocks/ender_energy_conduit.json",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "enderio:ender_energy_conduit",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('enderio:content') == 5",
+        "components": {
+          "minecraft:loot": "loot_tables/blocks/item_and_energy_conduit.json",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "enderio:conduit_empty",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:geometry": {
+            "identifier": "geometry.enderio.conduit_empty"
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('enderio:content') == 6",
+        "components": {
+          "minecraft:loot": "loot_tables/blocks/item_and_enhanced_energy_conduit.json",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "enderio:conduit_empty",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:geometry": {
+            "identifier": "geometry.enderio.conduit_empty"
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('enderio:content') == 7",
+        "components": {
+          "minecraft:loot": "loot_tables/blocks/item_and_ender_energy_conduit.json",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "enderio:conduit_empty",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:geometry": {
+            "identifier": "geometry.enderio.conduit_empty"
+          }
+        }
+      }
+    ]
+  }
+}

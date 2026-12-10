@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:vibrant_alloy_ingot"
+    },
+    "components": {
+      "minecraft:icon": "enderio_vibrant_alloy_ingot"
+    }
+  }
+}

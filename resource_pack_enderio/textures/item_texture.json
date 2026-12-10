@@ -25,6 +25,72 @@
     },
     "enderio_void_vial": {
       "textures": "textures/items/void_vial"
+    },
+    "enderio_double_layer_capacitor": {
+      "textures": "textures/items/double_layer_capacitor"
+    },
+    "enderio_octadic_capacitor": {
+      "textures": "textures/items/octadic_capacitor"
+    },
+    "enderio_conductive_alloy_ingot": {
+      "textures": "textures/items/conductive_alloy_ingot"
+    },
+    "enderio_dark_steel_ingot": {
+      "textures": "textures/items/dark_steel_ingot"
+    },
+    "enderio_end_steel_ingot": {
+      "textures": "textures/items/end_steel_ingot"
+    },
+    "enderio_energetic_alloy_ingot": {
+      "textures": "textures/items/energetic_alloy_ingot"
+    },
+    "enderio_photovoltaic_composite": {
+      "textures": "textures/items/photovoltaic_composite"
+    },
+    "enderio_photovoltaic_plate": {
+      "textures": "textures/items/photovoltaic_plate"
+    },
+    "enderio_plant_matter_brown": {
+      "textures": "textures/items/plant_matter_brown"
+    },
+    "enderio_plant_matter_green": {
+      "textures": "textures/items/plant_matter_green"
+    },
+    "enderio_powdered_coal": {
+      "textures": "textures/items/powdered_coal"
+    },
+    "enderio_powdered_ender_pearl": {
+      "textures": "textures/items/powdered_ender_pearl"
+    },
+    "enderio_powdered_iron": {
+      "textures": "textures/items/powdered_iron"
+    },
+    "enderio_powdered_lapis_lazuli": {
+      "textures": "textures/items/powdered_lapis_lazuli"
+    },
+    "enderio_powdered_tin": {
+      "textures": "textures/items/powdered_tin"
+    },
+    "enderio_pulsating_alloy_ingot": {
+      "textures": "textures/items/pulsating_alloy_ingot"
+    },
+    "enderio_redstone_alloy_ingot": {
+      "textures": "textures/items/redstone_alloy_ingot"
+    },
+    "enderio_silicon": {
+      "textures": "textures/items/silicon"
+    },
+    "enderio_soularium_ingot": {
+      "textures": "textures/items/soularium_ingot"
+    },
+    "enderio_vibrant_alloy_ingot": {
+      "textures": "textures/items/vibrant_alloy_ingot"
+    },
+    "enderio_conduit_binder": {
+      "textures": "textures/items/conduit_binder"
+    },
+    "enderio_conduit_binder_composite": {
+      "textures": "textures/items/conduit_binder_composite"
     }
   }
 }

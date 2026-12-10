@@ -7,42 +7,13 @@ import unittest
 from unittest.mock import Mock, patch
 
 from pack_paths import BEHAVIOR, RESOURCES
-from server_fixture import BLOCK_ID, BlockEntityData, Engine, chunk_entry
+from server_fixture import BLOCK_ID, BlockEntityData, Engine, Storage, chunk_entry
 
 
 BLOCK = "enderio:stirling_generator"
 CAPACITOR = {"newItemName": "enderio:basic_capacitor", "count": 1}
 COAL = {"newItemName": "minecraft:coal", "count": 1}
 POSITION = (8, 64, 8)
-
-
-class Storage:
-    def __init__(self, capacity, max_receive, max_extract, data, key):
-        self.capacity, self.max_receive, self.max_extract = capacity, max_receive, max_extract
-        self.data, self.key = data, key
-
-    def get_energy_stored(self):
-        return min(self.capacity, self.data[self.key] or 0)
-
-    def get_max_energy_stored(self):
-        return self.capacity
-
-    def can_receive(self):
-        return self.max_receive > 0
-
-    def receive_energy(self, amount, simulate=False):
-        stored = self.get_energy_stored()
-        accepted = min(self.capacity - stored, self.max_receive, amount)
-        if not simulate and accepted:
-            self.data[self.key] = stored + accepted
-        return accepted
-
-    def extract_energy(self, amount, simulate=False):
-        remaining = self.get_energy_stored()
-        accepted = min(remaining, self.max_extract, amount)
-        if not simulate and accepted:
-            self.data[self.key] = remaining - accepted
-        return accepted
 
 
 class StirlingGeneratorTest(unittest.TestCase):
@@ -55,8 +26,8 @@ class StirlingGeneratorTest(unittest.TestCase):
         self.engine.create_storage = Storage
         self.server.events["LoadServerAddonScriptsAfter"]({})
         self.generator = self.server.stirling
-        self.engine.register_block.assert_called_once_with(BLOCK, self.generator.energy_port)
-        self.engine.register_block_capability.assert_called_once_with(BLOCK, "item", self.generator.fuel_port)
+        self.engine.register_block.assert_any_call(BLOCK, self.generator.energy_port)
+        self.engine.register_block_capability.assert_any_call(BLOCK, "item", self.generator.fuel_port)
         self.data = BlockEntityData()
         self.engine.block_entities[(0, POSITION)] = self.data
         original_get = self.engine.GetBlockNew
@@ -179,19 +150,20 @@ class StirlingGeneratorTest(unittest.TestCase):
 
     def test_capacitor_uses_the_same_native_one_item_action_in_both_layouts(self):
         ui = json.loads((RESOURCES / "ui/enderio_stirling.json").read_text())
-        slot = ui["slot"]
+        machine_ui = json.loads((RESOURCES / "ui/enderio_machine.json").read_text())
+        slot = machine_ui["slot"]
         for entry in slot["controls"]:
             control, = entry.values()
-            self.assertEqual(control["$button_ref"], "$stirling_slot_button")
+            self.assertEqual(control["$button_ref"], "$slot_button")
             self.assertEqual(control["collection_index"], "$slot")
         panel = next(entry["panel"]["controls"] for entry in ui["layout"]["controls"] if "panel" in entry)
         slots = {name: definition for child in panel for name, definition in child.items()
-                 if name.endswith("@enderio_stirling.slot")}
+                 if name.endswith("@enderio_machine.slot")}
         button = "capacitor_slot_button"
-        self.assertNotIn("$stirling_slot_button", slots["fuel@enderio_stirling.slot"])
-        self.assertEqual(slots["capacitor@enderio_stirling.slot"]["$stirling_slot_button"],
-                         "enderio_stirling." + button)
-        mappings = ui[button + "@common.container_slot_button_prototype"]["button_mappings"]
+        self.assertNotIn("$slot_button", slots["fuel@enderio_machine.slot"])
+        self.assertEqual(slots["capacitor@enderio_machine.slot"]["$slot_button"],
+                         "enderio_machine." + button)
+        mappings = machine_ui[button + "@common.container_slot_button_prototype"]["button_mappings"]
         actions = {entry.get("from_button_id"): entry["to_button_id"] for entry in mappings}
         for button_id in ("button.menu_select", "button.menu_secondary_select", "button.controller_select"):
             self.assertEqual(actions[button_id], "button.container_take_half_place_one")
@@ -311,7 +283,8 @@ class StirlingGeneratorTest(unittest.TestCase):
         self.assertEqual(components["netease:block_container"]["container_size"], 2)
         self.assertEqual(components["netease:block_container"]["screen_name"], "enderio_stirling.stirling_generator_screen")
         ui = json.loads((RESOURCES / "ui/enderio_stirling.json").read_text())
-        self.assertEqual(ui["slot"]["collection_name"], "netease_container")
+        machine_ui = json.loads((RESOURCES / "ui/enderio_machine.json").read_text())
+        self.assertEqual(machine_ui["slot"]["collection_name"], "netease_container")
         self.assertIn("stirling_generator_screen@common.inventory_screen_common", ui)
         panel = next(entry["panel"]["controls"] for entry in ui["layout"]["controls"] if "panel" in entry)
         controls = {key.split("@")[0] for child in panel for key in child}
@@ -368,8 +341,9 @@ class StirlingGeneratorTest(unittest.TestCase):
             label = io[face + "_direction@enderio_machine_io.direction_label"]
             self.assertNotEqual(button["offset"][0], label["offset"][0])
             self.assertEqual(label["offset"][1] - button["offset"][1], 3)
-        self.assertIn("redstone_overlay@enderio_stirling.redstone_overlay", layout)
-        overlay = ui["redstone_overlay"]
+        self.assertIn("redstone_overlay@enderio_machine.redstone_overlay", layout)
+        machine_ui = json.loads((RESOURCES / "ui/enderio_machine.json").read_text())
+        overlay = machine_ui["redstone_overlay"]
         self.assertGreater(overlay["layer"], layout["flying_item_renderer@common.flying_item_renderer"]["layer"])
         choices = shared["redstone_choices"]
         self.assertLess(overlay["layer"] + choices["layer"] + 10, tooltip["layer"])
@@ -384,8 +358,8 @@ class StirlingGeneratorTest(unittest.TestCase):
         self.assertIn({"requires": "$pocket_screen", "$screen_content": "enderio_stirling.pocket_layout",
                        "$use_custom_pocket_toast": True}, screen["variables"])
         self.assertEqual(ui["pocket_layout@enderio_stirling.layout"], {"$port_pocket": True})
-        self.assertEqual(panel["close_tab@enderio_stirling.close_tab"], {})
-        tab = ui["close_tab@enderio_common.icon"]
+        self.assertEqual(panel["close_tab@enderio_machine.close_tab"], {})
+        tab = machine_ui["close_tab@enderio_common.icon"]
         self.assertEqual(tab["texture"], "textures/ui/toolbar_background")
         self.assertEqual(tab["anchor_from"], "top_right")
         self.assertEqual(tab["anchor_to"], "top_right")

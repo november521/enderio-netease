@@ -1,5 +1,6 @@
 from collections import defaultdict
 
+from EnderIOScripts.conduits.layout import EXTRA_FIELDS
 from EnderIOScripts.conduits.item_config import CHANNELS
 from EnderIOScripts.conduits.ports import FACES
 
@@ -7,9 +8,9 @@ from EnderIOScripts.conduits.ports import FACES
 APPEARANCE_EVENT = "ConduitPortAppearance"
 INTEREST_EVENT = "ConduitPortInterest"
 # The order is also the wire format used by chunk appearance rows.
-PORT_RENDER_FIELDS = ("ports", "insert_colors", "extract_colors", "arms")
+PORT_RENDER_FIELDS = ("ports", "insert_colors", "extract_colors", "arms") + EXTRA_FIELDS
 PORT_RENDER_VARIABLES = tuple("variable.enderio_" + name for name in PORT_RENDER_FIELDS)
-PORT_VARIABLE, INSERT_COLOR_VARIABLE, EXTRACT_COLOR_VARIABLE, ARMS_VARIABLE = PORT_RENDER_VARIABLES
+PORT_VARIABLE, INSERT_COLOR_VARIABLE, EXTRACT_COLOR_VARIABLE, ARMS_VARIABLE = PORT_RENDER_VARIABLES[:4]
 PORT_ACTOR_QUERIES = tuple(name.replace("variable.", "query.mod.") for name in PORT_RENDER_VARIABLES)
 PORT_ACTOR_ID = "enderio:conduit_port_visual"
 EMPTY_APPEARANCE = (0, 0, 0, 0)
@@ -31,7 +32,7 @@ def encode_channels(channels):
 
 
 def appearance_row(position, appearance):
-    if appearance[3]:
+    if len(appearance) > 4 or appearance[3]:
         return list(position) + list(appearance)
     return list(position) + list(appearance[:3] if any(appearance[1:3]) else appearance[:1])
 
@@ -48,13 +49,16 @@ class PortViews(object):
         self.subscriptions = defaultdict(set)
         self.reported_port = False
 
-    def publish(self, dimension, position, mask, insert_colors=0, extract_colors=0, arms=0):
+    def publish(self, dimension, position, mask, insert_colors=0, extract_colors=0, arms=0,
+                energy_ports=0, energy_arms=0, tier=0, has_item=0):
         chunk = chunk_key(dimension, position)
         appearance = (mask, insert_colors, extract_colors, arms)
+        if tier:
+            appearance += (energy_ports, energy_arms, tier, int(bool(has_item)))
         current = self.chunks.get(chunk, {}).get(position, EMPTY_APPEARANCE)
         if appearance == current:
             return
-        if mask or arms:
+        if mask or arms or tier:
             self.chunks[chunk][position] = appearance
             if mask and not self.reported_port:
                 self.reported_port = True

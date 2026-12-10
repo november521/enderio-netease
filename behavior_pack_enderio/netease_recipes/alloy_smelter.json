@@ -1,0 +1,37 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_alloy_smelter"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "GFG",
+      "FVF",
+      "IOI"
+    ],
+    "key": {
+      "F": {
+        "item": "minecraft:furnace"
+      },
+      "G": {
+        "tag": "c:gears/iron"
+      },
+      "I": {
+        "tag": "c:ingots/iron"
+      },
+      "O": {
+        "tag": "c:obsidians"
+      },
+      "V": {
+        "item": "enderio:void_chassis"
+      }
+    },
+    "result": {
+      "item": "enderio:alloy_smelter",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:powdered_ender_pearl"
+    },
+    "components": {
+      "minecraft:icon": "enderio_powdered_ender_pearl"
+    }
+  }
+}

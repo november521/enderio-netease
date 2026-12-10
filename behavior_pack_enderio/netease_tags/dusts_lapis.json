@@ -1,0 +1,7 @@
+{
+  "type": "item",
+  "identifier": "c:dusts/lapis",
+  "items": [
+    "enderio:powdered_lapis_lazuli"
+  ]
+}

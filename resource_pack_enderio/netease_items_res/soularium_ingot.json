@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:soularium_ingot"
+    },
+    "components": {
+      "minecraft:icon": "enderio_soularium_ingot"
+    }
+  }
+}

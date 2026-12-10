@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_double_layer_capacitor"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " I ",
+      "CDC",
+      " I "
+    ],
+    "key": {
+      "C": {
+        "item": "enderio:basic_capacitor"
+      },
+      "D": {
+        "tag": "c:dusts/coal"
+      },
+      "I": {
+        "tag": "c:ingots/energetic_alloy"
+      }
+    },
+    "result": {
+      "item": "enderio:double_layer_capacitor",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:dark_steel_ingot"
+    },
+    "components": {
+      "minecraft:icon": "enderio_dark_steel_ingot"
+    }
+  }
+}

@@ -2,27 +2,12 @@ from EnderIOScripts.item_stack import item_name
 from EnderIOScripts.stirling import CAPACITOR_SLOT, FUEL_SLOT
 from EnderIOScripts.stirling.fuel import burn_ticks
 from EnderIOScripts.stirling.machine import has_capacitor
+from EnderIOScripts.machines.inventory import NativeInventory, stack_identity
 
 
-class Inventory(object):
-    def __init__(self, items, dimension, position):
-        self.items = items
-        self.dimension = dimension
-        self.position = position
-
-    def read(self, slot):
-        stack = self.items.GetContainerItem(self.position, slot, self.dimension, True)
-        return stack if stack and stack.get("count", 0) > 0 and item_name(stack) != "minecraft:air" else None
-
-    def write(self, slot, stack):
-        return self.items.SpawnItemToContainer(stack or {}, slot, self.position, self.dimension)
-
+class Inventory(NativeInventory):
     def consume_fuel(self, stack):
         return self.write(FUEL_SLOT, dict(stack, count=stack["count"] - 1))
-
-    def limit(self, stack):
-        info = self.items.GetItemBasicInfo(item_name(stack), stack.get("newAuxValue", stack.get("auxValue", 0))) or {}
-        return info.get("maxStackSize", 64)
 
 
 class FuelPort(object):
@@ -60,12 +45,6 @@ class FuelPort(object):
             return stack
         remainder = stack["count"] - accepted
         return dict(stack, count=remainder) if remainder else None
-
-
-def stack_identity(stack):
-    return (item_name(stack), stack.get("newAuxValue", stack.get("auxValue", 0)),
-            stack.get("userData") or {}, stack.get("extraId") or "",
-            stack.get("customTips") or "", stack.get("enchantData") or [])
 
 
 def accepts(slot, stack):

@@ -1,0 +1,166 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:alloy_smelter",
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ]
+        }
+      },
+      "category": "enderio",
+      "base_block": "netease_container",
+      "states": {
+        "enderio:active": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.enderio.machine_cube"
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "enderio:machine_side",
+          "render_method": "opaque"
+        },
+        "top": {
+          "texture": "enderio:machine_top",
+          "render_method": "opaque"
+        },
+        "bottom": {
+          "texture": "enderio:machine_bottom",
+          "render_method": "opaque"
+        },
+        "front": {
+          "texture": "enderio:alloy_smelter_front",
+          "render_method": "opaque"
+        },
+        "back": {
+          "texture": "enderio:machine_back",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:item_visual": {
+        "geometry": "geometry.enderio.machine_cube",
+        "material_instances": {
+          "*": {
+            "texture": "enderio:machine_side",
+            "render_method": "opaque"
+          },
+          "top": {
+            "texture": "enderio:machine_top",
+            "render_method": "opaque"
+          },
+          "bottom": {
+            "texture": "enderio:machine_bottom",
+            "render_method": "opaque"
+          },
+          "front": {
+            "texture": "enderio:alloy_smelter_front",
+            "render_method": "opaque"
+          },
+          "back": {
+            "texture": "enderio:machine_back",
+            "render_method": "opaque"
+          }
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 8
+      },
+      "minecraft:loot": "loot_tables/blocks/alloy_smelter.json",
+      "netease:block_entity": {
+        "tick": true,
+        "movable": false
+      },
+      "netease:listen_block_remove": {
+        "value": true
+      },
+      "netease:redstone": {
+        "type": "consumer"
+      },
+      "netease:block_container": {
+        "screen_name": "enderio_alloy.alloy_smelter_screen",
+        "custom_description": "EnderIO Alloy Smelter",
+        "container_size": 5,
+        "hopper": {
+          "input": false,
+          "output": false
+        }
+      }
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('enderio:active')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "enderio:machine_side",
+              "render_method": "opaque"
+            },
+            "top": {
+              "texture": "enderio:machine_top",
+              "render_method": "opaque"
+            },
+            "bottom": {
+              "texture": "enderio:machine_bottom",
+              "render_method": "opaque"
+            },
+            "front": {
+              "texture": "enderio:alloy_smelter_front_active",
+              "render_method": "opaque"
+            },
+            "back": {
+              "texture": "enderio:machine_back",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

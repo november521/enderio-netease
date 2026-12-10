@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 import mod.client.extraClientApi as clientApi
 
+from EnderIOScripts.alloy import BLOCK as ALLOY_BLOCK, EFFECT as ALLOY_EFFECT
+from EnderIOScripts.alloy.client import AlloyView
 from EnderIOScripts.conduits import PORT_SCREEN
 from EnderIOScripts.conduits.client.display import PortDisplay
 from EnderIOScripts.conduits.client.screen import ConduitPortScreen
@@ -29,8 +31,9 @@ class EnderIOClient(ClientSystem):
         self.engine = (clientApi.GetEngineNamespace(), clientApi.GetEngineSystemName())
         self.display = PortDisplay(self, clientApi.GetEngineCompFactory(), clientApi.GetLevelId())
         self.stirling = StirlingView(self, NATIVE_ROOT)
-        self.machine_models = MachineModelDisplay(self, clientApi, (STIRLING_BLOCK,))
-        self.machine_views = {self.stirling.screen: self.stirling}
+        self.alloy = AlloyView(self, NATIVE_ROOT)
+        self.machine_models = MachineModelDisplay(self, clientApi, (STIRLING_BLOCK, ALLOY_BLOCK))
+        self.machine_views = {view.screen: view for view in (self.stirling, self.alloy)}
         self.preview_screens = []
         if clientApi.GetPlatform() == 0:
             manager = clientApi.GetNativeScreenManagerCls().instance()
@@ -49,10 +52,12 @@ class EnderIOClient(ClientSystem):
             ("GameRenderTickEvent", self, self.on_render_frame),
             ("PushScreenEvent", self, self.on_screen_pushed),
             ("PopScreenEvent", self, self.on_screen_popped),
-            ("PlayerTryPutCustomContainerItemClientEvent", self.stirling, self.stirling.on_put),
-            ("PlayerTryAddCustomContainerItemClientEvent", self.stirling, self.stirling.on_add),
+            ("PlayerTryPutCustomContainerItemClientEvent", self, self.on_machine_put),
+            ("PlayerTryAddCustomContainerItemClientEvent", self, self.on_machine_add),
             ("RightClickBeforeClientEvent", self.display, self.display.on_right_click),
             ("TapBeforeClientEvent", self.display, self.display.on_tap),
+            ("StartDestroyBlockClientEvent", self.display, self.display.on_touch_mine),
+            ("PlayerTryDestroyBlockClientEvent", self.display, self.display.on_touch_mine),
         )
         # The SDK looks up the handler by name on its registered receiver.
         for event, receiver, handler in self.listeners:
@@ -62,6 +67,7 @@ class EnderIOClient(ClientSystem):
         self.ListenForEvent("enderio", "server", MENU_STATE, self, self.on_machine_state)
         self.ListenForEvent("enderio", "server", MODEL_STATE, self.machine_models, self.machine_models.on_state)
         self.ListenForEvent("enderio", "server", STIRLING_EFFECT, self.stirling, self.stirling.on_effect)
+        self.ListenForEvent("enderio", "server", ALLOY_EFFECT, self.alloy, self.alloy.on_effect)
 
     def on_block_model_loaded(self, args):
         self.display.on_model_loaded(args)
@@ -116,6 +122,14 @@ class EnderIOClient(ClientSystem):
         if state is not None:
             self.NotifyToServer("ConduitPortAction", {"session": state["session"], "option": "close"})
 
+    def on_machine_put(self, args):
+        for view in self.machine_views.values():
+            view.on_put(args)
+
+    def on_machine_add(self, args):
+        for view in self.machine_views.values():
+            view.on_add(args)
+
     def on_machine_state(self, args):
         view = self.machine_views.get(args.get("screen"))
         if view is not None:
@@ -165,3 +179,4 @@ class EnderIOClient(ClientSystem):
         self.UnListenForEvent("enderio", "server", MENU_STATE, self, self.on_machine_state)
         self.UnListenForEvent("enderio", "server", MODEL_STATE, self.machine_models, self.machine_models.on_state)
         self.UnListenForEvent("enderio", "server", STIRLING_EFFECT, self.stirling, self.stirling.on_effect)
+        self.UnListenForEvent("enderio", "server", ALLOY_EFFECT, self.alloy, self.alloy.on_effect)

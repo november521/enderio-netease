@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "enderio:craft_photovoltaic_composite"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "tag": "c:dusts/lapis"
+      },
+      {
+        "tag": "c:dusts/coal"
+      },
+      {
+        "tag": "c:silicon"
+      }
+    ],
+    "result": {
+      "item": "enderio:photovoltaic_composite",
+      "count": 1
+    }
+  }
+}

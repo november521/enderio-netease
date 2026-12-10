@@ -1,5 +1,6 @@
 from EnderIOScripts.conduits import PORT_SCREEN
-from EnderIOScripts.conduits.bundle import BUNDLE_BLOCK_ID
+from EnderIOScripts.conduits.bundle import BUNDLE_BLOCKS
+from EnderIOScripts.conduits.energy import energy_config, energy_config_change
 from EnderIOScripts.conduits.inventory import (
     FILTER_SLOT_FIELDS, FIRST_SAMPLE_SLOT, INVENTORY_ACTIONS, PORT_COLLECTION, PORT_TITLE, PortInventory,
 )
@@ -13,6 +14,7 @@ class PortMenu(object):
         self.server = server
         self.network = network
         self.sessions = {}
+        self.selected = {}
         self.native_ready = set()
         self.pending_slots = {}
         self.serial = 0
@@ -30,37 +32,64 @@ class PortMenu(object):
             return
         item = args.get("itemDict") or {}
         holding_item = item.get("newItemName", item.get("itemName", "minecraft:air")) != "minecraft:air"
-        if holding_item and block == BUNDLE_BLOCK_ID:
+        if holding_item and block in BUNDLE_BLOCKS:
             # The nearest-side shortcut is for empty-hand access to hidden ports.
             return
         player = args["playerId"]
         dimension = args["dimensionId"]
         position = (args["x"], args["y"], args["z"])
-        if block != BUNDLE_BLOCK_ID:
+        if block not in BUNDLE_BLOCKS:
             if not is_plate_hit(face, point):
                 return
             position, face = adjacent(position, face), face ^ 1
-            sides = self.network.read_item_sides(dimension, position)
-            if sides is None or not port_mode(sides, face):
-                return
         else:
-            sides = self.network.read_item_sides(dimension, position)
-            if sides is None:
-                return
-            candidates = [side for side in range(len(FACES)) if self.server.item_port(
-                dimension, adjacent(position, side), side ^ 1) is not None]
+            candidates = [side for side in range(len(FACES)) if self.parts_at(dimension, position, side)]
             if not candidates:
                 return
             face = choose_port(candidates, face, point)
 
-        if not self.can_edit(player, dimension, position, face):
-            return
         if holding_item and self.server.factory.CreatePlayer(player).isSneaking():
             return
-        if self.open(player, dimension, position, face, sides):
+        if self.open_face(player, dimension, position, face, visible_only=block not in BUNDLE_BLOCKS):
             args["cancel"] = True
 
-    def open(self, player, dimension, position, face, sides):
+    def parts_at(self, dimension, position, face):
+        neighbor = adjacent(position, face)
+        parts = []
+        if (self.network.read_item_sides(dimension, position) is not None
+                and self.server.item_port(dimension, neighbor, face ^ 1) is not None):
+            parts.append("item")
+        if (self.network.energy_tier(dimension, position)
+                and self.server.energy_port(dimension, neighbor, face ^ 1) is not None):
+            parts.append("energy")
+        return parts
+
+    def sides_for(self, part, dimension, position):
+        if part == "energy":
+            return self.network.read_energy_sides(dimension, position)
+        return self.network.read_item_sides(dimension, position)
+
+    def open_face(self, player, dimension, position, face, requested=None, visible_only=False):
+        if not self.in_reach(player, dimension, position):
+            return False
+        parts = self.parts_at(dimension, position, face)
+        for part in parts:
+            if requested is not None and part != requested:
+                continue
+            sides = self.sides_for(part, dimension, position)
+            if sides is None:
+                continue
+            if visible_only:
+                if part == "item" and not port_mode(sides, face):
+                    continue
+                if part == "energy":
+                    config = energy_config(sides.get(FACES[face], {}))
+                    if not (config["insert"] or config["extract"]):
+                        continue
+            return self.open(player, dimension, position, face, sides, part)
+        return False
+
+    def open(self, player, dimension, position, face, sides, part="item"):
         port = (dimension, position, face)
         previous = self.sessions.get(player)
         if previous is not None and previous[1:] == port:
@@ -74,6 +103,7 @@ class PortMenu(object):
             return False
         self.serial += 1
         self.sessions[player] = (self.serial, dimension, position, face)
+        self.selected[player] = part
         self.server.game.AddTimer(5, self.expire_open, player, self.serial)
         self.send_state(player, sides, open_screen=True)
         return True
@@ -83,7 +113,7 @@ class PortMenu(object):
         if session is not None and session[0] == serial and player not in self.native_ready:
             self.close(player)
 
-    def can_edit(self, player, dimension, position, face):
+    def in_reach(self, player, dimension, position):
         factory = self.server.factory
         if factory.CreateDimension(player).GetPlayerDimensionId() != dimension:
             return False
@@ -91,13 +121,21 @@ class PortMenu(object):
         if not feet or sum((value - block - 0.5) ** 2 for value, block in zip(feet, position)) > 64:
             return False
         abilities = factory.CreatePlayer(player).GetPlayerAbilities() or {}
-        return abilities.get("opencontainers", False) and self.server.item_port(
-            dimension, adjacent(position, face), face ^ 1) is not None
+        return abilities.get("opencontainers", False)
+
+    def can_edit(self, player, dimension, position, face):
+        return (self.in_reach(player, dimension, position)
+                and self.selected.get(player, "item") in self.parts_at(dimension, position, face))
 
     def send_state(self, player, sides, open_screen=False, request_id=None, rejected=False):
-        serial, _, _, face = self.sessions[player]
+        serial, dimension, position, face = self.sessions[player]
+        part = self.selected[player]
         saved = sides.get(FACES[face], {})
         state = read_item_config(saved)
+        if part == "energy":
+            state.update(energy_config(saved))
+        state.update(part=part, parts=self.parts_at(dimension, position, face),
+                     energy_tier=self.network.energy_tier(dimension, position))
         state["filters"] = {field: filter_settings(saved.get(field)) for field in FILTER_FIELDS}
         editor = self.inventory.editors.get(player)
         if editor is not None and state["filters"].get(editor) is None:
@@ -124,13 +162,14 @@ class PortMenu(object):
             self.clear_session(player)
             return
         _, dimension, position, face = session
-        sides = self.network.read_item_sides(dimension, position)
+        part = self.selected[player]
+        sides = self.sides_for(part, dimension, position)
         if sides is None or not self.can_edit(player, dimension, position, face):
             self.close(player)
             return
         if option == "ready":
             if player not in self.native_ready:
-                if self.inventory.load_slots(player, sides.get(FACES[face], {})):
+                if part == "energy" or self.inventory.load_slots(player, sides.get(FACES[face], {})):
                     self.native_ready.add(player)
                 else:
                     self.close(player)
@@ -139,6 +178,40 @@ class PortMenu(object):
         if type(request_id) is not int or request_id <= 0:
             request_id = None
         value = args.get("value", args.get("enabled"))
+        if args.get("part", part) != part:
+            return
+        if option == "select_part":
+            if player not in self.native_ready or value not in self.parts_at(dimension, position, face) or value == part:
+                return
+            next_sides = self.sides_for(value, dimension, position)
+            if next_sides is None:
+                return
+            if part == "item":
+                pending = self.pending_slots.pop(player, ())
+                if pending and self.inventory.save_slots(player, dimension, position, face, sides, pending) is None:
+                    self.close(player)
+                    return
+                self.inventory.editors.pop(player, None)
+                if not self.inventory.clear_slots(player):
+                    self.close(player)
+                    return
+            elif not self.inventory.load_slots(player, next_sides.get(FACES[face], {})):
+                self.close(player)
+                return
+            self.selected[player] = value
+            self.send_state(player, next_sides, request_id=request_id)
+            return
+        if part == "energy":
+            config = energy_config(sides.get(FACES[face], {}))
+            change = energy_config_change(config, option, value)
+            if change is not None:
+                field, updated = change
+                sides = self.network.set_energy_port_field(dimension, position, face, field, updated)
+                if sides is None:
+                    self.close(player)
+                    return
+            self.send_state(player, sides, request_id=request_id, rejected=change is None)
+            return
         if option in INVENTORY_ACTIONS:
             if player not in self.native_ready:
                 self.send_state(player, sides, request_id=request_id, rejected=True)
@@ -207,7 +280,7 @@ class PortMenu(object):
         if target is None or args.get("cancel"):
             return
         player, slot = target
-        if player not in self.native_ready:
+        if player not in self.native_ready or self.selected.get(player) != "item":
             args["cancel"] = True
             return
         session = self.sessions[player]
@@ -242,7 +315,7 @@ class PortMenu(object):
         if target is None:
             return
         player, slot = target
-        if player in self.native_ready and slot in FILTER_SLOT_FIELDS:
+        if player in self.native_ready and self.selected.get(player) == "item" and slot in FILTER_SLOT_FIELDS:
             self.sync_slots(player, self.sessions[player], (slot,))
 
     def finish_slot_changes(self, player, serial):
@@ -268,11 +341,7 @@ class PortMenu(object):
             return
         position = tuple(position)
         dimension = self.server.factory.CreateDimension(player).GetPlayerDimensionId()
-        if not self.can_edit(player, dimension, position, face):
-            return
-        sides = self.network.read_item_sides(dimension, position)
-        if sides is not None and port_mode(sides, face):
-            self.open(player, dimension, position, face, sides)
+        self.open_face(player, dimension, position, face, args.get("part"), visible_only=True)
 
     def close(self, player, dropped_filters=None):
         session = self.clear_session(player, dropped_filters=dropped_filters)
@@ -295,7 +364,8 @@ class PortMenu(object):
 
     def clear_session(self, player, player_available=True, dropped_filters=None):
         session = self.sessions.pop(player, None)
-        had_slots = player in self.native_ready
+        had_slots = player in self.native_ready and self.selected.get(player) == "item"
+        self.selected.pop(player, None)
         self.native_ready.discard(player)
         pending = self.pending_slots.pop(player, ())
         self.inventory.editors.pop(player, None)

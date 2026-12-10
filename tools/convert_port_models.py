@@ -223,6 +223,8 @@ def main(upstream):
         "bones": overlay,
     }
     geometry_models = [model, arm_model] + arrow_geometries
+    from build_bundle_lanes import add_lanes
+    add_lanes(upstream, RESOURCE, geometry_models, geometry_ids, texture_ids, controller_links, controllers)
     write(RESOURCE / "models/entity/conduit_ports.geo.json", {
         "format_version": "1.21.0", "minecraft:geometry": geometry_models,
     })
@@ -253,6 +255,7 @@ def main(upstream):
     core_controller = "controller.render.enderio.conduit_preview_core"
     controllers[core_controller] = {
         "geometry": "Geometry.core", "materials": [{"*": "Material.default"}], "textures": ["Texture.arm_frame_00"],
+        "part_visibility": [{"core": "variable.enderio_tier == 0.0"}],
     }
     actor["render_controllers"].append({core_controller: "variable.enderio_preview"})
     write(RESOURCE / "entity/conduit_port_visual.entity.json", {

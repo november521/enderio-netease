@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:photovoltaic_plate"
+    },
+    "components": {
+      "minecraft:icon": "enderio_photovoltaic_plate"
+    }
+  }
+}
