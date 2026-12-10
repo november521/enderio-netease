@@ -1,0 +1,14 @@
+{
+  "type": "item",
+  "identifier": "c:nuggets",
+  "items": [
+    "#c:nuggets/conductive_alloy",
+    "#c:nuggets/energetic_alloy",
+    "#c:nuggets/vibrant_alloy",
+    "#c:nuggets/redstone_alloy",
+    "#c:nuggets/pulsating_alloy",
+    "#c:nuggets/dark_steel",
+    "#c:nuggets/soularium",
+    "#c:nuggets/end_steel"
+  ]
+}

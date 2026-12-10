@@ -68,5 +68,39 @@
       1
     ],
     "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/end_steel_block_frames",
+    "atlas_tile": "enderio:end_steel_block",
+    "ticks_per_frame": 2,
+    "frames": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      5,
+      4,
+      3,
+      2,
+      1
+    ],
+    "blend_frames": false
   }
 ]

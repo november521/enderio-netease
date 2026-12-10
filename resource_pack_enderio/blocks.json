@@ -75,5 +75,13 @@
       "identifier": "enderio:conduit_ports",
       "hand_model_use_client_entity": false
     }
-  }
+  },
+  "enderio:conductive_alloy_block": {"sound": "metal"},
+  "enderio:energetic_alloy_block": {"sound": "metal"},
+  "enderio:vibrant_alloy_block": {"sound": "metal"},
+  "enderio:redstone_alloy_block": {"sound": "metal"},
+  "enderio:pulsating_alloy_block": {"sound": "metal"},
+  "enderio:dark_steel_block": {"sound": "metal"},
+  "enderio:soularium_block": {"sound": "metal"},
+  "enderio:end_steel_block": {"sound": "metal"}
 }

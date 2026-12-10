@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "enderio:craft_pulsating_alloy_ingot_to_nuggets"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "enderio:pulsating_alloy_ingot"
+      }
+    ],
+    "result": {
+      "item": "enderio:pulsating_alloy_nugget",
+      "count": 9
+    }
+  }
+}
