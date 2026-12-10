@@ -1,0 +1,7 @@
+{
+  "type": "item",
+  "identifier": "c:nuggets/conductive_alloy",
+  "items": [
+    "enderio:conductive_alloy_nugget"
+  ]
+}

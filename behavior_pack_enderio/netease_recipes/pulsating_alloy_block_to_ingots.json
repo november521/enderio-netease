@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "enderio:craft_pulsating_alloy_block_to_ingots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "enderio:pulsating_alloy_block"
+      }
+    ],
+    "result": {
+      "item": "enderio:pulsating_alloy_ingot",
+      "count": 9
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:end_steel_nugget"
+    },
+    "components": {
+      "minecraft:icon": "enderio_end_steel_nugget"
+    }
+  }
+}

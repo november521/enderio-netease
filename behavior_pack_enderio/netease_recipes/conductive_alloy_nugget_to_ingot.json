@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_conductive_alloy_nugget_to_ingot"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "NNN",
+      "NNN",
+      "NNN"
+    ],
+    "key": {
+      "N": {
+        "item": "enderio:conductive_alloy_nugget"
+      }
+    },
+    "result": {
+      "item": "enderio:conductive_alloy_ingot",
+      "count": 1
+    }
+  }
+}

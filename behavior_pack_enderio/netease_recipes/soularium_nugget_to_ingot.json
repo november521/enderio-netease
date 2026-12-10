@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_soularium_nugget_to_ingot"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "NNN",
+      "NNN",
+      "NNN"
+    ],
+    "key": {
+      "N": {
+        "item": "enderio:soularium_nugget"
+      }
+    },
+    "result": {
+      "item": "enderio:soularium_ingot",
+      "count": 1
+    }
+  }
+}

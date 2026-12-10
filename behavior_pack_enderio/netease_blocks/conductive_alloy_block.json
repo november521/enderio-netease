@@ -1,0 +1,41 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:conductive_alloy_block",
+      "category": "enderio"
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.enderio.alloy_storage_block"
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "enderio:conductive_alloy_block",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:item_visual": {
+        "geometry": "geometry.enderio.alloy_storage_block",
+        "material_instances": {
+          "*": {
+            "texture": "enderio:conductive_alloy_block",
+            "render_method": "opaque"
+          }
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 5.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6.0
+      },
+      "netease:tier": {
+        "digger": "pickaxe",
+        "destroy_special": true,
+        "level": 1
+      },
+      "minecraft:loot": "loot_tables/blocks/conductive_alloy_block.json"
+    }
+  }
+}
