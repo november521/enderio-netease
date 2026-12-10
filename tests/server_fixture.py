@@ -15,6 +15,35 @@ class BlockEntityData(dict):
         return None
 
 
+class Storage:
+    def __init__(self, capacity, max_receive, max_extract, data, key):
+        self.capacity, self.max_receive, self.max_extract = capacity, max_receive, max_extract
+        self.data, self.key = data, key
+
+    def get_energy_stored(self):
+        return min(self.capacity, self.data[self.key] or 0)
+
+    def get_max_energy_stored(self):
+        return self.capacity
+
+    def can_receive(self):
+        return self.max_receive > 0
+
+    def receive_energy(self, amount, simulate=False):
+        stored = self.get_energy_stored()
+        accepted = min(self.capacity - stored, self.max_receive, amount)
+        if not simulate and accepted:
+            self.data[self.key] = stored + accepted
+        return accepted
+
+    def extract_energy(self, amount, simulate=False):
+        remaining = self.get_energy_stored()
+        accepted = min(remaining, self.max_extract, amount)
+        if not simulate and accepted:
+            self.data[self.key] = remaining - accepted
+        return accepted
+
+
 class ServerSystem:
     def __init__(self, namespace, system_name):
         self.events = {}
@@ -64,6 +93,9 @@ class Engine:
         x, _, z = position
         return (dimension, x // 16, z // 16) not in self.unloaded
 
+    def GetBlockStates(self, position, dimension):
+        return {}
+
     def GetStrength(self, position, dimension):
         return self.redstone_strength.get((dimension, position), 0)
 
@@ -112,6 +144,9 @@ class Engine:
         if sided_ports is not None:
             return sided_ports.get(face)
         return self.containers.get((dimension, position))
+
+    def get_block_energy(self, dimension, position, face):
+        return None
 
     def load_server(self):
         api = ModuleType("mod.server.extraServerApi")

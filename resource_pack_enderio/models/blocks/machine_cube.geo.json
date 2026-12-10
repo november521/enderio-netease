@@ -3,7 +3,7 @@
   "minecraft:geometry": [
     {
       "description": {
-        "identifier": "geometry.enderio.stirling_generator",
+        "identifier": "geometry.enderio.machine_cube",
         "texture_width": 16,
         "texture_height": 16
       },

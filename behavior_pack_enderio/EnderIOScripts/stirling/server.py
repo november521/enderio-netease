@@ -1,11 +1,8 @@
-import random
-
-import mod.server.extraServerApi as serverApi
-
-from EnderIOScripts.block_faces import FACES, OFFSETS, adjacent
+from EnderIOScripts.block_faces import FACES, adjacent
 from EnderIOScripts import redstone_control
 from EnderIOScripts.item_stack import stack_count
 from EnderIOScripts.machines.io_config import IOConfig, can_connect, can_input, can_pull, mode_at
+from EnderIOScripts.machines.native import NativeMachine
 from EnderIOScripts.stirling import BLOCK, CAPACITOR_SLOT, COLLECTION, EFFECT, FUEL_SLOT, SCREEN
 from EnderIOScripts.stirling.inventory import FuelPort, Inventory, accepts
 from EnderIOScripts.stirling.machine import (
@@ -14,27 +11,19 @@ from EnderIOScripts.stirling.machine import (
 )
 
 
-class StirlingGenerator(object):
+class StirlingGenerator(NativeMachine):
+    block = BLOCK
+    collection = COLLECTION
     screen = SCREEN
+    effect = EFFECT
+    particle_height = (0.0, 6.0 / 16)
     io_config = IOConfig(DATA_KEY)
-
-    def __init__(self, server):
-        self.server = server
-        self.items = None
-        self.block_states = None
-        self.clock = 0
-        self.audience = []
 
     def register(self):
         self.items = self.server.factory.CreateItem(self.server.level_id)
         self.block_states = self.server.factory.CreateBlockState(self.server.level_id)
         self.server.iml.register_block(BLOCK, self.energy_port)
         self.server.iml.register_block_capability(BLOCK, "item", self.fuel_port)
-
-    def data_at(self, dimension, position):
-        if self.server.block_at(dimension, position) == BLOCK:
-            return self.server.block_entities.GetBlockEntityData(dimension, position)
-        return None
 
     def inventory(self, dimension, position):
         return Inventory(self.items, dimension, position)
@@ -103,28 +92,6 @@ class StirlingGenerator(object):
         if not phase and active:
             self.emit(dimension, position, states)
 
-    def update(self):
-        self.clock += 1
-        if self.clock % 20 == 0 and self.items is not None:
-            factory = self.server.factory
-            self.audience = [(player, factory.CreateDimension(player).GetPlayerDimensionId(),
-                              factory.CreatePos(player).GetFootPos()) for player in serverApi.GetPlayerList()]
-
-    def emit(self, dimension, position, states):
-        audience = [player for player, dim, feet in self.audience if dim == dimension and feet
-                    and sum((value - block - 0.5) ** 2 for value, block in zip(feet, position)) < 256]
-        if not audience:
-            return
-        facing = states.get("minecraft:cardinal_direction", "north")
-        x, y, z = position
-        dx, _, dz = OFFSETS[FACES.index(facing)]
-        along = random.uniform(-0.3, 0.3)
-        point = (x + 0.5 - dx * 0.52 + along * abs(dz),
-                 y + random.random() * 6 / 16,
-                 z + 0.5 - dz * 0.52 + along * abs(dx))
-        for player in audience:
-            self.server.NotifyToClient(player, EFFECT, {"dimension": dimension, "pos": position, "particle": point})
-
     def push_energy(self, dimension, position, faces, data):
         receivers = []
         for face, name in enumerate(FACES):
@@ -169,17 +136,6 @@ class StirlingGenerator(object):
                         recovery.stash(location, source, face ^ 1, slot, rejected)
                     break
 
-    def on_use(self, args):
-        if args.get("blockName") != BLOCK or args.get("cancel") or self.items is None:
-            return
-        player = args["playerId"]
-        dimension = args["dimensionId"]
-        position = (args["x"], args["y"], args["z"])
-        player_info = self.server.factory.CreatePlayer(player)
-        if player_info.isSneaking() and (args.get("itemDict") or {}).get("count", 0):
-            return
-        self.server.machine_menus.open(self, player, dimension, position)
-
     def on_put(self, args):
         location = self.container_location(args)
         if location is None:
@@ -189,18 +145,6 @@ class StirlingGenerator(object):
         if (not accepts(slot, offered)
                 or (slot == CAPACITOR_SLOT and has_capacitor(offered) and self.inventory(*location).read(slot))):
             args["cancel"] = True
-
-    def container_location(self, args):
-        if self.items is None or args.get("collectionType") != COLLECTION:
-            return None
-        player = args.get("playerId")
-        position = (args.get("x"), args.get("y"), args.get("z"))
-        if player is None or None in position:
-            return None
-        dimension = self.server.factory.CreateDimension(player).GetPlayerDimensionId()
-        if self.server.block_at(dimension, position) == BLOCK:
-            return dimension, position
-        return None
 
     @staticmethod
     def on_menu_action(data, option, value):

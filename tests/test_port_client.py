@@ -531,6 +531,7 @@ class PortClientTest(unittest.TestCase):
 
         blocks = SimpleNamespace(SetBlockEntityMolangValue=set_molang)
         factory = SimpleNamespace(
+            CreateRecipe=lambda _: Mock(),
             CreateCamera=lambda _: camera, CreateGame=lambda _: game, CreateBlockInfo=lambda _: blocks,
             CreateItem=lambda _: SimpleNamespace(GetCarriedItem=lambda: player.held),
             CreatePlayer=lambda _: SimpleNamespace(isSneaking=lambda: player.sneaking),
@@ -585,7 +586,7 @@ class PortClientTest(unittest.TestCase):
         self.assertEqual(client.sent[-1], ("ConduitPortAction", {"option": "open", "position": [7, 64, 8], "face": 4}))
 
         request = client.sent[-1]
-        for item in ({"itemName": "minecraft:apple"}, {"newItemName": "minecraft:stone"}, {"newItemName": BLOCK_ID}):
+        for item in ({"itemName": "minecraft:apple"}, {"newItemName": "minecraft:stone"}):
             with self.subTest(item=item):
                 player.held = item
                 payload = {"cancel": False}
@@ -594,6 +595,16 @@ class PortClientTest(unittest.TestCase):
                 self.assertTrue(payload["cancel"])
                 self.assertEqual(client.sent[before:], [request])
 
+        # Conduit placement is resolved by the server, including installation
+        # into this bundle. The client must not open the end plate first.
+        for conduit in (BLOCK_ID, "enderio:energy_conduit"):
+            player.held = {"newItemName": conduit}
+            payload = {"cancel": False}
+            before = len(client.sent)
+            client.events["RightClickBeforeClientEvent"](payload)
+            self.assertFalse(payload["cancel"])
+            self.assertEqual(len(client.sent), before)
+        player.held = {"newItemName": "minecraft:stone"}
         player.sneaking = True
         payload = {"cancel": False}
         before = len(client.sent)
@@ -628,8 +639,11 @@ class PortClientTest(unittest.TestCase):
         client.events["MachineMenuState"](machine_reply)
         self.assertEqual(client.stirling.state, machine_reply)
 
-        api.GetNativeScreenManagerCls().instance().RegisterScreenProxy.assert_called_once_with(
-            client.stirling.screen, client_module.PREVIEW_PROXY)
+        registered = api.GetNativeScreenManagerCls().instance().RegisterScreenProxy.call_args_list
+        self.assertCountEqual([args.args for args in registered], [
+            (client.stirling.screen, client_module.PREVIEW_PROXY),
+            (client.alloy.screen, client_module.PREVIEW_PROXY),
+        ])
         self.assertNotIn("OnKeyPressInGame", client.events)
         with patch.object(client.stirling, "panel", Mock()) as panel:
             client.events["PushScreenEvent"]({"screenDef": client.stirling.screen})
@@ -782,4 +796,5 @@ class PortClientTest(unittest.TestCase):
         display.on_dimension_changed(dict(playerId="player", fromDimensionId=0, toDimensionId=1))
         self.assertEqual(client.DestroyClientEntity.call_count, 3)
         display.actors.shutdown()
-        self.assertEqual(level_queries.UnRegister.call_count, 4)
+        self.assertEqual([call.args[0] for call in level_queries.UnRegister.call_args_list],
+                         [call.args[0] for call in level_queries.Register.call_args_list])

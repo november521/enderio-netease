@@ -27,8 +27,6 @@ class StirlingClientTest(unittest.TestCase):
         view = stirling.StirlingView(client, "")
         view.panel = view.create_panel(node, view.root, view.request)
         node.GetBaseUIControl("/tooltip_layer").GetSize.return_value = (280, 210)
-        node.GetBaseUIControl("/redstone_overlay").GetGlobalPosition.return_value = (10, 8)
-        node.GetBaseUIControl("/redstone_overlay").GetSize.return_value = (276, 210)
         node.GetBaseUIControl("/redstone_overlay/picker").GetSize.return_value = (96, 30)
         for path, position, size in (("/redstone", (200, 50), (16, 16)), ("/status", (211, 95), (22, 22))):
             trigger = view.panel.get(path)
@@ -544,6 +542,9 @@ class StirlingClientTest(unittest.TestCase):
                 trigger = panel.get("/redstone")
                 overlay = panel.get_control("/redstone_overlay")
                 picker = panel.get_control("/redstone_overlay/picker")
+                viewport = panel.get_control("/tooltip_layer")
+                viewport.GetGlobalPosition.return_value = (10, 8)
+                viewport.GetSize.return_value = (276, 210)
                 self.tap_control(trigger)
                 overlay.SetVisible.assert_called_with(True)
                 self.assertEqual(view.system.sent, [])
@@ -567,7 +568,7 @@ class StirlingClientTest(unittest.TestCase):
                     "textures/ui/enderio/stirling/redstone_active_with_signal")
                 if panel.touch:
                     caption.assert_called_once_with("收到信号时工作", True)
-                overlay.GetSize.return_value = (225, 210)
+                viewport.GetSize.return_value = (225, 210)
                 self.tap_control(trigger)
                 picker.SetPosition.assert_called_with((127, 64))
                 self.tap_control(panel.get_control("/redstone_overlay/dismiss"))

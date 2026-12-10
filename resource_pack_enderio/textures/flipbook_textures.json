@@ -54,5 +54,19 @@
       1
     ],
     "blend_frames": false
+  },
+  {
+    "flipbook_texture": "textures/blocks/alloy_smelter_front_active_frames",
+    "atlas_tile": "enderio:alloy_smelter_front_active",
+    "ticks_per_frame": 2,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      2,
+      1
+    ],
+    "blend_frames": false
   }
 ]

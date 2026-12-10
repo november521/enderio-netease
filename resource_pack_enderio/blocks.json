@@ -1,9 +1,5 @@
 {
-  "format_version": [
-    1,
-    1,
-    0
-  ],
+  "format_version": [1, 1, 0],
   "enderio:conduit_bundle": {
     "textures": "enderio:conduit_bundle",
     "sound": "metal",
@@ -14,6 +10,13 @@
   },
   "enderio:void_chassis": {
     "sound": "metal"
+  },
+  "enderio:alloy_smelter": {
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:stirling_io_model",
+      "hand_model_use_client_entity": false
+    }
   },
   "enderio:stirling_generator": {
     "sound": "metal",
@@ -27,5 +30,50 @@
   },
   "enderio:reinforced_obsidian_block": {
     "sound": "stone"
+  },
+  "enderio:clear_glass": {
+    "sound": "glass"
+  },
+  "enderio:clear_glass_d": {
+    "sound": "glass"
+  },
+  "enderio:clear_glass_e": {
+    "sound": "glass"
+  },
+  "enderio:fused_quartz": {
+    "sound": "glass"
+  },
+  "enderio:fused_quartz_d": {
+    "sound": "glass"
+  },
+  "enderio:fused_quartz_e": {
+    "sound": "glass"
+  },
+  "enderio:industrial_insulation": {
+    "sound": "grass"
+  },
+  "enderio:energy_conduit": {
+    "textures": "enderio:energy_conduit",
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:conduit_ports",
+      "hand_model_use_client_entity": false
+    }
+  },
+  "enderio:enhanced_energy_conduit": {
+    "textures": "enderio:enhanced_energy_conduit",
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:conduit_ports",
+      "hand_model_use_client_entity": false
+    }
+  },
+  "enderio:ender_energy_conduit": {
+    "textures": "enderio:ender_energy_conduit",
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:conduit_ports",
+      "hand_model_use_client_entity": false
+    }
   }
 }

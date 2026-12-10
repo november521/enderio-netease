@@ -17,13 +17,11 @@
           true
         ]
       },
-      "menu_category": {
-        "category": "construction"
-      }
+      "category": "enderio"
     },
     "components": {
       "minecraft:geometry": {
-        "identifier": "geometry.enderio.stirling_generator"
+        "identifier": "geometry.enderio.machine_cube"
       },
       "minecraft:material_instances": {
         "*": {
@@ -55,7 +53,7 @@
       },
       "minecraft:loot": "loot_tables/blocks/stirling_generator.json",
       "minecraft:item_visual": {
-        "geometry": "geometry.enderio.stirling_generator",
+        "geometry": "geometry.enderio.machine_cube",
         "material_instances": {
           "*": {
             "texture": "enderio:machine_side",

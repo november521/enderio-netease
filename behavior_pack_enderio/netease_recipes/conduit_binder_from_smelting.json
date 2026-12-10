@@ -1,0 +1,17 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "enderio:conduit_binder_from_smelting"
+    },
+    "tags": [
+      "furnace",
+      "blast_furnace"
+    ],
+    "input": "enderio:conduit_binder_composite",
+    "output": {
+      "item": "enderio:conduit_binder",
+      "count": 2
+    }
+  }
+}

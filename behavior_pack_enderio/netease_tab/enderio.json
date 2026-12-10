@@ -1,0 +1,10 @@
+{
+  "category": [
+    {
+      "name": "enderio",
+      "labelText": "itemCategory.name.enderio",
+      "icon": "textures/items/creative_tab_icon",
+      "sort_by_identifier": true
+    }
+  ]
+}

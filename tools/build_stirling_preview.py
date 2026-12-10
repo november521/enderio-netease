@@ -14,9 +14,9 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def main():
-    block = read(ROOT / "behavior_pack_enderio/netease_blocks/stirling_generator.json")["minecraft:block"]
-    geometry = read(RESOURCE / "models/blocks/stirling_generator.geo.json")["minecraft:geometry"][0]
+def bake(machine, atlas_name):
+    block = read(ROOT / "behavior_pack_enderio/netease_blocks" / (machine + ".json"))["minecraft:block"]
+    geometry = read(RESOURCE / "models/blocks/machine_cube.geo.json")["minecraft:geometry"][0]
     terrain = read(RESOURCE / "textures/terrain_texture.json")["texture_data"]
     idle = block["components"]["minecraft:material_instances"]
     active = next(p["components"]["minecraft:material_instances"] for p in block["permutations"]
@@ -45,11 +45,14 @@ def main():
                 texture_height=atlas.height, visible_bounds_width=2, visible_bounds_height=2,
                 visible_bounds_offset=[0, 0.5, 0])
     geometry["bones"][0].update(name="body", pivot=[0, 8, 0])
-    atlas.save(RESOURCE / "textures/entity/stirling_io_body.png")
+    atlas.save(RESOURCE / "textures/entity" / (atlas_name + ".png"))
+    if machine != "stirling_generator":
+        return  # Both machines share the same cube, UV layout and preview animation.
     data = {"format_version": "1.12.0", "minecraft:geometry": [geometry]}
     (RESOURCE / "models/entity/stirling_io_body.geo.json").write_text(
         json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    bake("stirling_generator", "stirling_io_body")
+    bake("alloy_smelter", "alloy_io_body")

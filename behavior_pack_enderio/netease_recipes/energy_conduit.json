@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_energy_conduit"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "BBB",
+      "III",
+      "BBB"
+    ],
+    "key": {
+      "B": {
+        "item": "enderio:conduit_binder"
+      },
+      "I": {
+        "tag": "c:ingots/conductive_alloy"
+      }
+    },
+    "result": {
+      "item": "enderio:energy_conduit",
+      "count": 8
+    }
+  }
+}

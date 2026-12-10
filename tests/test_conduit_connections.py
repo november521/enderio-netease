@@ -102,7 +102,7 @@ class ConduitConnectionsTest(unittest.TestCase):
             self.assertEqual(self.server.conduits.pending_ports, {(0, center)})
             self.server.Update()
 
-    def test_single_state_arm_models_match_every_collision_box(self):
+    def test_single_lane_arm_models_match_native_connection_bounds(self):
         document = json.loads((RESOURCES / "models/blocks/conduit_bundle.geo.json").read_text())
         components = DEFINITION["components"]
         geometries = {geometry["description"]["identifier"]: geometry for geometry in document["minecraft:geometry"]}
@@ -110,9 +110,9 @@ class ConduitConnectionsTest(unittest.TestCase):
         blocks = json.loads((RESOURCES / "blocks.json").read_text())
         self.assertNotIn("netease_model", blocks[BLOCK_ID])
         self.assertFalse((RESOURCES / "models/netease_block/conduit_bundle_base.json").exists())
-        self.assertFalse(DEFINITION["description"].get("states"))
-        self.assertFalse(DEFINITION.get("permutations"))
-        self.assertEqual(components["netease:connection"]["blocks"], [BLOCK_ID])
+        self.assertEqual(DEFINITION["description"]["states"], {"enderio:content": list(range(8))})
+        self.assertEqual(components["netease:connection"]["blocks"], [
+            BLOCK_ID, "enderio:energy_conduit", "enderio:enhanced_energy_conduit", "enderio:ender_energy_conduit"])
         bounds = components["netease:aabb"]
         self.assertEqual(bounds["collision"], bounds["clip"])
         core, = world["bones"]
@@ -144,6 +144,7 @@ class ConduitConnectionsTest(unittest.TestCase):
             models = json.loads((RESOURCES / ("models/entity/" + stem + ".geo.json")).read_text())["minecraft:geometry"]
             bones = next(model["bones"] for model in models if model["description"]["identifier"] == description["geometry"]["arms"])
             self.assertEqual([bone["name"] for bone in bones], ["arm_" + face for face in FACES])
+            self.assertEqual(len(bones), 6)
             self.assertEqual(len(bounds["collision"]), len(bones) + 1)
             for face, (bone, box) in enumerate(zip(bones, bounds["collision"][1:])):
                 self.assertEqual(box["enable"], "query.is_connect({})".format(face))

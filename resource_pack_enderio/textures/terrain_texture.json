@@ -4,6 +4,7 @@
   "padding": 8,
   "num_mip_levels": 4,
   "texture_data": {
+    "enderio:conduit_empty": {"textures": "textures/blocks/conduit_empty"},
     "enderio:conduit_bundle": {
       "textures": "textures/blocks/conduit_bundle"
     },
@@ -25,6 +26,9 @@
     "enderio:stirling_generator_front": {
       "textures": "textures/blocks/stirling_generator_front"
     },
+    "enderio:alloy_smelter_front": {
+      "textures": "textures/blocks/alloy_smelter_front"
+    },
     "enderio:machine_top": {
       "textures": "textures/blocks/machine_top"
     },
@@ -36,6 +40,27 @@
     },
     "enderio:stirling_generator_front_active": {
       "textures": "textures/blocks/stirling_generator_front_active"
+    },
+    "enderio:alloy_smelter_front_active": {
+      "textures": "textures/blocks/alloy_smelter_front_active"
+    },
+    "enderio:clear_glass": {
+      "textures": "textures/blocks/clear_glass"
+    },
+    "enderio:fused_quartz": {
+      "textures": "textures/blocks/fused_quartz"
+    },
+    "enderio:industrial_insulation": {
+      "textures": "textures/blocks/industrial_insulation"
+    },
+    "enderio:energy_conduit": {
+      "textures": "textures/blocks/energy_conduit"
+    },
+    "enderio:enhanced_energy_conduit": {
+      "textures": "textures/blocks/enhanced_energy_conduit"
+    },
+    "enderio:ender_energy_conduit": {
+      "textures": "textures/blocks/ender_energy_conduit"
     }
   }
 }

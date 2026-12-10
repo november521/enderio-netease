@@ -1,6 +1,10 @@
 from collections import defaultdict, OrderedDict
+from copy import deepcopy
 
-from EnderIOScripts.conduits.bundle import BUNDLE_BLOCK_ID, BUNDLE_DATA_KEY, new_bundle
+from EnderIOScripts.conduits.bundle import BUNDLE_BLOCKS, BUNDLE_DATA_KEY, CONTENT_STATE, ENERGY_PARTS, energy_part, new_bundle
+from EnderIOScripts.conduits.bundle_interaction import BundleInteraction
+from EnderIOScripts.conduits.energy import EnergyNetwork, energy_config
+from EnderIOScripts.conduits.energy_connections import EnergyConnections
 from EnderIOScripts.conduits.item_config import CHANNEL_FIELDS, IO_FIELDS, read_item_config
 from EnderIOScripts.conduits.item_filter import FILTER_FIELDS
 from EnderIOScripts.conduits.item_routing import collect_endpoints, connected_bundles
@@ -19,9 +23,15 @@ PORT_PROBES_PER_CYCLE = 8
 class ConduitNetwork(object):
     def __init__(self, server):
         self.server = server
+        self.energy = EnergyNetwork(server)
+        self.parts = BundleInteraction(self)
+        self.energy_connections = EnergyConnections(self)
+        self.energy_endpoints = self.energy_connections.endpoints
         self.menu = PortMenu(server, self)
         self.views = PortViews(server)
         self.pending_ports = set()
+        self.pending_data = set()
+        self.changing_content = set()
         self.loaded_bundles = defaultdict(set)
         self.installed_filters = {}
         self.port_candidates = OrderedDict()
@@ -33,11 +43,36 @@ class ConduitNetwork(object):
         for (dimension, _, _), positions in self.loaded_bundles.items():
             self.pending_ports.update((dimension, pos) for pos in positions)
 
-    def read_item_sides(self, dimension, position):
-        if self.server.block_at(dimension, position) != BUNDLE_BLOCK_ID:
+    def read_bundle(self, dimension, position):
+        if self.server.block_at(dimension, position) not in BUNDLE_BLOCKS:
             return None
         data = self.server.block_entities.GetBlockEntityData(dimension, position)
-        return item_sides(data[BUNDLE_DATA_KEY]) if data is not None else None
+        return data[BUNDLE_DATA_KEY] if data is not None else None
+
+    def read_item_sides(self, dimension, position):
+        return item_sides(self.read_bundle(dimension, position))
+
+    def read_energy_sides(self, dimension, position):
+        bundle = self.read_bundle(dimension, position)
+        part = energy_part(bundle)
+        return bundle["parts"][part]["sides"] if part else None
+
+    def energy_tier(self, dimension, position):
+        part = energy_part(self.read_bundle(dimension, position))
+        return ENERGY_PARTS.index(part) + 1 if part else 0
+
+    def set_energy_port_field(self, dimension, position, face, field, value):
+        bundle = self.read_bundle(dimension, position)
+        part = energy_part(bundle)
+        if not part:
+            return None
+        updated = deepcopy(bundle)
+        sides = updated["parts"][part]["sides"]
+        sides.setdefault(FACES[face], {})[field] = value
+        self.server.block_entities.GetBlockEntityData(dimension, position)[BUNDLE_DATA_KEY] = updated
+        self.energy.invalidate()
+        self.refresh_ports(dimension, position)
+        return sides
 
     def has_loaded_bundle(self, dimension, position):
         return position in self.loaded_bundles.get(chunk_key(dimension, position), ())
@@ -51,9 +86,9 @@ class ConduitNetwork(object):
         else:
             self.installed_filters.pop(location, None)
 
-    def drop_filters(self, dimension, position, filters):
+    def drop_items(self, dimension, position, stacks):
         x, y, z = position
-        for stack in filters:
+        for stack in stacks:
             self.server.CreateEngineItemEntity(stack, dimension, (x + 0.5, y + 0.5, z + 0.5))
 
     def set_item_port_field(self, dimension, position, face, field, value):
@@ -79,6 +114,7 @@ class ConduitNetwork(object):
 
     def transfer_items(self, recovery):
         # Reuse these live endpoints and their settings only within this timer callback.
+        self.energy_connections.probe(PORT_PROBES_PER_CYCLE)
         probed = self.probe_ports()
         visited = defaultdict(set)
         for dimension, position in sorted(self.sources):
@@ -163,10 +199,12 @@ class ConduitNetwork(object):
         self.available_port_faces.pop(location, None)
         self.sources.discard(location)
         self.rotation.pop(location, None)
+        self.energy_connections.forget(location)
+        self.pending_data.discard(location)
         self.views.publish(dimension, position, 0)
 
     def on_bundle_placed(self, args):
-        if args["blockName"] == BUNDLE_BLOCK_ID:
+        if args["blockName"] in BUNDLE_BLOCKS:
             dimension = args["dimension"]
             position = (args["posX"], args["posY"], args["posZ"])
             self.initialize_bundle(dimension, position)
@@ -175,7 +213,8 @@ class ConduitNetwork(object):
     def on_block_removed(self, args):
         position = (args["x"], args["y"], args["z"])
         dimension = args["dimension"]
-        if args["fullName"] == BUNDLE_BLOCK_ID:
+        if args["fullName"] in BUNDLE_BLOCKS and (dimension, position) not in self.changing_content:
+            self.energy.invalidate()
             chunk = chunk_key(dimension, position)
             positions = self.loaded_bundles.get(chunk)
             if positions is not None:
@@ -185,23 +224,24 @@ class ConduitNetwork(object):
             self.forget_ports(dimension, position)
             filters = self.installed_filters.pop((dimension, position), {})
             self.menu.invalidate(dimension, position, filters)
-            self.drop_filters(dimension, position, filters.values())
+            self.drop_items(dimension, position, filters.values())
             self.queue_port_refresh(dimension, position)
 
     def on_neighbor_changed(self, args):
-        if args["blockName"] != BUNDLE_BLOCK_ID:
+        if args["blockName"] not in BUNDLE_BLOCKS:
             return
         before, after = args["fromBlockName"], args["toBlockName"]
         # Air and unloaded cells never contribute a connection or an item port.
         if before in (None, "minecraft:air") and after in (None, "minecraft:air"):
             return
         position = (args["posX"], args["posY"], args["posZ"])
+        self.energy.invalidate()
         self.pending_ports.add((args["dimensionId"], position))
 
     def on_chunk_loaded(self, args):
         dimension = args["dimension"]
         for block_entity in args.get("blockEntities") or ():
-            if block_entity["blockName"] == BUNDLE_BLOCK_ID:
+            if block_entity["blockName"] in BUNDLE_BLOCKS:
                 position = (block_entity["posX"], block_entity["posY"], block_entity["posZ"])
                 self.initialize_bundle(dimension, position)
                 self.queue_port_refresh(dimension, position)
@@ -215,6 +255,7 @@ class ConduitNetwork(object):
                     self.pending_ports.add((dimension, position))
 
     def on_chunk_unloaded(self, args):
+        self.energy.invalidate()
         dimension = args["dimension"]
         for position in self.loaded_bundles.pop((dimension, args["chunkPosX"], args["chunkPosZ"]), ()):
             self.installed_filters.pop((dimension, position), None)
@@ -224,6 +265,7 @@ class ConduitNetwork(object):
 
     def initialize_bundle(self, dimension, position):
         self.loaded_bundles[chunk_key(dimension, position)].add(position)
+        self.energy.invalidate()
         self.get_or_create_bundle(dimension, position)
 
     def get_or_create_bundle(self, dimension, position):
@@ -232,7 +274,12 @@ class ConduitNetwork(object):
             return None
         bundle = data[BUNDLE_DATA_KEY]
         if bundle is None:
-            bundle = new_bundle()
+            block = self.server.block_at(dimension, position)
+            if block not in BUNDLE_BLOCKS:
+                return None
+            state_api = self.server.factory.CreateBlockState(self.server.level_id)
+            states = state_api.GetBlockStates(position, dimension) or {}
+            bundle = new_bundle(block, states.get(CONTENT_STATE, 0))
             data[BUNDLE_DATA_KEY] = bundle
         self.remember_filters(dimension, position, item_sides(bundle))
         return bundle
@@ -255,7 +302,7 @@ class ConduitNetwork(object):
         location = (dimension, position)
         if not self.has_loaded_bundle(dimension, position):
             return
-        if self.server.block_at(dimension, position) != BUNDLE_BLOCK_ID:
+        if self.server.block_at(dimension, position) not in BUNDLE_BLOCKS:
             self.forget_ports(dimension, position)
             return
         bundle = self.get_or_create_bundle(dimension, position)
@@ -263,36 +310,47 @@ class ConduitNetwork(object):
             # An SDK load event can arrive before the matching block entity data.
             self.forget_ports(dimension, position)
             self.port_candidates[location] = None
+            self.pending_data.add(location)
             return
+        if location in self.pending_data:
+            self.pending_data.discard(location)
+            self.energy.invalidate()
+            self.queue_port_refresh(dimension, position)
         sides = item_sides(bundle)
-        if sides is None:
-            self.forget_ports(dimension, position)
-            return
-        names = {}
-        arms = 0
-        for face in range(len(FACES)):
-            neighbor = adjacent(position, face)
-            name = self.server.block_at(dimension, neighbor)
-            if name == BUNDLE_BLOCK_ID and self.has_loaded_bundle(dimension, neighbor):
-                arms |= 1 << face
-            elif name not in NON_ENDPOINT_BLOCKS and port_mode(sides, face):
-                names[face] = name
-        faces = tuple(sorted(names))
+        neighbors = [self.server.block_at(dimension, adjacent(position, face)) for face in range(len(FACES))]
+        if energy_part(bundle):
+            self.energy_connections.refresh(location, neighbors)
+        else:
+            self.energy_connections.forget(location)
+        faces = tuple(face for face, name in enumerate(neighbors) if sides is not None
+                      and name not in NON_ENDPOINT_BLOCKS and port_mode(sides, face))
         if faces:
             self.port_candidates[location] = faces
         else:
             self.port_candidates.pop(location, None)
-        ports = self.resolve_ports(dimension, position, sides, faces, names)
-        self.sync_ports(dimension, position, sides, ports, arms=arms)
+        ports = self.resolve_ports(dimension, position, sides, faces, neighbors)
+        self.sync_ports(dimension, position, sides, ports, arms=self.arm_masks(dimension, position, bundle))
         return sides, ports
 
+    def arm_masks(self, dimension, position, bundle):
+        item = item_sides(bundle) is not None
+        energy = energy_part(bundle) is not None
+        item_arms = energy_arms = 0
+        for face in range(len(FACES)):
+            neighbor = adjacent(position, face)
+            if not self.has_loaded_bundle(dimension, neighbor):
+                continue
+            other = self.read_bundle(dimension, neighbor)
+            if item and item_sides(other) is not None:
+                item_arms |= 1 << face
+            if energy and energy_part(other):
+                energy_arms |= 1 << face
+        return item_arms, energy_arms
+
     def publish_appearance(self, dimension, position, sides, ports, arms):
-        if arms is None:
-            arms = 0
-            for face in range(len(FACES)):
-                neighbor = adjacent(position, face)
-                if self.has_loaded_bundle(dimension, neighbor) and self.server.block_at(dimension, neighbor) == BUNDLE_BLOCK_ID:
-                    arms |= 1 << face
+        bundle = self.read_bundle(dimension, position)
+        part = energy_part(bundle)
+        item_arms, energy_arms = arms if arms is not None else self.arm_masks(dimension, position, bundle)
         modes = [0] * len(FACES)
         insert_channels = [None] * len(FACES)
         extract_channels = [None] * len(FACES)
@@ -303,8 +361,17 @@ class ConduitNetwork(object):
                 insert_channels[face] = config["insert_channel"]
             if mode & EXTRACT:
                 extract_channels[face] = config["extract_channel"]
-        self.views.publish(dimension, position, encode_modes(modes),
-                                encode_channels(insert_channels), encode_channels(extract_channels), arms)
+        energy_modes = [0] * len(FACES)
+        if part:
+            physical = self.energy_endpoints.get((dimension, position), 0)
+            energy_sides = bundle["parts"][part]["sides"]
+            for face, name in enumerate(FACES):
+                if physical & (1 << face):
+                    saved = energy_config(energy_sides.get(name, {}))
+                    energy_modes[face] = (INSERT if saved["insert"] else 0) | (EXTRACT if saved["extract"] else 0)
+        self.views.publish(dimension, position, encode_modes(modes), encode_channels(insert_channels),
+                           encode_channels(extract_channels), item_arms, encode_modes(energy_modes), energy_arms,
+                           ENERGY_PARTS.index(part) + 1 if part else 0, sides is not None)
 
     def close(self):
         for player in list(self.menu.sessions):

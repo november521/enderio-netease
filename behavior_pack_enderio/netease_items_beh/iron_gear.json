@@ -3,7 +3,7 @@
   "minecraft:item": {
     "description": {
       "identifier": "enderio:iron_gear",
-      "category": "items"
+      "category": "enderio"
     },
     "components": {
       "minecraft:max_stack_size": 64

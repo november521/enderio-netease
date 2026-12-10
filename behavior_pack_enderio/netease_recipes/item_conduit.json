@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_item_conduit"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "BBB",
+      "CIC",
+      "BBB"
+    ],
+    "key": {
+      "B": {
+        "item": "enderio:conduit_binder"
+      },
+      "C": {
+        "tag": "c:ingots/conductive_alloy"
+      },
+      "I": {
+        "tag": "c:ingots/pulsating_alloy"
+      }
+    },
+    "result": {
+      "item": "enderio:conduit_bundle",
+      "count": 8
+    }
+  }
+}

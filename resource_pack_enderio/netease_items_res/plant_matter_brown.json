@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:plant_matter_brown"
+    },
+    "components": {
+      "minecraft:icon": "enderio_plant_matter_brown"
+    }
+  }
+}

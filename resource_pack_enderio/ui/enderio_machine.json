@@ -1,0 +1,88 @@
+{
+  "namespace": "enderio_machine",
+  "close_tab@enderio_common.icon": {
+    "texture": "textures/ui/toolbar_background",
+    "size": [24, 22],
+    "anchor_from": "top_right",
+    "anchor_to": "top_right",
+    "offset": [0, -19],
+    "layer": 42,
+    "controls": [
+      {"no_drop@enderio_common.container_no_drop": {"layer": 1}},
+      {"close@common.light_close_button": {
+        "size": ["100%", "100%"],
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "$close_button_offset": [0, 0]
+      }}
+    ]
+  },
+  "redstone_overlay": {
+    "type": "panel",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "size": ["100%", "100%"],
+    "layer": 40,
+    "visible": false,
+    "controls": [
+      {"dismiss@enderio_common.picker_input": {"size": ["100%", "100%"], "layer": 0}},
+      {"picker@enderio_common.redstone_choices": {}}
+    ]
+  },
+  "slot": {
+    "type": "stack_panel",
+    "$slot_button|default": "common.container_slot_button_prototype",
+    "orientation": "horizontal",
+    "collection_name": "netease_container",
+    "size": [18, 18],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 4,
+    "controls": [
+      {
+        "slot@enderio_common.container_slot": {
+          "$item_collection_name": "netease_container", "$button_ref": "$slot_button",
+          "collection_index": "$slot", "ignored": "$port_pocket"
+        }
+      },
+      {
+        "touch_slot@common.pocket_ui_container_item": {
+          "$item_collection_name": "netease_container",
+          "$button_ref": "$slot_button",
+          "size": [18, 18],
+          "$cell_image_size": [18, 18],
+          "$item_renderer_panel_size": [18, 18],
+          "$item_renderer_size": [16, 16],
+          "$background_images": "enderio_common.empty",
+          "$durability_bar_size": [13, 1],
+          "$durability_bar_offset": [0, 5],
+          "collection_index": "$slot",
+          "ignored": "(not $port_pocket)"
+        }
+      }
+    ]
+  },
+  "capacitor_slot_button@common.container_slot_button_prototype": {
+    "button_mappings": [
+      {"from_button_id": "button.menu_select", "to_button_id": "button.container_take_half_place_one", "mapping_type": "pressed"},
+      {"from_button_id": "button.menu_secondary_select", "to_button_id": "button.container_take_half_place_one", "mapping_type": "pressed"},
+      {"from_button_id": "button.menu_ok", "to_button_id": "button.container_take_half_place_one", "mapping_type": "pressed"},
+      {"from_button_id": "button.controller_select", "to_button_id": "button.container_take_half_place_one", "mapping_type": "pressed"},
+      {"from_button_id": "button.controller_back", "to_button_id": "button.container_take_half_place_one",
+        "mapping_type": "pressed", "ignored": "(not $is_ps4)"},
+      {"from_button_id": "button.menu_auto_place", "to_button_id": "button.container_auto_place", "mapping_type": "pressed"},
+      {"from_button_id": "button.controller_secondary_select", "to_button_id": "button.container_auto_place", "mapping_type": "pressed"},
+      {"from_button_id": "button.menu_inventory_drop", "to_button_id": "button.drop_one", "mapping_type": "pressed"},
+      {"from_button_id": "button.menu_inventory_drop_all", "to_button_id": "button.drop_all", "mapping_type": "pressed"},
+      {"to_button_id": "button.container_slot_hovered", "mapping_type": "pressed"}
+    ]
+  },
+  "status_button@enderio_common.touch_area": {
+    "$status_icon|default": "",
+    "controls": [
+      {"idle@enderio_common.empty": {}},
+      {"icon@enderio_common.icon": {"texture": "$status_icon", "size": [16, 16],
+        "anchor_from": "center", "anchor_to": "center", "layer": 1}}
+    ]
+  }
+}

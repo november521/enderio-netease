@@ -43,7 +43,11 @@
         "orange": "textures/entity/conduit_arrows/orange",
         "white": "textures/entity/conduit_arrows/white",
         "black": "textures/entity/conduit_arrows/black",
-        "red": "textures/entity/conduit_arrows/red"
+        "red": "textures/entity/conduit_arrows/red",
+        "energy": "textures/blocks/energy_conduit",
+        "enhanced_energy": "textures/blocks/enhanced_energy_conduit",
+        "ender_energy": "textures/blocks/ender_energy_conduit",
+        "junction": "textures/blocks/conduit_junction"
       },
       "geometry": {
         "down_default": "geometry.enderio.conduit_ports_visual_io_down",
@@ -60,6 +64,34 @@
         "down_west_extract": "geometry.enderio.conduit_arrow_west_extract_visual_io_down",
         "down_east_insert": "geometry.enderio.conduit_arrow_east_insert_visual_io_down",
         "down_east_extract": "geometry.enderio.conduit_arrow_east_extract_visual_io_down",
+        "down_energy_down_insert": "geometry.enderio.bundle_energy_down_insert_visual_io_down",
+        "down_energy_down_extract": "geometry.enderio.bundle_energy_down_extract_visual_io_down",
+        "down_energy_up_insert": "geometry.enderio.bundle_energy_up_insert_visual_io_down",
+        "down_energy_up_extract": "geometry.enderio.bundle_energy_up_extract_visual_io_down",
+        "down_energy_north_insert": "geometry.enderio.bundle_energy_north_insert_visual_io_down",
+        "down_energy_north_extract": "geometry.enderio.bundle_energy_north_extract_visual_io_down",
+        "down_energy_south_insert": "geometry.enderio.bundle_energy_south_insert_visual_io_down",
+        "down_energy_south_extract": "geometry.enderio.bundle_energy_south_extract_visual_io_down",
+        "down_energy_west_insert": "geometry.enderio.bundle_energy_west_insert_visual_io_down",
+        "down_energy_west_extract": "geometry.enderio.bundle_energy_west_extract_visual_io_down",
+        "down_energy_east_insert": "geometry.enderio.bundle_energy_east_insert_visual_io_down",
+        "down_energy_east_extract": "geometry.enderio.bundle_energy_east_extract_visual_io_down",
+        "down_energy_lanes": "geometry.enderio.bundle_energy_lanes_visual_io_down",
+        "down_item_down_insert": "geometry.enderio.bundle_item_down_insert_visual_io_down",
+        "down_item_down_extract": "geometry.enderio.bundle_item_down_extract_visual_io_down",
+        "down_item_up_insert": "geometry.enderio.bundle_item_up_insert_visual_io_down",
+        "down_item_up_extract": "geometry.enderio.bundle_item_up_extract_visual_io_down",
+        "down_item_north_insert": "geometry.enderio.bundle_item_north_insert_visual_io_down",
+        "down_item_north_extract": "geometry.enderio.bundle_item_north_extract_visual_io_down",
+        "down_item_south_insert": "geometry.enderio.bundle_item_south_insert_visual_io_down",
+        "down_item_south_extract": "geometry.enderio.bundle_item_south_extract_visual_io_down",
+        "down_item_west_insert": "geometry.enderio.bundle_item_west_insert_visual_io_down",
+        "down_item_west_extract": "geometry.enderio.bundle_item_west_extract_visual_io_down",
+        "down_item_east_insert": "geometry.enderio.bundle_item_east_insert_visual_io_down",
+        "down_item_east_extract": "geometry.enderio.bundle_item_east_extract_visual_io_down",
+        "down_item_lanes": "geometry.enderio.bundle_item_lanes_visual_io_down",
+        "down_ends": "geometry.enderio.bundle_ends_visual_io_down",
+        "down_junction": "geometry.enderio.bundle_junction_visual_io_down",
         "down_core": "geometry.enderio.conduit_bundle_io_down",
         "up_default": "geometry.enderio.conduit_ports_visual_io_up",
         "up_arms": "geometry.enderio.conduit_arms_visual_io_up",
@@ -75,6 +107,34 @@
         "up_west_extract": "geometry.enderio.conduit_arrow_west_extract_visual_io_up",
         "up_east_insert": "geometry.enderio.conduit_arrow_east_insert_visual_io_up",
         "up_east_extract": "geometry.enderio.conduit_arrow_east_extract_visual_io_up",
+        "up_energy_down_insert": "geometry.enderio.bundle_energy_down_insert_visual_io_up",
+        "up_energy_down_extract": "geometry.enderio.bundle_energy_down_extract_visual_io_up",
+        "up_energy_up_insert": "geometry.enderio.bundle_energy_up_insert_visual_io_up",
+        "up_energy_up_extract": "geometry.enderio.bundle_energy_up_extract_visual_io_up",
+        "up_energy_north_insert": "geometry.enderio.bundle_energy_north_insert_visual_io_up",
+        "up_energy_north_extract": "geometry.enderio.bundle_energy_north_extract_visual_io_up",
+        "up_energy_south_insert": "geometry.enderio.bundle_energy_south_insert_visual_io_up",
+        "up_energy_south_extract": "geometry.enderio.bundle_energy_south_extract_visual_io_up",
+        "up_energy_west_insert": "geometry.enderio.bundle_energy_west_insert_visual_io_up",
+        "up_energy_west_extract": "geometry.enderio.bundle_energy_west_extract_visual_io_up",
+        "up_energy_east_insert": "geometry.enderio.bundle_energy_east_insert_visual_io_up",
+        "up_energy_east_extract": "geometry.enderio.bundle_energy_east_extract_visual_io_up",
+        "up_energy_lanes": "geometry.enderio.bundle_energy_lanes_visual_io_up",
+        "up_item_down_insert": "geometry.enderio.bundle_item_down_insert_visual_io_up",
+        "up_item_down_extract": "geometry.enderio.bundle_item_down_extract_visual_io_up",
+        "up_item_up_insert": "geometry.enderio.bundle_item_up_insert_visual_io_up",
+        "up_item_up_extract": "geometry.enderio.bundle_item_up_extract_visual_io_up",
+        "up_item_north_insert": "geometry.enderio.bundle_item_north_insert_visual_io_up",
+        "up_item_north_extract": "geometry.enderio.bundle_item_north_extract_visual_io_up",
+        "up_item_south_insert": "geometry.enderio.bundle_item_south_insert_visual_io_up",
+        "up_item_south_extract": "geometry.enderio.bundle_item_south_extract_visual_io_up",
+        "up_item_west_insert": "geometry.enderio.bundle_item_west_insert_visual_io_up",
+        "up_item_west_extract": "geometry.enderio.bundle_item_west_extract_visual_io_up",
+        "up_item_east_insert": "geometry.enderio.bundle_item_east_insert_visual_io_up",
+        "up_item_east_extract": "geometry.enderio.bundle_item_east_extract_visual_io_up",
+        "up_item_lanes": "geometry.enderio.bundle_item_lanes_visual_io_up",
+        "up_ends": "geometry.enderio.bundle_ends_visual_io_up",
+        "up_junction": "geometry.enderio.bundle_junction_visual_io_up",
         "up_core": "geometry.enderio.conduit_bundle_io_up",
         "north_default": "geometry.enderio.conduit_ports_visual_io_north",
         "north_arms": "geometry.enderio.conduit_arms_visual_io_north",
@@ -90,6 +150,34 @@
         "north_west_extract": "geometry.enderio.conduit_arrow_west_extract_visual_io_north",
         "north_east_insert": "geometry.enderio.conduit_arrow_east_insert_visual_io_north",
         "north_east_extract": "geometry.enderio.conduit_arrow_east_extract_visual_io_north",
+        "north_energy_down_insert": "geometry.enderio.bundle_energy_down_insert_visual_io_north",
+        "north_energy_down_extract": "geometry.enderio.bundle_energy_down_extract_visual_io_north",
+        "north_energy_up_insert": "geometry.enderio.bundle_energy_up_insert_visual_io_north",
+        "north_energy_up_extract": "geometry.enderio.bundle_energy_up_extract_visual_io_north",
+        "north_energy_north_insert": "geometry.enderio.bundle_energy_north_insert_visual_io_north",
+        "north_energy_north_extract": "geometry.enderio.bundle_energy_north_extract_visual_io_north",
+        "north_energy_south_insert": "geometry.enderio.bundle_energy_south_insert_visual_io_north",
+        "north_energy_south_extract": "geometry.enderio.bundle_energy_south_extract_visual_io_north",
+        "north_energy_west_insert": "geometry.enderio.bundle_energy_west_insert_visual_io_north",
+        "north_energy_west_extract": "geometry.enderio.bundle_energy_west_extract_visual_io_north",
+        "north_energy_east_insert": "geometry.enderio.bundle_energy_east_insert_visual_io_north",
+        "north_energy_east_extract": "geometry.enderio.bundle_energy_east_extract_visual_io_north",
+        "north_energy_lanes": "geometry.enderio.bundle_energy_lanes_visual_io_north",
+        "north_item_down_insert": "geometry.enderio.bundle_item_down_insert_visual_io_north",
+        "north_item_down_extract": "geometry.enderio.bundle_item_down_extract_visual_io_north",
+        "north_item_up_insert": "geometry.enderio.bundle_item_up_insert_visual_io_north",
+        "north_item_up_extract": "geometry.enderio.bundle_item_up_extract_visual_io_north",
+        "north_item_north_insert": "geometry.enderio.bundle_item_north_insert_visual_io_north",
+        "north_item_north_extract": "geometry.enderio.bundle_item_north_extract_visual_io_north",
+        "north_item_south_insert": "geometry.enderio.bundle_item_south_insert_visual_io_north",
+        "north_item_south_extract": "geometry.enderio.bundle_item_south_extract_visual_io_north",
+        "north_item_west_insert": "geometry.enderio.bundle_item_west_insert_visual_io_north",
+        "north_item_west_extract": "geometry.enderio.bundle_item_west_extract_visual_io_north",
+        "north_item_east_insert": "geometry.enderio.bundle_item_east_insert_visual_io_north",
+        "north_item_east_extract": "geometry.enderio.bundle_item_east_extract_visual_io_north",
+        "north_item_lanes": "geometry.enderio.bundle_item_lanes_visual_io_north",
+        "north_ends": "geometry.enderio.bundle_ends_visual_io_north",
+        "north_junction": "geometry.enderio.bundle_junction_visual_io_north",
         "north_core": "geometry.enderio.conduit_bundle_io_north",
         "south_default": "geometry.enderio.conduit_ports_visual_io_south",
         "south_arms": "geometry.enderio.conduit_arms_visual_io_south",
@@ -105,6 +193,34 @@
         "south_west_extract": "geometry.enderio.conduit_arrow_west_extract_visual_io_south",
         "south_east_insert": "geometry.enderio.conduit_arrow_east_insert_visual_io_south",
         "south_east_extract": "geometry.enderio.conduit_arrow_east_extract_visual_io_south",
+        "south_energy_down_insert": "geometry.enderio.bundle_energy_down_insert_visual_io_south",
+        "south_energy_down_extract": "geometry.enderio.bundle_energy_down_extract_visual_io_south",
+        "south_energy_up_insert": "geometry.enderio.bundle_energy_up_insert_visual_io_south",
+        "south_energy_up_extract": "geometry.enderio.bundle_energy_up_extract_visual_io_south",
+        "south_energy_north_insert": "geometry.enderio.bundle_energy_north_insert_visual_io_south",
+        "south_energy_north_extract": "geometry.enderio.bundle_energy_north_extract_visual_io_south",
+        "south_energy_south_insert": "geometry.enderio.bundle_energy_south_insert_visual_io_south",
+        "south_energy_south_extract": "geometry.enderio.bundle_energy_south_extract_visual_io_south",
+        "south_energy_west_insert": "geometry.enderio.bundle_energy_west_insert_visual_io_south",
+        "south_energy_west_extract": "geometry.enderio.bundle_energy_west_extract_visual_io_south",
+        "south_energy_east_insert": "geometry.enderio.bundle_energy_east_insert_visual_io_south",
+        "south_energy_east_extract": "geometry.enderio.bundle_energy_east_extract_visual_io_south",
+        "south_energy_lanes": "geometry.enderio.bundle_energy_lanes_visual_io_south",
+        "south_item_down_insert": "geometry.enderio.bundle_item_down_insert_visual_io_south",
+        "south_item_down_extract": "geometry.enderio.bundle_item_down_extract_visual_io_south",
+        "south_item_up_insert": "geometry.enderio.bundle_item_up_insert_visual_io_south",
+        "south_item_up_extract": "geometry.enderio.bundle_item_up_extract_visual_io_south",
+        "south_item_north_insert": "geometry.enderio.bundle_item_north_insert_visual_io_south",
+        "south_item_north_extract": "geometry.enderio.bundle_item_north_extract_visual_io_south",
+        "south_item_south_insert": "geometry.enderio.bundle_item_south_insert_visual_io_south",
+        "south_item_south_extract": "geometry.enderio.bundle_item_south_extract_visual_io_south",
+        "south_item_west_insert": "geometry.enderio.bundle_item_west_insert_visual_io_south",
+        "south_item_west_extract": "geometry.enderio.bundle_item_west_extract_visual_io_south",
+        "south_item_east_insert": "geometry.enderio.bundle_item_east_insert_visual_io_south",
+        "south_item_east_extract": "geometry.enderio.bundle_item_east_extract_visual_io_south",
+        "south_item_lanes": "geometry.enderio.bundle_item_lanes_visual_io_south",
+        "south_ends": "geometry.enderio.bundle_ends_visual_io_south",
+        "south_junction": "geometry.enderio.bundle_junction_visual_io_south",
         "south_core": "geometry.enderio.conduit_bundle_io_south",
         "west_default": "geometry.enderio.conduit_ports_visual_io_west",
         "west_arms": "geometry.enderio.conduit_arms_visual_io_west",
@@ -120,6 +236,34 @@
         "west_west_extract": "geometry.enderio.conduit_arrow_west_extract_visual_io_west",
         "west_east_insert": "geometry.enderio.conduit_arrow_east_insert_visual_io_west",
         "west_east_extract": "geometry.enderio.conduit_arrow_east_extract_visual_io_west",
+        "west_energy_down_insert": "geometry.enderio.bundle_energy_down_insert_visual_io_west",
+        "west_energy_down_extract": "geometry.enderio.bundle_energy_down_extract_visual_io_west",
+        "west_energy_up_insert": "geometry.enderio.bundle_energy_up_insert_visual_io_west",
+        "west_energy_up_extract": "geometry.enderio.bundle_energy_up_extract_visual_io_west",
+        "west_energy_north_insert": "geometry.enderio.bundle_energy_north_insert_visual_io_west",
+        "west_energy_north_extract": "geometry.enderio.bundle_energy_north_extract_visual_io_west",
+        "west_energy_south_insert": "geometry.enderio.bundle_energy_south_insert_visual_io_west",
+        "west_energy_south_extract": "geometry.enderio.bundle_energy_south_extract_visual_io_west",
+        "west_energy_west_insert": "geometry.enderio.bundle_energy_west_insert_visual_io_west",
+        "west_energy_west_extract": "geometry.enderio.bundle_energy_west_extract_visual_io_west",
+        "west_energy_east_insert": "geometry.enderio.bundle_energy_east_insert_visual_io_west",
+        "west_energy_east_extract": "geometry.enderio.bundle_energy_east_extract_visual_io_west",
+        "west_energy_lanes": "geometry.enderio.bundle_energy_lanes_visual_io_west",
+        "west_item_down_insert": "geometry.enderio.bundle_item_down_insert_visual_io_west",
+        "west_item_down_extract": "geometry.enderio.bundle_item_down_extract_visual_io_west",
+        "west_item_up_insert": "geometry.enderio.bundle_item_up_insert_visual_io_west",
+        "west_item_up_extract": "geometry.enderio.bundle_item_up_extract_visual_io_west",
+        "west_item_north_insert": "geometry.enderio.bundle_item_north_insert_visual_io_west",
+        "west_item_north_extract": "geometry.enderio.bundle_item_north_extract_visual_io_west",
+        "west_item_south_insert": "geometry.enderio.bundle_item_south_insert_visual_io_west",
+        "west_item_south_extract": "geometry.enderio.bundle_item_south_extract_visual_io_west",
+        "west_item_west_insert": "geometry.enderio.bundle_item_west_insert_visual_io_west",
+        "west_item_west_extract": "geometry.enderio.bundle_item_west_extract_visual_io_west",
+        "west_item_east_insert": "geometry.enderio.bundle_item_east_insert_visual_io_west",
+        "west_item_east_extract": "geometry.enderio.bundle_item_east_extract_visual_io_west",
+        "west_item_lanes": "geometry.enderio.bundle_item_lanes_visual_io_west",
+        "west_ends": "geometry.enderio.bundle_ends_visual_io_west",
+        "west_junction": "geometry.enderio.bundle_junction_visual_io_west",
         "west_core": "geometry.enderio.conduit_bundle_io_west",
         "east_default": "geometry.enderio.conduit_ports_visual_io_east",
         "east_arms": "geometry.enderio.conduit_arms_visual_io_east",
@@ -135,6 +279,34 @@
         "east_west_extract": "geometry.enderio.conduit_arrow_west_extract_visual_io_east",
         "east_east_insert": "geometry.enderio.conduit_arrow_east_insert_visual_io_east",
         "east_east_extract": "geometry.enderio.conduit_arrow_east_extract_visual_io_east",
+        "east_energy_down_insert": "geometry.enderio.bundle_energy_down_insert_visual_io_east",
+        "east_energy_down_extract": "geometry.enderio.bundle_energy_down_extract_visual_io_east",
+        "east_energy_up_insert": "geometry.enderio.bundle_energy_up_insert_visual_io_east",
+        "east_energy_up_extract": "geometry.enderio.bundle_energy_up_extract_visual_io_east",
+        "east_energy_north_insert": "geometry.enderio.bundle_energy_north_insert_visual_io_east",
+        "east_energy_north_extract": "geometry.enderio.bundle_energy_north_extract_visual_io_east",
+        "east_energy_south_insert": "geometry.enderio.bundle_energy_south_insert_visual_io_east",
+        "east_energy_south_extract": "geometry.enderio.bundle_energy_south_extract_visual_io_east",
+        "east_energy_west_insert": "geometry.enderio.bundle_energy_west_insert_visual_io_east",
+        "east_energy_west_extract": "geometry.enderio.bundle_energy_west_extract_visual_io_east",
+        "east_energy_east_insert": "geometry.enderio.bundle_energy_east_insert_visual_io_east",
+        "east_energy_east_extract": "geometry.enderio.bundle_energy_east_extract_visual_io_east",
+        "east_energy_lanes": "geometry.enderio.bundle_energy_lanes_visual_io_east",
+        "east_item_down_insert": "geometry.enderio.bundle_item_down_insert_visual_io_east",
+        "east_item_down_extract": "geometry.enderio.bundle_item_down_extract_visual_io_east",
+        "east_item_up_insert": "geometry.enderio.bundle_item_up_insert_visual_io_east",
+        "east_item_up_extract": "geometry.enderio.bundle_item_up_extract_visual_io_east",
+        "east_item_north_insert": "geometry.enderio.bundle_item_north_insert_visual_io_east",
+        "east_item_north_extract": "geometry.enderio.bundle_item_north_extract_visual_io_east",
+        "east_item_south_insert": "geometry.enderio.bundle_item_south_insert_visual_io_east",
+        "east_item_south_extract": "geometry.enderio.bundle_item_south_extract_visual_io_east",
+        "east_item_west_insert": "geometry.enderio.bundle_item_west_insert_visual_io_east",
+        "east_item_west_extract": "geometry.enderio.bundle_item_west_extract_visual_io_east",
+        "east_item_east_insert": "geometry.enderio.bundle_item_east_insert_visual_io_east",
+        "east_item_east_extract": "geometry.enderio.bundle_item_east_extract_visual_io_east",
+        "east_item_lanes": "geometry.enderio.bundle_item_lanes_visual_io_east",
+        "east_ends": "geometry.enderio.bundle_ends_visual_io_east",
+        "east_junction": "geometry.enderio.bundle_junction_visual_io_east",
         "east_core": "geometry.enderio.conduit_bundle_io_east",
         "default": "geometry.enderio.conduit_bundle_io_down"
       },
@@ -182,6 +354,90 @@
           "controller.render.enderio.conduit_arrow_east_extract_io_down": "variable.eio_down_preview && (math.mod(math.floor(variable.eio_down_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_down_ports / 1024.0), 4.0) == 3.0)"
         },
         {
+          "controller.render.enderio.bundle_energy_down_insert_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_energy_ports / 1.0), 4.0) == 1 || math.mod(math.floor(variable.eio_down_energy_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_down_extract_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_energy_ports / 1.0), 4.0) == 2 || math.mod(math.floor(variable.eio_down_energy_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_up_insert_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_energy_ports / 4.0), 4.0) == 1 || math.mod(math.floor(variable.eio_down_energy_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_up_extract_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_energy_ports / 4.0), 4.0) == 2 || math.mod(math.floor(variable.eio_down_energy_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_north_insert_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_energy_ports / 16.0), 4.0) == 1 || math.mod(math.floor(variable.eio_down_energy_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_north_extract_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_energy_ports / 16.0), 4.0) == 2 || math.mod(math.floor(variable.eio_down_energy_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_south_insert_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_energy_ports / 64.0), 4.0) == 1 || math.mod(math.floor(variable.eio_down_energy_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_south_extract_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_energy_ports / 64.0), 4.0) == 2 || math.mod(math.floor(variable.eio_down_energy_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_west_insert_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_energy_ports / 256.0), 4.0) == 1 || math.mod(math.floor(variable.eio_down_energy_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_west_extract_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_energy_ports / 256.0), 4.0) == 2 || math.mod(math.floor(variable.eio_down_energy_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_east_insert_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_energy_ports / 1024.0), 4.0) == 1 || math.mod(math.floor(variable.eio_down_energy_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_east_extract_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_energy_ports / 1024.0), 4.0) == 2 || math.mod(math.floor(variable.eio_down_energy_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_lanes_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_item_down_insert_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_item_ports / 1.0), 4.0) == 1 || math.mod(math.floor(variable.eio_down_item_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_down_extract_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_item_ports / 1.0), 4.0) == 2 || math.mod(math.floor(variable.eio_down_item_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_up_insert_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_item_ports / 4.0), 4.0) == 1 || math.mod(math.floor(variable.eio_down_item_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_up_extract_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_item_ports / 4.0), 4.0) == 2 || math.mod(math.floor(variable.eio_down_item_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_north_insert_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_item_ports / 16.0), 4.0) == 1 || math.mod(math.floor(variable.eio_down_item_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_north_extract_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_item_ports / 16.0), 4.0) == 2 || math.mod(math.floor(variable.eio_down_item_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_south_insert_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_item_ports / 64.0), 4.0) == 1 || math.mod(math.floor(variable.eio_down_item_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_south_extract_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_item_ports / 64.0), 4.0) == 2 || math.mod(math.floor(variable.eio_down_item_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_west_insert_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_item_ports / 256.0), 4.0) == 1 || math.mod(math.floor(variable.eio_down_item_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_west_extract_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_item_ports / 256.0), 4.0) == 2 || math.mod(math.floor(variable.eio_down_item_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_east_insert_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_item_ports / 1024.0), 4.0) == 1 || math.mod(math.floor(variable.eio_down_item_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_east_extract_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0 && (math.mod(math.floor(variable.eio_down_item_ports / 1024.0), 4.0) == 2 || math.mod(math.floor(variable.eio_down_item_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_lanes_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_ends_io_down": "variable.eio_down_preview && (variable.eio_down_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_junction_io_down": "variable.eio_down_preview && (variable.eio_down_junction > 0)"
+        },
+        {
           "controller.render.enderio.conduit_preview_core_io_down": "variable.eio_down_preview"
         },
         {
@@ -225,6 +481,90 @@
         },
         {
           "controller.render.enderio.conduit_arrow_east_extract_io_up": "variable.eio_up_preview && (math.mod(math.floor(variable.eio_up_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_up_ports / 1024.0), 4.0) == 3.0)"
+        },
+        {
+          "controller.render.enderio.bundle_energy_down_insert_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_energy_ports / 1.0), 4.0) == 1 || math.mod(math.floor(variable.eio_up_energy_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_down_extract_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_energy_ports / 1.0), 4.0) == 2 || math.mod(math.floor(variable.eio_up_energy_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_up_insert_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_energy_ports / 4.0), 4.0) == 1 || math.mod(math.floor(variable.eio_up_energy_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_up_extract_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_energy_ports / 4.0), 4.0) == 2 || math.mod(math.floor(variable.eio_up_energy_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_north_insert_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_energy_ports / 16.0), 4.0) == 1 || math.mod(math.floor(variable.eio_up_energy_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_north_extract_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_energy_ports / 16.0), 4.0) == 2 || math.mod(math.floor(variable.eio_up_energy_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_south_insert_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_energy_ports / 64.0), 4.0) == 1 || math.mod(math.floor(variable.eio_up_energy_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_south_extract_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_energy_ports / 64.0), 4.0) == 2 || math.mod(math.floor(variable.eio_up_energy_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_west_insert_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_energy_ports / 256.0), 4.0) == 1 || math.mod(math.floor(variable.eio_up_energy_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_west_extract_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_energy_ports / 256.0), 4.0) == 2 || math.mod(math.floor(variable.eio_up_energy_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_east_insert_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_energy_ports / 1024.0), 4.0) == 1 || math.mod(math.floor(variable.eio_up_energy_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_east_extract_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_energy_ports / 1024.0), 4.0) == 2 || math.mod(math.floor(variable.eio_up_energy_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_lanes_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_item_down_insert_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_item_ports / 1.0), 4.0) == 1 || math.mod(math.floor(variable.eio_up_item_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_down_extract_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_item_ports / 1.0), 4.0) == 2 || math.mod(math.floor(variable.eio_up_item_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_up_insert_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_item_ports / 4.0), 4.0) == 1 || math.mod(math.floor(variable.eio_up_item_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_up_extract_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_item_ports / 4.0), 4.0) == 2 || math.mod(math.floor(variable.eio_up_item_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_north_insert_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_item_ports / 16.0), 4.0) == 1 || math.mod(math.floor(variable.eio_up_item_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_north_extract_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_item_ports / 16.0), 4.0) == 2 || math.mod(math.floor(variable.eio_up_item_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_south_insert_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_item_ports / 64.0), 4.0) == 1 || math.mod(math.floor(variable.eio_up_item_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_south_extract_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_item_ports / 64.0), 4.0) == 2 || math.mod(math.floor(variable.eio_up_item_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_west_insert_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_item_ports / 256.0), 4.0) == 1 || math.mod(math.floor(variable.eio_up_item_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_west_extract_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_item_ports / 256.0), 4.0) == 2 || math.mod(math.floor(variable.eio_up_item_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_east_insert_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_item_ports / 1024.0), 4.0) == 1 || math.mod(math.floor(variable.eio_up_item_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_east_extract_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0 && (math.mod(math.floor(variable.eio_up_item_ports / 1024.0), 4.0) == 2 || math.mod(math.floor(variable.eio_up_item_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_lanes_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_ends_io_up": "variable.eio_up_preview && (variable.eio_up_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_junction_io_up": "variable.eio_up_preview && (variable.eio_up_junction > 0)"
         },
         {
           "controller.render.enderio.conduit_preview_core_io_up": "variable.eio_up_preview"
@@ -272,6 +612,90 @@
           "controller.render.enderio.conduit_arrow_east_extract_io_north": "variable.eio_north_preview && (math.mod(math.floor(variable.eio_north_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_north_ports / 1024.0), 4.0) == 3.0)"
         },
         {
+          "controller.render.enderio.bundle_energy_down_insert_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_energy_ports / 1.0), 4.0) == 1 || math.mod(math.floor(variable.eio_north_energy_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_down_extract_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_energy_ports / 1.0), 4.0) == 2 || math.mod(math.floor(variable.eio_north_energy_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_up_insert_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_energy_ports / 4.0), 4.0) == 1 || math.mod(math.floor(variable.eio_north_energy_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_up_extract_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_energy_ports / 4.0), 4.0) == 2 || math.mod(math.floor(variable.eio_north_energy_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_north_insert_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_energy_ports / 16.0), 4.0) == 1 || math.mod(math.floor(variable.eio_north_energy_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_north_extract_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_energy_ports / 16.0), 4.0) == 2 || math.mod(math.floor(variable.eio_north_energy_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_south_insert_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_energy_ports / 64.0), 4.0) == 1 || math.mod(math.floor(variable.eio_north_energy_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_south_extract_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_energy_ports / 64.0), 4.0) == 2 || math.mod(math.floor(variable.eio_north_energy_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_west_insert_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_energy_ports / 256.0), 4.0) == 1 || math.mod(math.floor(variable.eio_north_energy_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_west_extract_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_energy_ports / 256.0), 4.0) == 2 || math.mod(math.floor(variable.eio_north_energy_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_east_insert_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_energy_ports / 1024.0), 4.0) == 1 || math.mod(math.floor(variable.eio_north_energy_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_east_extract_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_energy_ports / 1024.0), 4.0) == 2 || math.mod(math.floor(variable.eio_north_energy_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_lanes_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_item_down_insert_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_item_ports / 1.0), 4.0) == 1 || math.mod(math.floor(variable.eio_north_item_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_down_extract_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_item_ports / 1.0), 4.0) == 2 || math.mod(math.floor(variable.eio_north_item_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_up_insert_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_item_ports / 4.0), 4.0) == 1 || math.mod(math.floor(variable.eio_north_item_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_up_extract_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_item_ports / 4.0), 4.0) == 2 || math.mod(math.floor(variable.eio_north_item_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_north_insert_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_item_ports / 16.0), 4.0) == 1 || math.mod(math.floor(variable.eio_north_item_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_north_extract_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_item_ports / 16.0), 4.0) == 2 || math.mod(math.floor(variable.eio_north_item_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_south_insert_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_item_ports / 64.0), 4.0) == 1 || math.mod(math.floor(variable.eio_north_item_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_south_extract_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_item_ports / 64.0), 4.0) == 2 || math.mod(math.floor(variable.eio_north_item_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_west_insert_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_item_ports / 256.0), 4.0) == 1 || math.mod(math.floor(variable.eio_north_item_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_west_extract_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_item_ports / 256.0), 4.0) == 2 || math.mod(math.floor(variable.eio_north_item_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_east_insert_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_item_ports / 1024.0), 4.0) == 1 || math.mod(math.floor(variable.eio_north_item_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_east_extract_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0 && (math.mod(math.floor(variable.eio_north_item_ports / 1024.0), 4.0) == 2 || math.mod(math.floor(variable.eio_north_item_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_lanes_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_ends_io_north": "variable.eio_north_preview && (variable.eio_north_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_junction_io_north": "variable.eio_north_preview && (variable.eio_north_junction > 0)"
+        },
+        {
           "controller.render.enderio.conduit_preview_core_io_north": "variable.eio_north_preview"
         },
         {
@@ -315,6 +739,90 @@
         },
         {
           "controller.render.enderio.conduit_arrow_east_extract_io_south": "variable.eio_south_preview && (math.mod(math.floor(variable.eio_south_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_south_ports / 1024.0), 4.0) == 3.0)"
+        },
+        {
+          "controller.render.enderio.bundle_energy_down_insert_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_energy_ports / 1.0), 4.0) == 1 || math.mod(math.floor(variable.eio_south_energy_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_down_extract_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_energy_ports / 1.0), 4.0) == 2 || math.mod(math.floor(variable.eio_south_energy_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_up_insert_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_energy_ports / 4.0), 4.0) == 1 || math.mod(math.floor(variable.eio_south_energy_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_up_extract_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_energy_ports / 4.0), 4.0) == 2 || math.mod(math.floor(variable.eio_south_energy_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_north_insert_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_energy_ports / 16.0), 4.0) == 1 || math.mod(math.floor(variable.eio_south_energy_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_north_extract_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_energy_ports / 16.0), 4.0) == 2 || math.mod(math.floor(variable.eio_south_energy_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_south_insert_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_energy_ports / 64.0), 4.0) == 1 || math.mod(math.floor(variable.eio_south_energy_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_south_extract_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_energy_ports / 64.0), 4.0) == 2 || math.mod(math.floor(variable.eio_south_energy_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_west_insert_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_energy_ports / 256.0), 4.0) == 1 || math.mod(math.floor(variable.eio_south_energy_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_west_extract_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_energy_ports / 256.0), 4.0) == 2 || math.mod(math.floor(variable.eio_south_energy_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_east_insert_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_energy_ports / 1024.0), 4.0) == 1 || math.mod(math.floor(variable.eio_south_energy_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_east_extract_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_energy_ports / 1024.0), 4.0) == 2 || math.mod(math.floor(variable.eio_south_energy_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_lanes_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_item_down_insert_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_item_ports / 1.0), 4.0) == 1 || math.mod(math.floor(variable.eio_south_item_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_down_extract_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_item_ports / 1.0), 4.0) == 2 || math.mod(math.floor(variable.eio_south_item_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_up_insert_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_item_ports / 4.0), 4.0) == 1 || math.mod(math.floor(variable.eio_south_item_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_up_extract_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_item_ports / 4.0), 4.0) == 2 || math.mod(math.floor(variable.eio_south_item_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_north_insert_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_item_ports / 16.0), 4.0) == 1 || math.mod(math.floor(variable.eio_south_item_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_north_extract_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_item_ports / 16.0), 4.0) == 2 || math.mod(math.floor(variable.eio_south_item_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_south_insert_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_item_ports / 64.0), 4.0) == 1 || math.mod(math.floor(variable.eio_south_item_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_south_extract_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_item_ports / 64.0), 4.0) == 2 || math.mod(math.floor(variable.eio_south_item_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_west_insert_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_item_ports / 256.0), 4.0) == 1 || math.mod(math.floor(variable.eio_south_item_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_west_extract_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_item_ports / 256.0), 4.0) == 2 || math.mod(math.floor(variable.eio_south_item_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_east_insert_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_item_ports / 1024.0), 4.0) == 1 || math.mod(math.floor(variable.eio_south_item_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_east_extract_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0 && (math.mod(math.floor(variable.eio_south_item_ports / 1024.0), 4.0) == 2 || math.mod(math.floor(variable.eio_south_item_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_lanes_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_ends_io_south": "variable.eio_south_preview && (variable.eio_south_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_junction_io_south": "variable.eio_south_preview && (variable.eio_south_junction > 0)"
         },
         {
           "controller.render.enderio.conduit_preview_core_io_south": "variable.eio_south_preview"
@@ -362,6 +870,90 @@
           "controller.render.enderio.conduit_arrow_east_extract_io_west": "variable.eio_west_preview && (math.mod(math.floor(variable.eio_west_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_west_ports / 1024.0), 4.0) == 3.0)"
         },
         {
+          "controller.render.enderio.bundle_energy_down_insert_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_energy_ports / 1.0), 4.0) == 1 || math.mod(math.floor(variable.eio_west_energy_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_down_extract_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_energy_ports / 1.0), 4.0) == 2 || math.mod(math.floor(variable.eio_west_energy_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_up_insert_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_energy_ports / 4.0), 4.0) == 1 || math.mod(math.floor(variable.eio_west_energy_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_up_extract_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_energy_ports / 4.0), 4.0) == 2 || math.mod(math.floor(variable.eio_west_energy_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_north_insert_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_energy_ports / 16.0), 4.0) == 1 || math.mod(math.floor(variable.eio_west_energy_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_north_extract_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_energy_ports / 16.0), 4.0) == 2 || math.mod(math.floor(variable.eio_west_energy_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_south_insert_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_energy_ports / 64.0), 4.0) == 1 || math.mod(math.floor(variable.eio_west_energy_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_south_extract_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_energy_ports / 64.0), 4.0) == 2 || math.mod(math.floor(variable.eio_west_energy_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_west_insert_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_energy_ports / 256.0), 4.0) == 1 || math.mod(math.floor(variable.eio_west_energy_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_west_extract_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_energy_ports / 256.0), 4.0) == 2 || math.mod(math.floor(variable.eio_west_energy_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_east_insert_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_energy_ports / 1024.0), 4.0) == 1 || math.mod(math.floor(variable.eio_west_energy_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_east_extract_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_energy_ports / 1024.0), 4.0) == 2 || math.mod(math.floor(variable.eio_west_energy_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_lanes_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_item_down_insert_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_item_ports / 1.0), 4.0) == 1 || math.mod(math.floor(variable.eio_west_item_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_down_extract_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_item_ports / 1.0), 4.0) == 2 || math.mod(math.floor(variable.eio_west_item_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_up_insert_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_item_ports / 4.0), 4.0) == 1 || math.mod(math.floor(variable.eio_west_item_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_up_extract_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_item_ports / 4.0), 4.0) == 2 || math.mod(math.floor(variable.eio_west_item_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_north_insert_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_item_ports / 16.0), 4.0) == 1 || math.mod(math.floor(variable.eio_west_item_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_north_extract_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_item_ports / 16.0), 4.0) == 2 || math.mod(math.floor(variable.eio_west_item_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_south_insert_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_item_ports / 64.0), 4.0) == 1 || math.mod(math.floor(variable.eio_west_item_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_south_extract_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_item_ports / 64.0), 4.0) == 2 || math.mod(math.floor(variable.eio_west_item_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_west_insert_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_item_ports / 256.0), 4.0) == 1 || math.mod(math.floor(variable.eio_west_item_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_west_extract_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_item_ports / 256.0), 4.0) == 2 || math.mod(math.floor(variable.eio_west_item_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_east_insert_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_item_ports / 1024.0), 4.0) == 1 || math.mod(math.floor(variable.eio_west_item_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_east_extract_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0 && (math.mod(math.floor(variable.eio_west_item_ports / 1024.0), 4.0) == 2 || math.mod(math.floor(variable.eio_west_item_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_lanes_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_ends_io_west": "variable.eio_west_preview && (variable.eio_west_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_junction_io_west": "variable.eio_west_preview && (variable.eio_west_junction > 0)"
+        },
+        {
           "controller.render.enderio.conduit_preview_core_io_west": "variable.eio_west_preview"
         },
         {
@@ -405,6 +997,90 @@
         },
         {
           "controller.render.enderio.conduit_arrow_east_extract_io_east": "variable.eio_east_preview && (math.mod(math.floor(variable.eio_east_ports / 1024.0), 4.0) == 2.0 || math.mod(math.floor(variable.eio_east_ports / 1024.0), 4.0) == 3.0)"
+        },
+        {
+          "controller.render.enderio.bundle_energy_down_insert_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_energy_ports / 1.0), 4.0) == 1 || math.mod(math.floor(variable.eio_east_energy_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_down_extract_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_energy_ports / 1.0), 4.0) == 2 || math.mod(math.floor(variable.eio_east_energy_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_up_insert_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_energy_ports / 4.0), 4.0) == 1 || math.mod(math.floor(variable.eio_east_energy_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_up_extract_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_energy_ports / 4.0), 4.0) == 2 || math.mod(math.floor(variable.eio_east_energy_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_north_insert_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_energy_ports / 16.0), 4.0) == 1 || math.mod(math.floor(variable.eio_east_energy_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_north_extract_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_energy_ports / 16.0), 4.0) == 2 || math.mod(math.floor(variable.eio_east_energy_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_south_insert_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_energy_ports / 64.0), 4.0) == 1 || math.mod(math.floor(variable.eio_east_energy_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_south_extract_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_energy_ports / 64.0), 4.0) == 2 || math.mod(math.floor(variable.eio_east_energy_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_west_insert_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_energy_ports / 256.0), 4.0) == 1 || math.mod(math.floor(variable.eio_east_energy_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_west_extract_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_energy_ports / 256.0), 4.0) == 2 || math.mod(math.floor(variable.eio_east_energy_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_east_insert_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_energy_ports / 1024.0), 4.0) == 1 || math.mod(math.floor(variable.eio_east_energy_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_east_extract_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_energy_ports / 1024.0), 4.0) == 2 || math.mod(math.floor(variable.eio_east_energy_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_energy_lanes_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_item_down_insert_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_item_ports / 1.0), 4.0) == 1 || math.mod(math.floor(variable.eio_east_item_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_down_extract_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_item_ports / 1.0), 4.0) == 2 || math.mod(math.floor(variable.eio_east_item_ports / 1.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_up_insert_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_item_ports / 4.0), 4.0) == 1 || math.mod(math.floor(variable.eio_east_item_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_up_extract_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_item_ports / 4.0), 4.0) == 2 || math.mod(math.floor(variable.eio_east_item_ports / 4.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_north_insert_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_item_ports / 16.0), 4.0) == 1 || math.mod(math.floor(variable.eio_east_item_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_north_extract_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_item_ports / 16.0), 4.0) == 2 || math.mod(math.floor(variable.eio_east_item_ports / 16.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_south_insert_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_item_ports / 64.0), 4.0) == 1 || math.mod(math.floor(variable.eio_east_item_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_south_extract_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_item_ports / 64.0), 4.0) == 2 || math.mod(math.floor(variable.eio_east_item_ports / 64.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_west_insert_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_item_ports / 256.0), 4.0) == 1 || math.mod(math.floor(variable.eio_east_item_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_west_extract_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_item_ports / 256.0), 4.0) == 2 || math.mod(math.floor(variable.eio_east_item_ports / 256.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_east_insert_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_item_ports / 1024.0), 4.0) == 1 || math.mod(math.floor(variable.eio_east_item_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_east_extract_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0 && (math.mod(math.floor(variable.eio_east_item_ports / 1024.0), 4.0) == 2 || math.mod(math.floor(variable.eio_east_item_ports / 1024.0), 4.0) == 3))"
+        },
+        {
+          "controller.render.enderio.bundle_item_lanes_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_ends_io_east": "variable.eio_east_preview && (variable.eio_east_tier > 0)"
+        },
+        {
+          "controller.render.enderio.bundle_junction_io_east": "variable.eio_east_preview && (variable.eio_east_junction > 0)"
         },
         {
           "controller.render.enderio.conduit_preview_core_io_east": "variable.eio_east_preview"

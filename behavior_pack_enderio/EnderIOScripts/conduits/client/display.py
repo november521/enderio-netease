@@ -2,12 +2,14 @@ from math import floor, sqrt
 
 import mod.client.extraClientApi as clientApi
 
-from EnderIOScripts.conduits.bundle import BUNDLE_BLOCK_ID
+from EnderIOScripts.conduits.bundle import BUNDLE_BLOCKS
 from EnderIOScripts.conduits.client.actors import PortActors
-from EnderIOScripts.conduits.picking import pick_port
+from EnderIOScripts.conduits.layout import render_values
+from EnderIOScripts.conduits.mining import MINING_EVENT, local_ray
+from EnderIOScripts.conduits.picking import pick_bundle_port
 from EnderIOScripts.conduits.port_views import (
     ARMS_VARIABLE, EMPTY_APPEARANCE, EXTRACT_COLOR_VARIABLE, INSERT_COLOR_VARIABLE, INTEREST_EVENT, PORT_VARIABLE,
-    PORT_ACTOR_ID, PORT_RENDER_FIELDS, REACH, chunk_key,
+    PORT_ACTOR_ID, PORT_RENDER_FIELDS, PORT_RENDER_VARIABLES, REACH, chunk_key,
 )
 
 
@@ -24,6 +26,7 @@ class PortDisplay(object):
         self.rendered = set()
         self.pending = {}
         self.fallback = set()
+        self.extended_fallback = set()
         self.retry_ticks = 0
         self.world_ready = False
         self.reported = set()
@@ -33,14 +36,16 @@ class PortDisplay(object):
         self.world_ready = True
 
     def preview_conduit(self, identifier, position):
-        if identifier != BUNDLE_BLOCK_ID:
+        if identifier not in BUNDLE_BLOCKS:
             return None
         chunk = chunk_key(self.game.GetCurrentDimension(), position)
+        # Any tier is sent even without connections. A physical energy host
+        # may now contain only item conduit after removing the energy part.
         appearance = self.chunks.get(chunk, {}).get(position, EMPTY_APPEARANCE)
-        return dict(zip(PORT_RENDER_FIELDS, appearance))
+        return dict(zip(PORT_RENDER_FIELDS, render_values(appearance)))
 
     def on_model_loaded(self, args):
-        if args["blockName"] != BUNDLE_BLOCK_ID:
+        if args["blockName"] not in BUNDLE_BLOCKS:
             return
         position = (args["posX"], args["posY"], args["posZ"])
         dimension = args["dimensionId"]
@@ -71,9 +76,11 @@ class PortDisplay(object):
                 self.actors.remove(entry)
                 self.rendered.discard(entry)
                 self.fallback.discard(entry)
+                self.extended_fallback.discard(entry)
             for entry in list(self.pending):
                 if entry[0] == key:
                     self.fallback.discard(entry)
+                    self.extended_fallback.discard(entry)
                     del self.pending[entry]
             if subscribed:
                 self.client.NotifyToServer(INTEREST_EVENT, {"chunk": list(key), "leave": True})
@@ -88,7 +95,7 @@ class PortDisplay(object):
             for old in set(cells) - set(received):
                 received[old] = EMPTY_APPEARANCE
         for position, appearance in received.items():
-            if appearance[0] or appearance[3]:
+            if any(appearance):
                 cells[position] = appearance
             else:
                 cells.pop(position, None)
@@ -99,10 +106,12 @@ class PortDisplay(object):
         self.rendered.discard(entry)
         if chunk[0] != self.game.GetCurrentDimension():
             return
-        mask, insert_colors, extract_colors, arms = appearance
-        visible = mask or arms
+        values = render_values(appearance)
+        mask, insert_colors, extract_colors, arms = values[:4]
+        visible = appearance[0] or appearance[3] or (len(appearance) > 4 and
+                                                     (appearance[4] or appearance[5] or appearance[7]))
         if visible and entry not in self.fallback and self.actors.enabled:
-            if self.actors.update(entry, appearance):
+            if self.actors.update(entry, values):
                 self.rendered.add(entry)
                 self.pending.pop(entry, None)
                 self.report("client actor ready", chunk, position, mask)
@@ -117,6 +126,12 @@ class PortDisplay(object):
         if visible or entry in self.fallback:
             variables = ((INSERT_COLOR_VARIABLE, insert_colors), (EXTRACT_COLOR_VARIABLE, extract_colors),
                          (PORT_VARIABLE, mask), (ARMS_VARIABLE, arms))
+            if len(values) > 4 or entry in self.extended_fallback:
+                # Clear the previous tier when a bundle returns to an item-only cell.
+                extras = values[4:] if len(values) > 4 else (0,) * (len(PORT_RENDER_FIELDS) - 4)
+                variables += tuple(zip(PORT_RENDER_VARIABLES[4:], extras))
+            if len(values) > 4:
+                self.extended_fallback.add(entry)
             self.fallback.add(entry)
             if not all(self.blocks.SetBlockEntityMolangValue(position, variable, float(value))
                        for variable, value in variables):
@@ -126,6 +141,8 @@ class PortDisplay(object):
                     self.pending.pop(entry, None)
                     self.report("render setup failed", chunk, position, mask)
                 return
+            if len(values) <= 4:
+                self.extended_fallback.discard(entry)
             if visible:
                 self.rendered.add(entry)
                 self.report("block renderer ready", chunk, position, mask)
@@ -193,6 +210,27 @@ class PortDisplay(object):
                       if hit.get("entityId") != player and hit.get("identifier") != PORT_ACTOR_ID), None)
         self.open_port_on_ray(args, origin, direction, point)
 
+    def on_touch_mine(self, args):
+        if (args.get("blockName") not in BUNDLE_BLOCKS or args.get("playerId") != clientApi.GetLocalPlayerId()
+                or not self.can_pick(args) or (clientApi.GetPlatform() == 0 and not clientApi.IsTouchWithMouse())):
+            return
+        # StartDestroyBlockClientEvent has pos; PlayerTryDestroyBlockClientEvent
+        # supplies x/y/z and also fires for instant (creative) breaks.
+        position = tuple(int(v) for v in args["pos"]) if "pos" in args else (args["x"], args["y"], args["z"])
+        dimension = self.game.GetCurrentDimension()
+        row = self.chunks.get(chunk_key(dimension, position), {}).get(position)
+        if not row or len(row) < 8 or not row[6] or not row[7]:
+            return
+        touch = clientApi.GetTouchPos()
+        get_ray = getattr(self.camera, "GetWorldRayFromScreenPoint", None)
+        ray = get_ray(*touch) if touch is not None and get_ray else None
+        if not ray:
+            return
+        clipped = local_ray(ray["origin"], ray["direction"], position)
+        if clipped is not None:
+            self.client.NotifyToServer(MINING_EVENT, dict(dimension=dimension, position=position,
+                block=args["blockName"], tier=row[6], entry=clipped[0], direction=clipped[1]))
+
     def open_port_on_ray(self, args, origin, direction, obstruction):
         limit = REACH
         if obstruction is not None:
@@ -200,17 +238,24 @@ class PortDisplay(object):
         dimension = self.game.GetCurrentDimension()
         x0, z0 = int(floor(origin[0] - limit)) // 16, int(floor(origin[2] - limit)) // 16
         x1, z1 = int(floor(origin[0] + limit)) // 16, int(floor(origin[2] + limit)) // 16
-        cells = ((position, appearance[0]) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)
+        cells = ((position, appearance) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)
                  for position, appearance in self.chunks.get((dimension, x, z), {}).items()
-                 if appearance[0] and ((dimension, x, z), position) in self.rendered)
-        picked = pick_port(origin, direction, cells, limit)
+                 if (appearance[0] or (len(appearance) > 4 and appearance[4])) and ((dimension, x, z), position) in self.rendered)
+        picked = pick_bundle_port(origin, direction, cells, limit)
         if picked is None:
             return
         player = clientApi.GetLocalPlayerId()
         held = self.factory.CreateItem(player).GetCarriedItem() or {}
-        if (held.get("newItemName", held.get("itemName", "minecraft:air")) != "minecraft:air"
+        held_name = held.get("newItemName", held.get("itemName", "minecraft:air"))
+        if held_name in BUNDLE_BLOCKS:
+            return
+        if (held_name != "minecraft:air"
                 and self.factory.CreatePlayer(player).isSneaking()):
             return
-        position, face = picked
+        position, face, part = picked
         args["cancel"] = True
-        self.client.NotifyToServer("ConduitPortAction", {"option": "open", "position": list(position), "face": face})
+        payload = {"option": "open", "position": list(position), "face": face}
+        cell = self.chunks.get(chunk_key(dimension, position), {}).get(position, ())
+        if len(cell) > 4:
+            payload["part"] = part
+        self.client.NotifyToServer("ConduitPortAction", payload)

@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:photovoltaic_composite"
+    },
+    "components": {
+      "minecraft:icon": "enderio_photovoltaic_composite"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_octadic_capacitor"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " I ",
+      "CGC",
+      " I "
+    ],
+    "key": {
+      "C": {
+        "item": "enderio:double_layer_capacitor"
+      },
+      "G": {
+        "item": "minecraft:glowstone"
+      },
+      "I": {
+        "tag": "c:ingots/vibrant_alloy"
+      }
+    },
+    "result": {
+      "item": "enderio:octadic_capacitor",
+      "count": 1
+    }
+  }
+}

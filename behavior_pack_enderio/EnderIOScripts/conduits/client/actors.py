@@ -8,6 +8,7 @@ class PortActors(object):
         self.factory = factory
         self.level = level
         self.ids = {}
+        self.extended = set()
         self.registered = []
         self.enabled = False
 
@@ -39,13 +40,22 @@ class PortActors(object):
                 model.SetEntityShadowShow(False)
         queries = self.factory.CreateQueryVariable(actor)
         # Apply the color values before the mode makes an arrow visible.
+        extended = len(appearance) > 4
+        if extended:
+            self.extended.add(entry)
+        elif entry in self.extended:
+            appearance += (0,) * (len(PORT_ACTOR_QUERIES) - 4)
         values = list(zip(PORT_ACTOR_QUERIES, appearance))
-        return queries is not None and all(queries.Set(name, float(value)) for name, value in reversed(values))
+        applied = queries is not None and all(queries.Set(name, float(value)) for name, value in reversed(values))
+        if applied and not extended:
+            self.extended.discard(entry)
+        return applied
 
     def remove(self, entry):
         actor = self.ids.pop(entry, None)
         if actor is not None:
             self.client.DestroyClientEntity(actor)
+        self.extended.discard(entry)
 
     def shutdown(self):
         for entry in list(self.ids):

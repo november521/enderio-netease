@@ -1,0 +1,7 @@
+{
+  "type": "item",
+  "identifier": "c:dusts/ender_pearl",
+  "items": [
+    "enderio:powdered_ender_pearl"
+  ]
+}

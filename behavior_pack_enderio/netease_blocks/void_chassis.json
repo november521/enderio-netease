@@ -3,9 +3,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "enderio:void_chassis",
-      "menu_category": {
-        "category": "construction"
-      }
+      "category": "enderio"
     },
     "components": {
       "minecraft:geometry": {

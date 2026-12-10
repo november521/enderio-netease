@@ -1,8 +1,11 @@
 import mod.server.extraServerApi as serverApi
 
+from EnderIOScripts.alloy import BLOCK as ALLOY_BLOCK
+from EnderIOScripts.alloy.server import AlloySmelter
 from EnderIOScripts.block_faces import FACES
 from EnderIOScripts.conduits.item_transfer import TRANSFER_INTERVAL_SECONDS
 from EnderIOScripts.conduits.network import ConduitNetwork
+from EnderIOScripts.conduits.mining import MINING_EVENT
 from EnderIOScripts.conduits.port_views import INTEREST_EVENT
 from EnderIOScripts.conduits.ports import NON_ENDPOINT_BLOCKS, VANILLA_PORT_USE_BLOCKS
 from EnderIOScripts.fire_crafting.manager import FireCraftingManager
@@ -10,7 +13,7 @@ from EnderIOScripts.item_recovery import ItemRecovery
 from EnderIOScripts.machines import MENU_ACTION, MODEL_REQUEST
 from EnderIOScripts.machines.menu import MachineMenus
 from EnderIOScripts.machines.model_sync import MachineModelSync
-from EnderIOScripts.stirling import BLOCK as STIRLING_BLOCK, COLLECTION as STIRLING_COLLECTION
+from EnderIOScripts.stirling import BLOCK as STIRLING_BLOCK
 from EnderIOScripts.stirling.server import StirlingGenerator
 
 
@@ -38,8 +41,13 @@ class EnderIOServer(ServerSystem):
         self.fire_crafting = FireCraftingManager(self)
         self.machine_menus = MachineMenus(self)
         self.stirling = StirlingGenerator(self)
-        self.machine_models = MachineModelSync(self, {STIRLING_BLOCK: self.stirling}, serverApi.GetPlayerList)
+        self.alloy = AlloySmelter(self)
+        self.machines = {STIRLING_BLOCK: self.stirling, ALLOY_BLOCK: self.alloy}
+        self.machine_models = MachineModelSync(self, self.machines, serverApi.GetPlayerList)
         self.listeners = (
+            ("ServerEntityTryPlaceBlockEvent", self.conduits.parts, self.conduits.parts.on_place),
+            ("ServerItemUseOnEvent", self.conduits.parts, self.conduits.parts.on_item_use),
+            ("ServerPlayerTryDestroyBlockEvent", self.conduits.parts, self.conduits.parts.on_break),
             ("ItemUseOnAfterServerEvent", self.fire_crafting, self.fire_crafting.on_item_used),
             ("ServerPlaceBlockEntityEvent", self.conduits, self.conduits.on_bundle_placed),
             ("BlockRemoveServerEvent", self, self.on_block_removed),
@@ -56,30 +64,45 @@ class EnderIOServer(ServerSystem):
             ("AddServerPlayerEvent", self.conduits.menu, self.conduits.menu.on_join),
             ("PlayerIntendLeaveServerEvent", self.conduits.menu, self.conduits.menu.on_intend_leave),
             ("DelServerPlayerEvent", self, self.on_player_left),
-            ("ServerBlockEntityTickEvent", self.stirling, self.stirling.on_tick),
+            ("ServerBlockEntityTickEvent", self, self.on_machine_tick),
         )
         for event, receiver, handler in self.listeners:
             self.ListenForEvent(self.engine_namespace, self.engine_system, event, receiver, handler)
         self.ListenForEvent("enderio", "client", "ConduitPortAction", self.conduits.menu, self.conduits.menu.on_action)
         self.ListenForEvent("enderio", "client", INTEREST_EVENT, self.conduits.views, self.conduits.views.on_interest)
+        self.ListenForEvent("enderio", "client", MINING_EVENT, self.conduits.parts.mining, self.conduits.parts.mining.on_hint)
         self.ListenForEvent("enderio", "client", MENU_ACTION, self.machine_menus, self.machine_menus.on_action)
         self.ListenForEvent("enderio", "client", MODEL_REQUEST, self.machine_models, self.machine_models.on_request)
 
     def on_player_left(self, args):
         self.conduits.menu.on_leave(args)
         self.conduits.views.on_leave(args)
+        self.conduits.parts.mining.forget(args["id"])
         self.machine_menus.leave(args["id"])
 
     def on_block_use(self, args):
+        self.conduits.parts.on_block_use(args)
         self.conduits.menu.on_use(args)
-        if args.get("blockName") == STIRLING_BLOCK:
-            self.stirling.on_use(args)
+        machine = self.machines.get(args.get("blockName"))
+        if machine is not None:
+            machine.on_use(args)
+
+    def on_machine_tick(self, args):
+        machine = self.machines.get(args.get("blockName"))
+        if machine is not None:
+            machine.on_tick(args)
 
     def on_container_put(self, args):
-        if args.get("collectionType") == STIRLING_COLLECTION:
-            self.stirling.on_put(args)
-        else:
+        if args.get("collectionType") != "netease_container":
             self.conduits.menu.on_try_put(args)
+            return
+        player = args.get("playerId")
+        position = (args.get("x"), args.get("y"), args.get("z"))
+        if player is not None and None not in position:
+            dimension = self.factory.CreateDimension(player).GetPlayerDimensionId()
+            machine = self.machines.get(self.block_at(dimension, position))
+            if machine is not None:
+                machine.on_put(args)
 
     def on_addons_loaded(self, args):
         if self.iml is not None:
@@ -89,7 +112,9 @@ class EnderIOServer(ServerSystem):
             print("[EnderIO] IML API v1 unavailable")
             return
         self.iml = iml
-        self.stirling.register()
+        self.conduits.energy.register()
+        for machine in self.machines.values():
+            machine.register()
         whitelist = self.factory.CreateBlockUseEventWhiteList(self.level_id)
         for identifier in VANILLA_PORT_USE_BLOCKS:
             whitelist.AddBlockItemListenForUseEvent(identifier + ":*")
@@ -111,6 +136,15 @@ class EnderIOServer(ServerSystem):
             return None
         return self.iml.get_block_capability(dimension, position, FACES[face], "item")
 
+    def energy_port(self, dimension, position, face, block_name=None):
+        if self.iml is None:
+            return None
+        if block_name is None:
+            block_name = self.block_at(dimension, position)
+        if block_name in NON_ENDPOINT_BLOCKS:
+            return None
+        return self.iml.get_block_energy(dimension, position, FACES[face])
+
     def has_redstone_signal(self, dimension, position):
         return ((self.redstone.GetStrength(position, dimension) or 0) > 0
                 or (self.redstone.GetBlockPoweredState(position, dimension) or 0) > 0)
@@ -130,8 +164,11 @@ class EnderIOServer(ServerSystem):
 
     def Update(self):
         self.fire_crafting.update()
+        self.conduits.parts.handled.clear()
+        self.conduits.parts.mining.update()
         self.machine_menus.update()
-        self.stirling.update()
+        for machine in self.machines.values():
+            machine.update()
         self.conduits.update()
 
     def Destroy(self):
@@ -144,5 +181,6 @@ class EnderIOServer(ServerSystem):
             self.UnListenForEvent(self.engine_namespace, self.engine_system, event, receiver, handler)
         self.UnListenForEvent("enderio", "client", "ConduitPortAction", self.conduits.menu, self.conduits.menu.on_action)
         self.UnListenForEvent("enderio", "client", INTEREST_EVENT, self.conduits.views, self.conduits.views.on_interest)
+        self.UnListenForEvent("enderio", "client", MINING_EVENT, self.conduits.parts.mining, self.conduits.parts.mining.on_hint)
         self.UnListenForEvent("enderio", "client", MENU_ACTION, self.machine_menus, self.machine_menus.on_action)
         self.UnListenForEvent("enderio", "client", MODEL_REQUEST, self.machine_models, self.machine_models.on_request)

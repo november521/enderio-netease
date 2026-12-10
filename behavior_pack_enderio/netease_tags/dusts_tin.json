@@ -1,0 +1,7 @@
+{
+  "type": "item",
+  "identifier": "c:dusts/tin",
+  "items": [
+    "enderio:powdered_tin"
+  ]
+}
