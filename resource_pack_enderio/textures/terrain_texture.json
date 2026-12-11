@@ -4,7 +4,9 @@
   "padding": 8,
   "num_mip_levels": 4,
   "texture_data": {
-    "enderio:conduit_empty": {"textures": "textures/blocks/conduit_empty"},
+    "enderio:conduit_empty": {
+      "textures": "textures/blocks/conduit_empty"
+    },
     "enderio:conduit_bundle": {
       "textures": "textures/blocks/conduit_bundle"
     },
@@ -62,13 +64,83 @@
     "enderio:ender_energy_conduit": {
       "textures": "textures/blocks/ender_energy_conduit"
     },
-    "enderio:conductive_alloy_block": {"textures": "textures/blocks/conductive_alloy_block"},
-    "enderio:energetic_alloy_block": {"textures": "textures/blocks/energetic_alloy_block"},
-    "enderio:vibrant_alloy_block": {"textures": "textures/blocks/vibrant_alloy_block"},
-    "enderio:redstone_alloy_block": {"textures": "textures/blocks/redstone_alloy_block"},
-    "enderio:pulsating_alloy_block": {"textures": "textures/blocks/pulsating_alloy_block"},
-    "enderio:dark_steel_block": {"textures": "textures/blocks/dark_steel_block"},
-    "enderio:soularium_block": {"textures": "textures/blocks/soularium_block"},
-    "enderio:end_steel_block": {"textures": "textures/blocks/end_steel_block"}
+    "enderio:conductive_alloy_block": {
+      "textures": "textures/blocks/conductive_alloy_block"
+    },
+    "enderio:energetic_alloy_block": {
+      "textures": "textures/blocks/energetic_alloy_block"
+    },
+    "enderio:vibrant_alloy_block": {
+      "textures": "textures/blocks/vibrant_alloy_block"
+    },
+    "enderio:redstone_alloy_block": {
+      "textures": "textures/blocks/redstone_alloy_block"
+    },
+    "enderio:pulsating_alloy_block": {
+      "textures": "textures/blocks/pulsating_alloy_block"
+    },
+    "enderio:dark_steel_block": {
+      "textures": "textures/blocks/dark_steel_block"
+    },
+    "enderio:soularium_block": {
+      "textures": "textures/blocks/soularium_block"
+    },
+    "enderio:end_steel_block": {
+      "textures": "textures/blocks/end_steel_block"
+    },
+    "enderio:sag_mill_front": {
+      "textures": "textures/blocks/sag_mill_front"
+    },
+    "enderio:sag_mill_front_active": {
+      "textures": "textures/blocks/sag_mill_front_active"
+    },
+    "enderio:enhanced_item_conduit": {
+      "textures": "textures/blocks/conduit_bundle"
+    },
+    "enderio:ender_item_conduit": {
+      "textures": "textures/blocks/conduit_bundle"
+    },
+    "enderio:fluid_conduit": {
+      "textures": "textures/blocks/fluid_conduit"
+    },
+    "enderio:pressurized_fluid_conduit": {
+      "textures": "textures/blocks/pressurized_fluid_conduit"
+    },
+    "enderio:ender_fluid_conduit": {
+      "textures": "textures/blocks/ender_fluid_conduit"
+    },
+    "enderio:redstone_conduit": {
+      "textures": "textures/blocks/redstone_conduit"
+    },
+    "enderio:slice_and_splice_front": {
+      "textures": "textures/blocks/slice_and_splice_front"
+    },
+    "enderio:slice_and_splice_front_active": {
+      "textures": "textures/blocks/slice_and_splice_front_active"
+    },
+    "enderio:soul_machine_top": {
+      "textures": "textures/blocks/soul_machine_top"
+    },
+    "enderio:soul_machine_bottom": {
+      "textures": "textures/blocks/soul_machine_bottom"
+    },
+    "enderio:soul_machine_side": {
+      "textures": "textures/blocks/soul_machine_side"
+    },
+    "enderio:soul_machine_back": {
+      "textures": "textures/blocks/soul_machine_back"
+    },
+    "enderio:ensouled_chassis": {
+      "textures": "textures/blocks/ensouled_chassis"
+    },
+    "enderio:soul_chain": {
+      "textures": "textures/blocks/soul_chain"
+    },
+    "enderio:enderman_head": {
+      "textures": "textures/blocks/enderman_head"
+    },
+    "enderio:soul_chain_item": {
+      "textures": "textures/blocks/soul_chain_item"
+    }
   }
 }

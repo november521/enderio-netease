@@ -1,0 +1,7 @@
+{
+  "type": "item",
+  "identifier": "c:storage_blocks/quartz",
+  "items": [
+    "minecraft:quartz_block"
+  ]
+}

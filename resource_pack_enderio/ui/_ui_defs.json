@@ -6,8 +6,8 @@
     "ui/enderio_machine.json",
     "ui/enderio_stirling.json",
     "ui/enderio_alloy.json",
-    "ui/enderio_creative.json",
-    "ui/enderio_creative_classic.json",
-    "ui/enderio_creative_pocket.json"
+    "ui/enderio_sag_mill.json",
+    "ui/enderio_slice_and_splice.json",
+    "ui/enderio_creative.json"
   ]
 }

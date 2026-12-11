@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_vibrant_gear"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "NIN",
+      "IGI",
+      "NIN"
+    ],
+    "key": {
+      "G": {
+        "tag": "c:gears/energized"
+      },
+      "I": {
+        "item": "enderio:vibrant_alloy_ingot"
+      },
+      "N": {
+        "item": "enderio:vibrant_alloy_nugget"
+      }
+    },
+    "result": {
+      "item": "enderio:vibrant_gear",
+      "count": 1
+    }
+  }
+}

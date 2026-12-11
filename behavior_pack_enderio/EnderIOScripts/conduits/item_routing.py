@@ -1,6 +1,6 @@
 from collections import defaultdict, deque, namedtuple
 
-from EnderIOScripts.conduits.item_config import can_extract, read_item_config
+from EnderIOScripts.conduits.item_config import REDSTONE_CHANNEL, can_extract, read_item_config
 from EnderIOScripts.conduits.item_filter import FILTER_FIELDS, compile_filter
 from EnderIOScripts.conduits.ports import EXTRACT, FACES, INSERT, adjacent
 
@@ -26,15 +26,17 @@ def connected_bundles(start, find_sides, visited):
     return bundles
 
 
-def collect_endpoints(bundles, ports_at, has_redstone_signal):
+def collect_endpoints(bundles, ports_at, has_redstone_signal, has_channel_signal=None):
     sources = []
     targets_by_channel = defaultdict(list)
     signals = {}
 
-    def signal(position):
-        if position not in signals:
-            signals[position] = has_redstone_signal(position)
-        return signals[position]
+    def signal(position, channel):
+        key = position, channel
+        if key not in signals:
+            signals[key] = (has_channel_signal(position, channel) if has_channel_signal
+                            else has_redstone_signal(position))
+        return signals[key]
 
     for position, sides in bundles.items():
         for face, mode, port in ports_at(position, sides):
@@ -45,7 +47,7 @@ def collect_endpoints(bundles, ports_at, has_redstone_signal):
                 if field in saved:
                     config[field] = compile_filter(saved[field])
             endpoint = ItemEndpoint(position, target, target_face, port, config)
-            if mode & EXTRACT and can_extract(config, lambda: signal(position)):
+            if mode & EXTRACT and can_extract(config, lambda: signal(position, config[REDSTONE_CHANNEL])):
                 sources.append(endpoint)
             if mode & INSERT:
                 targets_by_channel[config["insert_channel"]].append(endpoint)
@@ -53,43 +55,34 @@ def collect_endpoints(bundles, ports_at, has_redstone_signal):
     return sources, targets_by_channel
 
 
-def path_lengths(start, goals, bundles):
-    distances = {start: 0}
+def path_properties(start, goals, bundles, tier_at):
+    paths = {start: (0, tier_at(start))}
     remaining = set(goals)
     remaining.discard(start)
     queue = deque([start])
     while queue and remaining:
         position = queue.popleft()
-        distance = distances[position] + 1
+        distance, tier = paths[position]
         for face in range(len(FACES)):
             neighbor = adjacent(position, face)
-            if neighbor in bundles and neighbor not in distances:
-                distances[neighbor] = distance
+            if neighbor in bundles and neighbor not in paths:
+                neighbor_tier = tier_at(neighbor)
+                if not neighbor_tier:
+                    continue
+                paths[neighbor] = distance + 1, min(tier, neighbor_tier)
                 remaining.discard(neighbor)
                 queue.append(neighbor)
-    return distances
+    return paths
 
 
-def ordered_destinations(source, targets_by_channel, bundles):
+def ordered_routes(source, targets_by_channel, bundles, tier_at):
     targets = [target for target in targets_by_channel.get(source.config["extract_channel"], ())
                if target.container != source.container or source.config["self_feed"]]
-    if len(targets) < 2:
-        return targets
-
-    by_priority = defaultdict(list)
-    for target in targets:
-        by_priority[target.config["priority"]].append(target)
-    tied = [target.conduit for group in by_priority.values() if len(group) > 1 for target in group]
-    distances = path_lengths(source.conduit, tied, bundles)
+    paths = path_properties(source.conduit, (target.conduit for target in targets), bundles, tier_at)
 
     def proximity(target):
         distance = sum(abs(a - b) for a, b in zip(source.container, target.container))
-        return distances[target.conduit], distance, target.container, target.container_face
+        return -target.config["priority"], paths[target.conduit][0], distance, target.container, target.container_face
 
-    ordered = []
-    for priority in sorted(by_priority, reverse=True):
-        group = by_priority[priority]
-        if len(group) > 1:
-            group.sort(key=proximity)
-        ordered.extend(group)
-    return ordered
+    return [(target, paths[target.conduit][1])
+            for target in sorted((target for target in targets if target.conduit in paths), key=proximity)]

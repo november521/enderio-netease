@@ -47,7 +47,31 @@
         "energy": "textures/blocks/energy_conduit",
         "enhanced_energy": "textures/blocks/enhanced_energy_conduit",
         "ender_energy": "textures/blocks/ender_energy_conduit",
-        "junction": "textures/blocks/conduit_junction"
+        "junction": "textures/blocks/conduit_junction",
+        "fluid": "textures/blocks/fluid_conduit",
+        "pressurized_fluid": "textures/blocks/pressurized_fluid_conduit",
+        "redstone": "textures/blocks/redstone_conduit",
+        "redstone_active": "textures/blocks/redstone_conduit_active",
+        "ender_fluid_00": "textures/entity/ender_fluid_00",
+        "ender_fluid_01": "textures/entity/ender_fluid_01",
+        "ender_fluid_02": "textures/entity/ender_fluid_02",
+        "ender_fluid_03": "textures/entity/ender_fluid_03",
+        "ender_fluid_04": "textures/entity/ender_fluid_04",
+        "ender_fluid_05": "textures/entity/ender_fluid_05",
+        "ender_fluid_06": "textures/entity/ender_fluid_06",
+        "ender_fluid_07": "textures/entity/ender_fluid_07",
+        "ender_fluid_08": "textures/entity/ender_fluid_08",
+        "ender_fluid_09": "textures/entity/ender_fluid_09",
+        "ender_fluid_10": "textures/entity/ender_fluid_10",
+        "ender_fluid_11": "textures/entity/ender_fluid_11",
+        "ender_fluid_12": "textures/entity/ender_fluid_12",
+        "ender_fluid_13": "textures/entity/ender_fluid_13",
+        "ender_fluid_14": "textures/entity/ender_fluid_14",
+        "ender_fluid_15": "textures/entity/ender_fluid_15",
+        "ender_fluid_16": "textures/entity/ender_fluid_16",
+        "ender_fluid_17": "textures/entity/ender_fluid_17",
+        "ender_fluid_18": "textures/entity/ender_fluid_18",
+        "ender_fluid_19": "textures/entity/ender_fluid_19"
       },
       "geometry": {
         "default": "geometry.enderio.conduit_ports",
@@ -91,7 +115,24 @@
         "item_east_extract": "geometry.enderio.bundle_item_east_extract",
         "item_lanes": "geometry.enderio.bundle_item_lanes",
         "ends": "geometry.enderio.bundle_ends",
-        "junction": "geometry.enderio.bundle_junction"
+        "junction": "geometry.enderio.bundle_junction",
+        "four_arms": "geometry.enderio.four_arms",
+        "four_connectors": "geometry.enderio.four_connectors",
+        "four_plates": "geometry.enderio.four_plates",
+        "four_core": "geometry.enderio.four_core",
+        "four_hub": "geometry.enderio.four_hub",
+        "four_down_insert": "geometry.enderio.four_down_insert",
+        "four_down_extract": "geometry.enderio.four_down_extract",
+        "four_up_insert": "geometry.enderio.four_up_insert",
+        "four_up_extract": "geometry.enderio.four_up_extract",
+        "four_north_insert": "geometry.enderio.four_north_insert",
+        "four_north_extract": "geometry.enderio.four_north_extract",
+        "four_south_insert": "geometry.enderio.four_south_insert",
+        "four_south_extract": "geometry.enderio.four_south_extract",
+        "four_west_insert": "geometry.enderio.four_west_insert",
+        "four_west_extract": "geometry.enderio.four_west_extract",
+        "four_east_insert": "geometry.enderio.four_east_insert",
+        "four_east_extract": "geometry.enderio.four_east_extract"
       },
       "scripts": {
         "initialize": [
@@ -107,7 +148,28 @@
           "variable.enderio_shared_faces = 0.0;",
           "variable.enderio_item_core = 0.0;",
           "variable.enderio_energy_core = 0.0;",
-          "variable.enderio_junction = 0.0;"
+          "variable.enderio_junction = 0.0;",
+          "variable.enderio_multi = 0.0;",
+          "variable.enderio_fluid_tier = 0.0;",
+          "variable.enderio_power_active = 0.0;",
+          "variable.enderio_multi_box = 0.0;",
+          "variable.enderio_energy_grid = 0.0;",
+          "variable.enderio_energy_body = 0.0;",
+          "variable.enderio_energy_modes = 0.0;",
+          "variable.enderio_fluid_grid = 0.0;",
+          "variable.enderio_fluid_body = 0.0;",
+          "variable.enderio_fluid_modes = 0.0;",
+          "variable.enderio_item_grid = 0.0;",
+          "variable.enderio_item_body = 0.0;",
+          "variable.enderio_item_modes = 0.0;",
+          "variable.enderio_redstone_grid = 0.0;",
+          "variable.enderio_redstone_body = 0.0;",
+          "variable.enderio_redstone_modes = 0.0;",
+          "variable.enderio_multi_energy_tier = 0.0;",
+          "variable.enderio_fluid_insert = 0.0;",
+          "variable.enderio_fluid_extract = 0.0;",
+          "variable.enderio_redstone_insert = 0.0;",
+          "variable.enderio_redstone_extract = 0.0;"
         ]
       },
       "render_controllers": [
@@ -236,6 +298,192 @@
         },
         {
           "controller.render.enderio.bundle_junction": "variable.enderio_junction > 0"
+        },
+        {
+          "controller.render.enderio.four_plates": "variable.enderio_multi && (1)"
+        },
+        {
+          "controller.render.enderio.four_energy_core": "variable.enderio_multi && (variable.enderio_energy_body > 0)"
+        },
+        {
+          "controller.render.enderio.four_energy_arms": "variable.enderio_multi && (variable.enderio_energy_grid > 0)"
+        },
+        {
+          "controller.render.enderio.four_energy_connectors": "variable.enderio_multi && (variable.enderio_energy_modes > 0)"
+        },
+        {
+          "controller.render.enderio.four_fluid_core": "variable.enderio_multi && (variable.enderio_fluid_body > 0)"
+        },
+        {
+          "controller.render.enderio.four_fluid_arms": "variable.enderio_multi && (variable.enderio_fluid_grid > 0)"
+        },
+        {
+          "controller.render.enderio.four_fluid_connectors": "variable.enderio_multi && (variable.enderio_fluid_modes > 0)"
+        },
+        {
+          "controller.render.enderio.four_item_core": "variable.enderio_multi && (variable.enderio_item_body > 0)"
+        },
+        {
+          "controller.render.enderio.four_item_arms": "variable.enderio_multi && (variable.enderio_item_grid > 0)"
+        },
+        {
+          "controller.render.enderio.four_item_connectors": "variable.enderio_multi && (variable.enderio_item_modes > 0)"
+        },
+        {
+          "controller.render.enderio.four_redstone_core": "variable.enderio_multi && (variable.enderio_redstone_body > 0)"
+        },
+        {
+          "controller.render.enderio.four_redstone_arms": "variable.enderio_multi && (variable.enderio_redstone_grid > 0)"
+        },
+        {
+          "controller.render.enderio.four_redstone_connectors": "variable.enderio_multi && (variable.enderio_redstone_modes > 0)"
+        },
+        {
+          "controller.render.enderio.four_hub": "variable.enderio_multi && (variable.enderio_multi_box > 0)"
+        },
+        {
+          "controller.render.enderio.four_down_insert_energy": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_energy_modes / 1.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_down_insert_fluid": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_fluid_modes / 1.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_down_insert_item": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_item_modes / 1.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_down_insert_redstone": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_redstone_modes / 1.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_down_extract_energy": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_energy_modes / 1.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_down_extract_fluid": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_fluid_modes / 1.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_down_extract_item": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_item_modes / 1.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_down_extract_redstone": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_redstone_modes / 1.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_up_insert_energy": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_energy_modes / 4.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_up_insert_fluid": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_fluid_modes / 4.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_up_insert_item": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_item_modes / 4.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_up_insert_redstone": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_redstone_modes / 4.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_up_extract_energy": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_energy_modes / 4.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_up_extract_fluid": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_fluid_modes / 4.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_up_extract_item": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_item_modes / 4.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_up_extract_redstone": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_redstone_modes / 4.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_north_insert_energy": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_energy_modes / 16.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_north_insert_fluid": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_fluid_modes / 16.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_north_insert_item": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_item_modes / 16.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_north_insert_redstone": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_redstone_modes / 16.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_north_extract_energy": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_energy_modes / 16.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_north_extract_fluid": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_fluid_modes / 16.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_north_extract_item": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_item_modes / 16.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_north_extract_redstone": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_redstone_modes / 16.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_south_insert_energy": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_energy_modes / 64.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_south_insert_fluid": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_fluid_modes / 64.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_south_insert_item": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_item_modes / 64.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_south_insert_redstone": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_redstone_modes / 64.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_south_extract_energy": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_energy_modes / 64.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_south_extract_fluid": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_fluid_modes / 64.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_south_extract_item": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_item_modes / 64.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_south_extract_redstone": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_redstone_modes / 64.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_west_insert_energy": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_energy_modes / 256.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_west_insert_fluid": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_fluid_modes / 256.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_west_insert_item": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_item_modes / 256.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_west_insert_redstone": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_redstone_modes / 256.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_west_extract_energy": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_energy_modes / 256.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_west_extract_fluid": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_fluid_modes / 256.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_west_extract_item": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_item_modes / 256.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_west_extract_redstone": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_redstone_modes / 256.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_east_insert_energy": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_energy_modes / 1024.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_east_insert_fluid": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_fluid_modes / 1024.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_east_insert_item": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_item_modes / 1024.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_east_insert_redstone": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_redstone_modes / 1024.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_east_extract_energy": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_energy_modes / 1024.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_east_extract_fluid": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_fluid_modes / 1024.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_east_extract_item": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_item_modes / 1024.0), 4.0) > 0)"
+        },
+        {
+          "controller.render.enderio.four_east_extract_redstone": "variable.enderio_multi && (math.mod(math.floor(variable.enderio_redstone_modes / 1024.0), 4.0) > 0)"
         }
       ]
     }

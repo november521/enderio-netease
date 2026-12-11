@@ -1,0 +1,7 @@
+{
+  "type": "item",
+  "identifier": "c:dusts/copper",
+  "items": [
+    "enderio:powdered_copper"
+  ]
+}

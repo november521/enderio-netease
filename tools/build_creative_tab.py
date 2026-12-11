@@ -47,7 +47,10 @@ def build():
             {"native@crafting.scroll_grid_panel": {"bindings": visibility(False)}},
             {"enderio_ordered_slots": {"type": "collection_panel", "collection_name": "recipe_book", "size": ["100%", ((len(entries) + initial_columns - 1) // initial_columns) * cell], "bindings": visibility(True),
                                       "controls": slots}}]}
-        write("enderio_creative_" + mode, {"namespace": namespace, scroll + "@" + parent: {
+        # Merge at the vanilla file path. Separate ui_defs in the crafting namespace
+        # leave two files defining the same control when the inventory is prebuilt.
+        screen_file = "inventory_screen" if mode == "classic" else "inventory_screen_pocket"
+        write(screen_file, {"namespace": namespace, scroll + "@" + parent: {
             "$scrolling_content": "enderio_creative." + mode, "$collection_name": "recipe_book"}})
     write("enderio_creative", layout)
 

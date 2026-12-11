@@ -1,7 +1,7 @@
 """Short-lived touch rays for the native mixed-bundle break event."""
 from math import sqrt
 
-from EnderIOScripts.conduits.bundle import BUNDLE_BLOCKS, ENERGY_PARTS, ITEM_PART, energy_part
+from EnderIOScripts.conduits.bundle import BUNDLE_BLOCKS, ENERGY_PARTS, energy_part
 from EnderIOScripts.conduits.layout import ray_distance
 from EnderIOScripts.conduits.port_views import REACH
 
@@ -48,7 +48,7 @@ class MiningHints(object):
         entry, direction = args.get("entry"), args.get("direction")
         block, tier = args.get("block"), args.get("tier")
         if (not player or block not in tuple(BUNDLE_BLOCKS)
-                or type(tier) != int or not 1 <= tier <= len(ENERGY_PARTS)
+                or type(tier) != int or not 0 <= tier <= len(ENERGY_PARTS)
                 or not isinstance(position, (list, tuple)) or len(position) != 3
                 or not all(type(v) == int for v in position)
                 or not vector_in(entry, 0, 1) or not any(min(v, 1 - v) < 1e-5 for v in entry)
@@ -64,14 +64,13 @@ class MiningHints(object):
                 or server.block_at(dimension, position) != block):
             return
         bundle = self.network.read_bundle(dimension, position)
-        part = ENERGY_PARTS[tier - 1]
-        if bundle and ITEM_PART in bundle["parts"] and energy_part(bundle) == part:
+        part = ENERGY_PARTS[tier - 1] if tier else None
+        if bundle and len(bundle["parts"]) > 1 and energy_part(bundle) == part:
             origin = tuple(p + e for p, e in zip(position, entry))
-            self.entries[player] = (self.clock + HINT_TICKS, dimension, position, block, part, origin, tuple(direction))
+            self.entries[player] = (self.clock + HINT_TICKS, dimension, position, block, frozenset(bundle["parts"]), origin, tuple(direction))
 
     def take(self, player, dimension, position, block, bundle):
         hint = self.entries.pop(player, None)
-        if (hint and hint[0] >= self.clock and hint[1:5] == (dimension, position, block, energy_part(bundle))
-                and ITEM_PART in bundle["parts"]):
+        if (hint and hint[0] >= self.clock and hint[1:5] == (dimension, position, block, frozenset(bundle["parts"]))):
             return hint[5:]
         return None

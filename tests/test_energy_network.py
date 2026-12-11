@@ -25,6 +25,9 @@ class EnergyRoutingTests(unittest.TestCase):
         )
         self.network = EnergyNetwork(server)
 
+    def has_channel_signal(self, dimension, position, channel):
+        return self.redstone
+
     def energy_tier(self, dimension, position):
         if self.engine.CheckChunkState(dimension, position):
             return self.nodes.get((dimension, position), 0)

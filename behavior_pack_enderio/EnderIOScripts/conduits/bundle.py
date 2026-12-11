@@ -1,52 +1,78 @@
 from copy import deepcopy
+from itertools import product
 
 
 BUNDLE_BLOCK_ID = "enderio:conduit_bundle"
 BUNDLE_DATA_KEY = "enderio:conduit_bundle"
 ITEM_PART = "enderio:item"
 ENERGY_PARTS = ("enderio:energy", "enderio:enhanced_energy", "enderio:ender_energy")
-PART_ITEMS = dict((part, part + "_conduit") for part in ENERGY_PARTS)
+ITEM_TIERS = (ITEM_PART, "enderio:enhanced_item", "enderio:ender_item")
+FLUID_PARTS = ("enderio:fluid", "enderio:pressurized_fluid", "enderio:ender_fluid")
+REDSTONE_PART = "enderio:redstone"
+FAMILIES = {"item": ITEM_TIERS, "energy": ENERGY_PARTS, "fluid": FLUID_PARTS, "redstone": (REDSTONE_PART,)}
+PART_ITEMS = dict((part, part + "_conduit") for family in FAMILIES.values() for part in family)
 PART_ITEMS[ITEM_PART] = BUNDLE_BLOCK_ID
 ITEM_PARTS = dict((item, part) for part, item in PART_ITEMS.items())
 BUNDLE_BLOCKS = frozenset(ITEM_PARTS)
 CONTENT_STATE = "enderio:content"
 
 
+CONTENT_PAGE = "enderio:content_page"
+# Preserve the original seven states. The remaining compositions use two small
+# native state properties so that structures and native loot work without scripts.
+COMPOSITIONS = [(), (ITEM_PART,)] + [(e,) for e in ENERGY_PARTS] + [(ITEM_PART, e) for e in ENERGY_PARTS]
+for selection in product((None,) + ITEM_TIERS, (None,) + ENERGY_PARTS,
+                         (None,) + FLUID_PARTS, (None, REDSTONE_PART)):
+    composition = tuple(p for p in selection if p)
+    if composition not in COMPOSITIONS:
+        COMPOSITIONS.append(composition)
+CONTENT_CODES = dict((frozenset(parts), i) for i, parts in enumerate(COMPOSITIONS))
+REDSTONE_HOST = PART_ITEMS[REDSTONE_PART]
+# This host always contains redstone. Code 0 is the standalone conduit.
+REDSTONE_COMPOSITIONS = [parts for parts in COMPOSITIONS if REDSTONE_PART in parts]
+REDSTONE_CODES = dict((frozenset(parts), i) for i, parts in enumerate(REDSTONE_COMPOSITIONS))
+
+
 def new_bundle(block=BUNDLE_BLOCK_ID, content=0):
-    # Commands and structures can place a non-default state without entity data.
-    if content == 1:
-        parts = (ITEM_PART,)
-    elif content in (2, 3, 4):
-        parts = (ENERGY_PARTS[content - 2],)
-    elif content in (5, 6, 7):
-        parts = (ITEM_PART, ENERGY_PARTS[content - 5])
-    else:
-        parts = (ITEM_PARTS[block],)
+    compositions = REDSTONE_COMPOSITIONS if block == REDSTONE_HOST else COMPOSITIONS
+    parts = compositions[content] if 0 < content < len(compositions) else (ITEM_PARTS[block],)
     return {"version": 2, "parts": {part: {"sides": {}} for part in parts}}
 
 
+def family_part(bundle, family):
+    return next((p for p in FAMILIES[family] if bundle and p in bundle["parts"]), None)
+
+
 def energy_part(bundle):
-    parts = bundle["parts"] if bundle else {}
-    return next((part for part in ENERGY_PARTS if part in parts), None)
+    return family_part(bundle, "energy")
+
+
+def item_part(bundle):
+    return family_part(bundle, "item")
+
+
+def fluid_part(bundle):
+    return family_part(bundle, "fluid")
+
+
+def redstone_part(bundle):
+    return family_part(bundle, "redstone")
 
 
 def content_state(bundle, block):
-    """Zero is the native host's initial state, including legacy item-only saves."""
-    parts = bundle["parts"]
-    if len(parts) == 1 and ITEM_PARTS[block] in parts:
-        return 0
-    energy = energy_part(bundle)
-    if energy is None:
-        return 1
-    return (5 if ITEM_PART in parts else 2) + ENERGY_PARTS.index(energy)
+    parts = frozenset(bundle["parts"])
+    if block == REDSTONE_HOST:
+        return REDSTONE_CODES[parts]
+    return 0 if parts == frozenset((ITEM_PARTS[block],)) else CONTENT_CODES[parts]
 
 
 def install_part(bundle, part):
     parts = bundle["parts"]
     if part in parts:
         return None, None
-    replaced = energy_part(bundle) if part in ENERGY_PARTS else None
-    if replaced and ENERGY_PARTS.index(replaced) >= ENERGY_PARTS.index(part):
+    group = next(group for group in FAMILIES.values() if part in group)
+    replaced = next((p for p in group if p in parts), None)
+    if replaced and group.index(replaced) >= group.index(part):
         return None, None
     updated = deepcopy(bundle)
     updated["version"] = 2

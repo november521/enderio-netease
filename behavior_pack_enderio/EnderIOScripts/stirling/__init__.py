@@ -5,4 +5,3 @@ TITLE = "EnderIO Stirling Generator"
 EFFECT = "StirlingGeneratorEffect"
 FUEL_SLOT = 0
 CAPACITOR_SLOT = 1
-BASIC_CAPACITOR = "enderio:basic_capacitor"

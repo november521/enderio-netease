@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_fluid_conduit"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "BBB",
+      "CGC",
+      "BBB"
+    ],
+    "key": {
+      "B": {
+        "item": "enderio:conduit_binder"
+      },
+      "C": {
+        "tag": "c:ingots/conductive_alloy"
+      },
+      "G": {
+        "tag": "c:glass_blocks/clear"
+      }
+    },
+    "result": {
+      "item": "enderio:fluid_conduit",
+      "count": 8
+    }
+  }
+}

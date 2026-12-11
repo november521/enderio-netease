@@ -17,7 +17,7 @@ class StirlingClientTest(unittest.TestCase):
             machine_view = importlib.import_module("EnderIOScripts.machines.client.view")
             overlay = importlib.import_module("EnderIOScripts.machines.client.ioconfig.overlay")
         api.GetTopUINode = Mock(return_value=node)
-        for module in (stirling, machine_screen, machine_view, overlay):
+        for module in (machine_screen, machine_view, overlay):
             api_patch = patch.object(module, "clientApi", api)
             api_patch.start()
             self.addCleanup(api_patch.stop)
@@ -38,6 +38,31 @@ class StirlingClientTest(unittest.TestCase):
             burn_duration=20, position=(8, 64, 8), facing="north", faces={},
         ))
         return api, view
+
+    def test_native_capacitor_slot_allows_each_tier_and_empty_hand_removal(self):
+        for platform in (0, 1):
+            with self.subTest(platform=platform):
+                _, view = self.make_view(platform)
+                view.on_push({"screenDef": view.screen})
+                target = dict(collectionType="netease_container", collectionName="EnderIO Stirling Generator",
+                              collectionIndex=1)
+                view.state = {"installed": False}
+                for attempt in (view.on_put, view.on_add):
+                    for name in ("basic_capacitor", "double_layer_capacitor", "octadic_capacitor"):
+                        offered = dict(target, itemDict={"newItemName": "enderio:" + name, "count": 1})
+                        attempt(offered)
+                        self.assertFalse(offered.get("cancel"))
+                    stacked = dict(target, itemDict={"newItemName": "enderio:octadic_capacitor", "count": 2})
+                    attempt(stacked)
+                    self.assertTrue(stacked["cancel"])
+                view.state["installed"] = True
+                occupied = dict(target, itemDict={"newItemName": "enderio:double_layer_capacitor", "count": 1})
+                view.on_add(occupied)
+                self.assertTrue(occupied["cancel"])
+                for cursor in (None, {"newItemName": "minecraft:air", "count": 0}):
+                    take = dict(target, itemDict=cursor)
+                    view.on_add(take)
+                    self.assertFalse(take.get("cancel"))
 
     def test_stirling_uses_shared_overlay_for_preview_and_face_selection(self):
         api, view = self.make_view(0)
@@ -565,7 +590,7 @@ class StirlingClientTest(unittest.TestCase):
                 caption.assert_not_called()
                 panel.draw(dict(panel.state, redstone="active_with_signal"))
                 panel.get("/redstone/icon").asImage.return_value.SetSprite.assert_called_with(
-                    "textures/ui/enderio/stirling/redstone_active_with_signal")
+                    "textures/ui/enderio/redstone_active_with_signal")
                 if panel.touch:
                     caption.assert_called_once_with("收到信号时工作", True)
                 viewport.GetSize.return_value = (225, 210)

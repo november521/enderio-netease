@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "enderio:erase_slice_and_splice"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "enderio:slice_and_splice"
+      }
+    ],
+    "result": {
+      "item": "enderio:slice_and_splice",
+      "count": 1
+    }
+  }
+}

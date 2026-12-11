@@ -1,0 +1,10 @@
+{
+  "type": "item",
+  "identifier": "c:gears",
+  "items": [
+    "#c:gears/iron",
+    "#c:gears/vibrant",
+    "#c:gears/energized",
+    "#c:gears/dark_steel"
+  ]
+}

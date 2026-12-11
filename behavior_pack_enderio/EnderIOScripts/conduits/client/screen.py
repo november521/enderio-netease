@@ -4,16 +4,19 @@ import time
 import mod.client.extraClientApi as clientApi
 
 from EnderIOScripts import redstone_control
+from EnderIOScripts.conduits.bundle import FAMILIES
 from EnderIOScripts.conduits.client.inventory_screen import PortInventoryScreen
+from EnderIOScripts.conduits.layout import FAMILY_ORDER
 from EnderIOScripts.conduits.item_config import (
     CHANNEL_FIELDS, CHANNELS, EXTRACT_REDSTONE_CONTROL, EXTRACTION_TOGGLES, IO_FIELDS, PRIORITY_STEPS,
+    REDSTONE_CHANNEL as SIGNAL_CHANNEL,
 )
 from EnderIOScripts.container_tooltip import ContainerTooltip
 
 
-SIGNAL_CHANNEL = "extract_redstone_channel"
 CHANNEL_CAPTIONS = {"insert_channel": u"存入频道", "extract_channel": u"提取频道", SIGNAL_CHANNEL: u"红石频道"}
-ENERGY_ICONS = ("energy", "enhanced_energy", "ender_energy")
+TAB_NAMES = ("first", "second", "third", "fourth")
+REDSTONE_IO = {"extract": u"输入", "insert": u"输出"}
 COLOR_CAPTIONS = {
     "green": u"绿色", "brown": u"棕色", "blue": u"蓝色", "purple": u"紫色",
     "cyan": u"青色", "light_gray": u"淡灰色", "gray": u"灰色", "pink": u"粉红色",
@@ -28,7 +31,7 @@ REDSTONE_CAPTIONS = {
     redstone_control.NEVER_ACTIVE: u"从不工作",
 }
 TOGGLE_CAPTIONS = {"round_robin": u"轮送", "self_feed": u"自供给"}
-TOUCH_SWITCH_CAPTIONS = dict(TOGGLE_CAPTIONS, insert=u"存入", extract=u"提取")
+TOUCH_SWITCH_CAPTIONS = dict(TOGGLE_CAPTIONS, insert=u"存入", extract=u"提取", strong_output=u"强信号")
 TOUCH_REDSTONE_CAPTIONS = dict(REDSTONE_CAPTIONS, active_with_signal=u"有信号时工作",
                                active_without_signal=u"无信号时工作")
 
@@ -62,9 +65,9 @@ class ConduitPortScreen(object):
         self.inventory.create()
         self.bind_button("/panel/close", self.close)
         self.bind_button("/panel/filter_editor/close", self.close)
-        self.bind_button("/panel/first_part", self.select_part)
-        self.bind_button("/panel/second_part", self.select_part)
-        for name in IO_FIELDS + EXTRACTION_TOGGLES:
+        for tab in TAB_NAMES:
+            self.bind_button("/panel/" + tab + "_part", self.select_part)
+        for name in IO_FIELDS + EXTRACTION_TOGGLES + ("strong_output",):
             self.bind_button("/panel/options/" + name, self.toggle, tooltip=name in TOGGLE_CAPTIONS)
         for field in CHANNEL_FIELDS + (SIGNAL_CHANNEL,):
             self.bind_button("/panel/options/" + field, self.open_palette, tooltip=True)
@@ -116,18 +119,18 @@ class ConduitPortScreen(object):
         def changed(field):
             return initial or session_changed or part_changed or previous.get(field) != state.get(field)
 
-        for field in IO_FIELDS:
-            if changed(field):
+        for field in IO_FIELDS + ("strong_output",):
+            if field in state and changed(field):
                 self.control("/options/" + field + "/icon").SetVisible(state[field])
         for field in EXTRACTION_TOGGLES:
-            if changed(field):
+            if field in state and changed(field):
                 suffix = "_enabled" if state[field] else "_disabled"
                 self.set_icon(field, field + suffix)
         for field in CHANNEL_FIELDS:
-            if changed(field):
+            if field in state and changed(field):
                 self.set_icon(field, "dye_color/" + state[field])
-        mode = state[EXTRACT_REDSTONE_CONTROL]
-        if changed(EXTRACT_REDSTONE_CONTROL):
+        mode = state.get(EXTRACT_REDSTONE_CONTROL)
+        if mode is not None and changed(EXTRACT_REDSTONE_CONTROL):
             margin = int(self.touch_mode)
             self.set_icon("redstone", "redstone_" + mode,
                           offset=(margin, margin + (0.5 if mode == redstone_control.ACTIVE_WITH_SIGNAL else 0)))
@@ -137,7 +140,7 @@ class ConduitPortScreen(object):
             self.step_index = 0
             self.pending_touch_settings.clear()
             self.show_overlays()
-        if changed("priority"):
+        if "priority" in state and changed("priority"):
             self.update_priority()
         if self.touch_mode:
             if self.channel_field is not None and changed(self.channel_field):
@@ -146,34 +149,70 @@ class ConduitPortScreen(object):
                 self.update_touch_redstone_selection(mode)
             self.confirm_touch_setting()
         self.inventory.set_state(state, session_changed)
+        if (initial or part_changed) and ("redstone" in (state.get("part"), previous.get("part"))):
+            self.position_io(state.get("part") == "redstone")
         if (initial or session_changed or part_changed or any(previous.get(key) != state.get(key)
-                for key in ("parts", "energy_tier", "filter_editor", EXTRACT_REDSTONE_CONTROL, SIGNAL_CHANNEL))):
+                for key in ("parts", "energy_tier", "item_tier", "fluid_tier", "filter_editor",
+                            EXTRACT_REDSTONE_CONTROL, SIGNAL_CHANNEL))):
             self.draw_parts()
         if self.hovered is not None:
             self.update_tooltip()
 
     def select_part(self, args):
-        part = "energy" if args["ButtonPath"].endswith("/first_part") else "item"
-        if part != self.state.get("part", "item") and part in self.state.get("parts", ()):
-            self.request("select_part", part)
+        tab = args["ButtonPath"].rsplit("/", 1)[-1].split("_")[0]
+        index = TAB_NAMES.index(tab)
+        parts = self.tab_parts()
+        if index < len(parts) and parts[index] != self.state.get("part", "item"):
+            self.request("select_part", parts[index])
+
+    def tab_parts(self):
+        available = self.state.get("parts", (self.state.get("part", "item"),))
+        return [part for part in FAMILY_ORDER if part in available]
+
+    def position_io(self, redstone):
+        # Redstone calls extraction into the network its input, shown on the left.
+        margin = int(self.touch_mode)
+        for field in IO_FIELDS:
+            left = (field == "extract") if redstone else (field == "insert")
+            x = 22 if left else 112
+            self.control("/options/" + field).SetPosition((x - margin, 7 - margin))
+            self.control("/options/" + field + "_title").SetPosition((x + 18, 11))
+            title = REDSTONE_IO[field] if redstone else TOUCH_SWITCH_CAPTIONS[field]
+            self.touch_label("/options/" + field + "_title", title)
+            for group in ("/options/", "/palette/"):
+                self.control(group + field + "_channel").SetPosition((x - margin, 27 - margin))
 
     def draw_parts(self):
         state = self.state
-        energy = state.get("part") == "energy"
+        part = state.get("part", "item")
+        redstone = part == "redstone"
         editing = bool(state.get("filter_editor"))
-        two = len(state.get("parts") or ()) > 1 and not editing
-        icon = ENERGY_ICONS[max(0, min(2, (state.get("energy_tier") or 1) - 1))]
-        self.control("/tab_icon").asImage().SetSprite(ICON_ROOT + (icon if energy or two else "item"))
-        for path in ("/first_part", "/second_tab", "/second_icon", "/second_part"):
-            self.control(path).SetVisible(two)
-        if not editing:
-            self.control("/tab_join").SetPosition((203, 30 if two and not energy else 4))
-        self.control("/filter_slots").SetVisible(not energy and not editing)
-        for field in CHANNEL_FIELDS + EXTRACTION_TOGGLES:
-            self.control("/options/" + field).SetVisible(not energy)
+        parts = self.tab_parts()
+        for index, tab in enumerate(TAB_NAMES):
+            visible = index < len(parts) and not editing
+            self.control("/" + tab + "_part").SetVisible(visible and len(parts) > 1)
+            icon_path = "/tab_icon" if index == 0 else "/" + tab + "_icon"
+            if index:
+                self.control("/" + tab + "_tab").SetVisible(visible)
+                self.control(icon_path).SetVisible(visible)
+            if visible:
+                family = parts[index]
+                tiers = FAMILIES[family]
+                tier = max(1, min(len(tiers), state.get(family + "_tier") or 1))
+                self.control(icon_path).asImage().SetSprite(ICON_ROOT + tiers[tier - 1].split(":")[1])
+        if not editing and part in parts:
+            self.control("/tab_join").SetPosition((203, 4 + 26 * parts.index(part)))
+        self.control("/filter_slots").SetVisible(part == "item" and not editing)
+        for field in EXTRACTION_TOGGLES:
+            self.control("/options/" + field).SetVisible(part == "item")
+        for field in ("priority_title", "step", "priority_up", "priority_down", "redstone"):
+            self.control("/options/" + field).SetVisible(not redstone)
+        for field in ("strong_output", "strong_title", "left_color_title", "right_color_title"):
+            self.control("/options/" + field).SetVisible(redstone)
         for field in CHANNEL_FIELDS:
-            self.control("/palette/" + field).SetVisible(not energy)
-        show_signal = energy and redstone_control.is_signal_sensitive(state[EXTRACT_REDSTONE_CONTROL])
+            for group in ("/options/", "/palette/"):
+                self.control(group + field).SetVisible(part != "energy")
+        show_signal = SIGNAL_CHANNEL in state and redstone_control.is_signal_sensitive(state.get(EXTRACT_REDSTONE_CONTROL))
         if not show_signal and self.channel_field == SIGNAL_CHANNEL:
             self.back(None)
         for group in ("/options/", "/palette/"):
@@ -251,7 +290,7 @@ class ConduitPortScreen(object):
 
     def update_touch_color_picker(self):
         channel = self.state[self.channel_field]
-        self.touch_label(self.palette_picker + "/channel_title", CHANNEL_CAPTIONS[self.channel_field])
+        self.touch_label(self.palette_picker + "/channel_title", self.channel_caption(self.channel_field))
         self.touch_label(self.palette_picker + "/current", u"当前：" + COLOR_CAPTIONS[channel])
         self.update_touch_selection(self.palette_picker + "/swatches", self.channel_selection, channel)
         self.channel_selection = channel
@@ -283,7 +322,9 @@ class ConduitPortScreen(object):
         if field in CHANNEL_CAPTIONS:
             message = COLOR_CAPTIONS[value]
         elif field in TOUCH_SWITCH_CAPTIONS:
-            message = TOUCH_SWITCH_CAPTIONS[field] + (u"启用" if value else u"禁用")
+            title = (REDSTONE_IO[field] if self.state.get("part") == "redstone" and field in IO_FIELDS
+                     else TOUCH_SWITCH_CAPTIONS[field])
+            message = title + (u"启用" if value else u"禁用")
         elif field == EXTRACT_REDSTONE_CONTROL:
             control = "redstone"
             message = TOUCH_REDSTONE_CAPTIONS[value]
@@ -338,6 +379,11 @@ class ConduitPortScreen(object):
     def OnDeactive(self):
         self.hide_tooltip()
 
+    def channel_caption(self, field):
+        if self.state.get("part") == "redstone" and field in CHANNEL_FIELDS:
+            return REDSTONE_IO[field.split("_")[0]] + u"频道"
+        return CHANNEL_CAPTIONS[field]
+
     def update_tooltip(self):
         button = self.hovered.rsplit("/", 1)[-1]
         if "/filter_slots/" in self.hovered or "/filter_editor/" in self.hovered:
@@ -345,7 +391,7 @@ class ConduitPortScreen(object):
         elif button in TOGGLE_CAPTIONS:
             lines = (TOGGLE_CAPTIONS[button] + (u"启用" if self.state[button] else u"禁用"),)
         elif button in CHANNEL_CAPTIONS:
-            lines = (CHANNEL_CAPTIONS[button], COLOR_CAPTIONS[self.state[button]])
+            lines = (self.channel_caption(button), COLOR_CAPTIONS[self.state[button]])
         elif button in COLOR_CAPTIONS:
             lines = (COLOR_CAPTIONS[button],)
         elif button in ("redstone", "cycle"):

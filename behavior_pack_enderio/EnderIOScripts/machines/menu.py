@@ -21,7 +21,8 @@ class MachineMenus(object):
         self.serial += 1
         session = _Session(self.serial, machine, dimension, position, self.clock + 100)
         self.sessions[player] = session
-        self.send_state(player, session, {"open": True})
+        opening_state = getattr(machine, "opening_state", None)
+        self.send_state(player, session, opening_state() if opening_state else {"open": True})
 
     def can_use(self, player, dimension, position):
         factory = self.server.factory

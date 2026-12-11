@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:dark_bimetal_gear"
+    },
+    "components": {
+      "minecraft:icon": "enderio_dark_bimetal_gear"
+    }
+  }
+}

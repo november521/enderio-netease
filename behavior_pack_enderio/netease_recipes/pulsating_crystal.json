@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_pulsating_crystal"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "PPP",
+      "PDP",
+      "PPP"
+    ],
+    "key": {
+      "D": {
+        "tag": "c:gems/diamond"
+      },
+      "P": {
+        "tag": "c:nuggets/pulsating_alloy"
+      }
+    },
+    "result": {
+      "item": "enderio:pulsating_crystal",
+      "count": 1
+    }
+  }
+}

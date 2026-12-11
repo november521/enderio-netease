@@ -1,0 +1,15 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:withering_powder",
+      "category": "enderio"
+    },
+    "components": {
+      "minecraft:max_stack_size": 64,
+      "netease:customtips": {
+        "value": "§7半自磨机研磨凋灵骷髅头或凋零玫瑰可产出§r"
+      }
+    }
+  }
+}

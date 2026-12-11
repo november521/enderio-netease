@@ -1,12 +1,22 @@
 from EnderIOScripts.conduits import PORT_SCREEN
 from EnderIOScripts.conduits.bundle import BUNDLE_BLOCKS
 from EnderIOScripts.conduits.energy import energy_config, energy_config_change
+from EnderIOScripts.conduits.fluid import fluid_config, fluid_config_change
 from EnderIOScripts.conduits.inventory import (
     FILTER_SLOT_FIELDS, FIRST_SAMPLE_SLOT, INVENTORY_ACTIONS, PORT_COLLECTION, PORT_TITLE, PortInventory,
 )
 from EnderIOScripts.conduits.item_config import item_config_change, read_item_config
 from EnderIOScripts.conduits.item_filter import FILTER_FIELDS, SAMPLE_COUNT, filter_settings, is_filter_item
-from EnderIOScripts.conduits.ports import FACES, adjacent, choose_port, is_plate_hit, port_mode
+from EnderIOScripts.conduits.ports import FACES, adjacent, choose_port, is_plate_hit
+from EnderIOScripts.conduits.redstone import redstone_config, redstone_config_change
+
+
+PORT_CONFIGS = {
+    "item": (read_item_config, item_config_change),
+    "energy": (energy_config, energy_config_change),
+    "fluid": (fluid_config, fluid_config_change),
+    "redstone": (redstone_config, redstone_config_change),
+}
 
 
 class PortMenu(object):
@@ -62,12 +72,15 @@ class PortMenu(object):
         if (self.network.energy_tier(dimension, position)
                 and self.server.energy_port(dimension, neighbor, face ^ 1) is not None):
             parts.append("energy")
+        key = dimension, position
+        if self.network.fluid_endpoints.get(key, 0) & (1 << face):
+            parts.append("fluid")
+        if self.network.redstone_endpoints.get(key, 0) & (1 << face):
+            parts.append("redstone")
         return parts
 
     def sides_for(self, part, dimension, position):
-        if part == "energy":
-            return self.network.read_energy_sides(dimension, position)
-        return self.network.read_item_sides(dimension, position)
+        return self.network.read_part_sides(dimension, position, part)
 
     def open_face(self, player, dimension, position, face, requested=None, visible_only=False):
         if not self.in_reach(player, dimension, position):
@@ -80,12 +93,9 @@ class PortMenu(object):
             if sides is None:
                 continue
             if visible_only:
-                if part == "item" and not port_mode(sides, face):
+                config = PORT_CONFIGS[part][0](sides.get(FACES[face], {}))
+                if not (config["insert"] or config["extract"]):
                     continue
-                if part == "energy":
-                    config = energy_config(sides.get(FACES[face], {}))
-                    if not (config["insert"] or config["extract"]):
-                        continue
             return self.open(player, dimension, position, face, sides, part)
         return False
 
@@ -131,14 +141,15 @@ class PortMenu(object):
         serial, dimension, position, face = self.sessions[player]
         part = self.selected[player]
         saved = sides.get(FACES[face], {})
-        state = read_item_config(saved)
-        if part == "energy":
-            state.update(energy_config(saved))
-        state.update(part=part, parts=self.parts_at(dimension, position, face),
-                     energy_tier=self.network.energy_tier(dimension, position))
-        state["filters"] = {field: filter_settings(saved.get(field)) for field in FILTER_FIELDS}
+        state = PORT_CONFIGS[part][0](saved)
+        parts = self.parts_at(dimension, position, face)
+        state.update(part=part, parts=parts)
+        for family in parts:
+            state[family + "_tier"] = self.network.part_tier(dimension, position, family)
+        if part == "item":
+            state["filters"] = {field: filter_settings(saved.get(field)) for field in FILTER_FIELDS}
         editor = self.inventory.editors.get(player)
-        if editor is not None and state["filters"].get(editor) is None:
+        if editor is not None and state.get("filters", {}).get(editor) is None:
             self.inventory.editors.pop(player)
             editor = None
         state["filter_editor"] = editor
@@ -169,7 +180,7 @@ class PortMenu(object):
             return
         if option == "ready":
             if player not in self.native_ready:
-                if part == "energy" or self.inventory.load_slots(player, sides.get(FACES[face], {})):
+                if part != "item" or self.inventory.load_slots(player, sides.get(FACES[face], {})):
                     self.native_ready.add(player)
                 else:
                     self.close(player)
@@ -195,24 +206,13 @@ class PortMenu(object):
                 if not self.inventory.clear_slots(player):
                     self.close(player)
                     return
-            elif not self.inventory.load_slots(player, next_sides.get(FACES[face], {})):
+            if value == "item" and not self.inventory.load_slots(player, next_sides.get(FACES[face], {})):
                 self.close(player)
                 return
             self.selected[player] = value
             self.send_state(player, next_sides, request_id=request_id)
             return
-        if part == "energy":
-            config = energy_config(sides.get(FACES[face], {}))
-            change = energy_config_change(config, option, value)
-            if change is not None:
-                field, updated = change
-                sides = self.network.set_energy_port_field(dimension, position, face, field, updated)
-                if sides is None:
-                    self.close(player)
-                    return
-            self.send_state(player, sides, request_id=request_id, rejected=change is None)
-            return
-        if option in INVENTORY_ACTIONS:
+        if part == "item" and option in INVENTORY_ACTIONS:
             if player not in self.native_ready:
                 self.send_state(player, sides, request_id=request_id, rejected=True)
                 return
@@ -237,8 +237,9 @@ class PortMenu(object):
                     return
             self.send_state(player, edited, request_id=request_id)
             return
-        config = read_item_config(sides.get(FACES[face], {}))
-        change = item_config_change(config, option, value)
+        read_config, config_change = PORT_CONFIGS[part]
+        config = read_config(sides.get(FACES[face], {}))
+        change = config_change(config, option, value)
         if change is None:
             if request_id is not None:
                 self.send_state(player, sides, request_id=request_id, rejected=True)
@@ -247,7 +248,7 @@ class PortMenu(object):
         if config[field] == updated:
             self.send_state(player, sides, request_id=request_id)
             return
-        sides = self.network.set_item_port_field(dimension, position, face, field, updated)
+        sides = self.network.set_part_port_field(dimension, position, face, part, field, updated)
         if sides is None:
             self.close(player)
             return

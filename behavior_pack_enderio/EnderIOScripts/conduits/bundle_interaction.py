@@ -2,10 +2,11 @@ import mod.server.extraServerApi as serverApi
 
 from EnderIOScripts.block_faces import adjacent
 from EnderIOScripts.conduits.bundle import (
-    BUNDLE_BLOCKS, BUNDLE_DATA_KEY, CONTENT_STATE, ITEM_PART, ITEM_PARTS, PART_ITEMS,
-    content_state, energy_part, install_part, remove_part,
+    BUNDLE_BLOCKS, item_part, family_part, ITEM_PARTS, PART_ITEMS, REDSTONE_HOST, REDSTONE_PART,
+    install_part, remove_part,
 )
-from EnderIOScripts.conduits.layout import pick_part
+from EnderIOScripts.conduits.host_state import update_host
+from EnderIOScripts.conduits.layout import pick_part, pick_family
 from EnderIOScripts.conduits.mining import MiningHints
 from EnderIOScripts.conduits.port_views import chunk_key, face_mode
 from EnderIOScripts.item_stack import item_name
@@ -98,34 +99,11 @@ class BundleInteraction(object):
             self.network.drop_items(dimension, position, (stack,))
 
     def commit(self, dimension, position, block, bundle):
-        if self.server.block_at(dimension, position) != block:
+        host = block
+        if block == REDSTONE_HOST and REDSTONE_PART not in bundle["parts"]:
+            host = PART_ITEMS[sorted(bundle["parts"])[0]]
+        if not update_host(self.network, dimension, position, block, host, bundle):
             return False
-        data = self.server.block_entities.GetBlockEntityData(dimension, position)
-        state_api = self.server.factory.CreateBlockState(self.server.level_id)
-        states = state_api.GetBlockStates(position, dimension)
-        if data is None or not states or CONTENT_STATE not in states:
-            return False
-        prior_bundle = data[BUNDLE_DATA_KEY]
-        original = dict(states)
-        states[CONTENT_STATE] = content_state(bundle, block)
-        location = dimension, position
-        self.network.changing_content.add(location)
-        try:
-            if not state_api.SetBlockStates(position, states, dimension):
-                return False
-            # A state change can recreate the native block entity. Write the complete
-            # record to the live instance only after the geometry/loot state changed.
-            data = self.server.block_entities.GetBlockEntityData(dimension, position)
-            if data is not None:
-                data[BUNDLE_DATA_KEY] = bundle
-            if data is None or data[BUNDLE_DATA_KEY] != bundle:
-                state_api.SetBlockStates(position, original, dimension)
-                restored = self.server.block_entities.GetBlockEntityData(dimension, position)
-                if restored is not None and prior_bundle is not None:
-                    restored[BUNDLE_DATA_KEY] = prior_bundle
-                return False
-        finally:
-            self.network.changing_content.discard(location)
         self.network.energy.invalidate()
         self.network.initialize_bundle(dimension, position)
         self.network.queue_port_refresh(dimension, position)
@@ -153,7 +131,7 @@ class BundleInteraction(object):
         update = remove_part(bundle, part) if bundle else None
         if update is None:
             return
-        filters = self.network.installed_filters.get((dimension, position), {}) if part == ITEM_PART else {}
+        filters = self.network.installed_filters.get((dimension, position), {}) if part == item_part(bundle) else {}
         if self.commit(dimension, position, block, update):
             drops = list(filters.values())
             if self.server.game.GetPlayerGameType(player) != 1 and args.get("spawnResources", True):
@@ -173,7 +151,10 @@ class BundleInteraction(object):
         row = self.network.views.chunks.get(chunk_key(dimension, position), {}).get(position)
         if not row or len(row) < 8:
             return None
+        if len(row) > 8:
+            family = pick_family(ray[0], ray[1], position, row)
+            return family_part(bundle, family) if family else None
         item = row[3] | sum(1 << face for face in range(6) if face_mode(row[0], face))
         energy = row[5] | sum(1 << face for face in range(6) if face_mode(row[4], face))
         selected = pick_part(ray[0], ray[1], position, item, energy)
-        return {"item": ITEM_PART, "energy": energy_part(bundle)}.get(selected)
+        return family_part(bundle, selected) if selected else None

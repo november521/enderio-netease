@@ -22,7 +22,7 @@ class AlloyView(MachineView):
         level = clientApi.GetLevelId()
         self.recipes = NativeRecipes(factory.CreateRecipe(level), factory.CreateItem(level))
 
-    def on_put(self, args):
+    def on_put(self, args, capacitor_installed=False):
         if not (self.pushed and args.get("collectionType") == COLLECTION and args.get("collectionName") == TITLE):
             return
         stack = args.get("itemDict")
@@ -30,7 +30,7 @@ class AlloyView(MachineView):
             return  # An empty cursor can take from any slot, including the output.
         slot = args.get("collectionIndex")
         if slot == CAPACITOR_SLOT:
-            if not capacitor_level(stack):
+            if capacitor_installed or not capacitor_level(stack):
                 args["cancel"] = True
         elif slot in INPUT_SLOTS:
             state = self.state or {}
@@ -42,22 +42,17 @@ class AlloyView(MachineView):
             args["cancel"] = True
 
     def on_add(self, args):
-        self.on_put(args)
-        if (args.get("itemDict") and stack_count(args["itemDict"]) and item_name(args["itemDict"]) != "minecraft:air"
-                and self.pushed and self.state and self.state.get("installed")
-                and args.get("collectionType") == COLLECTION and args.get("collectionName") == TITLE
-                and args.get("collectionIndex") == CAPACITOR_SLOT):
-            args["cancel"] = True
+        self.on_put(args, (self.state or {}).get("installed", False))
 
     def update(self):
         panel = super(AlloyView, self).update()
         if panel is None:
             return
         panel.layout_close_button()
-        if self.clock % 200 == 0:
-            self.recipes.refresh()
         if self.state.get("installed") is not None:
             self.clock += 1
+            if self.clock % 200 == 0:
+                self.recipes.refresh()
             panel.animate(self.state, self.clock)
 
     def on_effect(self, args):

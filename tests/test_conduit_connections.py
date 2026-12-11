@@ -110,9 +110,11 @@ class ConduitConnectionsTest(unittest.TestCase):
         blocks = json.loads((RESOURCES / "blocks.json").read_text())
         self.assertNotIn("netease_model", blocks[BLOCK_ID])
         self.assertFalse((RESOURCES / "models/netease_block/conduit_bundle_base.json").exists())
-        self.assertEqual(DEFINITION["description"]["states"], {"enderio:content": list(range(8))})
-        self.assertEqual(components["netease:connection"]["blocks"], [
-            BLOCK_ID, "enderio:energy_conduit", "enderio:enhanced_energy_conduit", "enderio:ender_energy_conduit"])
+        self.assertEqual(DEFINITION["description"]["states"], {"enderio:content": list(range(16)), "enderio:content_page": list(range(8))})
+        self.assertCountEqual(components["netease:connection"]["blocks"], [
+            BLOCK_ID, "enderio:energy_conduit", "enderio:enhanced_energy_conduit", "enderio:ender_energy_conduit",
+            "enderio:enhanced_item_conduit", "enderio:ender_item_conduit", "enderio:fluid_conduit",
+            "enderio:pressurized_fluid_conduit", "enderio:ender_fluid_conduit", "enderio:redstone_conduit"])
         bounds = components["netease:aabb"]
         self.assertEqual(bounds["collision"], bounds["clip"])
         core, = world["bones"]
@@ -942,6 +944,19 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.server.events["ChunkLoadedServerEvent"](chunk_event(0, chest, []))
         self.server.Update()
         self.assertEqual(self.server.conduits.views.get_mode(0, chute, 5), 2)
+
+    def test_chest_transfer_without_block_fluid_api(self):
+        from unittest.mock import patch
+        with patch.object(type(self.engine), "get_block_fluid_handler"):
+            delattr(type(self.engine), "get_block_fluid_handler")
+            self.setup_route()
+            self.assertIsNone(self.server.fluid_port(0, self.source_pos, 5))
+            self.assertEqual(self.server.conduits.views.get_mode(0, self.route[0], 4), 2)
+            self.click(self.target_pos, 4)
+            self.change("insert", True)
+            self.change("extract", False)
+            self.server.transfer_items()
+            self.assertEqual((self.source.total(), self.target.total()), (0, 70))
 
     def test_short_write_preserves_full_stack_data_in_recovery(self):
         self.setup_route()

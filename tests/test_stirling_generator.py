@@ -12,6 +12,8 @@ from server_fixture import BLOCK_ID, BlockEntityData, Engine, Storage, chunk_ent
 
 BLOCK = "enderio:stirling_generator"
 CAPACITOR = {"newItemName": "enderio:basic_capacitor", "count": 1}
+DOUBLE_LAYER = {"newItemName": "enderio:double_layer_capacitor", "count": 1}
+OCTADIC = {"newItemName": "enderio:octadic_capacitor", "count": 1}
 COAL = {"newItemName": "minecraft:coal", "count": 1}
 POSITION = (8, 64, 8)
 
@@ -53,18 +55,71 @@ class StirlingGeneratorTest(unittest.TestCase):
         x, y, z = POSITION
         self.server.events["ServerBlockEntityTickEvent"](dict(blockName=BLOCK, dimension=0, posX=x, posY=y, posZ=z))
 
-    def test_one_coal_ignites_and_generates_exactly_24000_fe(self):
-        self.slots[:] = [COAL, CAPACITOR]
+    def test_one_coal_and_menu_stats_for_each_capacitor(self):
+        self.server.events["ServerBlockUseEvent"](dict(
+            blockName=BLOCK, playerId="player", dimensionId=0, x=8, y=64, z=8))
+        session = self.server.messages[-1][2]["session"]
+        self.server.events["MachineMenuAction"](dict(__id__="player", session=session, option="ready"))
+        for capacitor, rate, capacity, efficiency, duration, total in (
+                (CAPACITOR, 40, 64000, 100, 600, 24000),
+                (DOUBLE_LAYER, 80, 256000, 120, 720, 57600),
+                (OCTADIC, 120, 576000, 140, 840, 100800)):
+            with self.subTest(capacitor=capacitor):
+                self.data.clear()
+                self.slots[:] = [COAL, capacitor]
+                self.tick()
+                self.assertTrue(self.states["enderio:active"])
+                self.assertEqual(self.states["minecraft:cardinal_direction"], "west")
+                self.assertIsNone(self.slots[0])
+                self.assertEqual(self.data[self.machine.DATA_KEY]["burn_time"], duration)
+                for _ in range(4):
+                    self.tick()
+                menu = next(msg for _, event, msg in reversed(self.server.messages) if event == "MachineMenuState")
+                self.assertIs(menu["installed"], True)
+                self.assertEqual((menu["generation"], menu["capacity"], menu["efficiency"]), (rate, capacity, efficiency))
+                self.assertEqual(self.generator.stored(self.data), 4 * rate)
+                port = self.generator.energy_port(0, POSITION, "north")
+                self.assertEqual(port.get_max_energy_stored(), capacity)
+                for _ in range(duration - 4):
+                    self.tick()
+                self.assertEqual(port.get_energy_stored(), total)
+                self.assertEqual(self.data[self.machine.DATA_KEY]["burn_time"], 0)
+                self.assertEqual(self.slots[1], capacitor)
+
+    def test_upgrade_during_an_existing_burn_uses_new_rate_until_next_ignition(self):
+        self.data[self.machine.DATA_KEY] = {"burn_time": 2, "burn_duration": 600}
+        self.data[self.machine.ENERGY_KEY] = 64000
+        self.slots[:] = [COAL, OCTADIC]
         self.tick()
-        self.assertTrue(self.states["enderio:active"])
-        self.assertEqual(self.states["minecraft:cardinal_direction"], "west")
+        state = self.data[self.machine.DATA_KEY]
+        self.assertEqual((state["burn_time"], state["burn_duration"]), (1, 600))
+        self.assertEqual(self.generator.stored(self.data), 64120)
+        self.assertEqual(self.slots[0], COAL)
+        self.tick()
+        self.assertEqual(self.data[self.machine.DATA_KEY]["burn_time"], 840)
         self.assertIsNone(self.slots[0])
-        self.assertEqual(self.data[self.machine.DATA_KEY]["burn_time"], 600)
-        for _ in range(600):
-            self.tick()
-        self.assertEqual(self.generator.stored(self.data), 24000)
-        self.assertEqual(self.data[self.machine.DATA_KEY]["burn_time"], 0)
-        self.assertEqual(self.slots[1], CAPACITOR)
+
+    def test_downgrade_and_removal_preserve_charge_and_upgraded_output_can_export_it(self):
+        self.data[self.machine.ENERGY_KEY] = 180000
+        self.slots[1] = CAPACITOR
+        port = self.generator.energy_port(0, POSITION, "east")
+        self.assertEqual(port.get_energy_stored(), 64000)
+        self.assertEqual(port.extract_energy(1000, simulate=True), 1000)
+        self.assertEqual(self.generator.stored(self.data), 180000)
+        self.assertEqual(port.extract_energy(1000), 1000)
+        self.slots[1] = None
+        self.tick()
+        self.assertEqual(self.generator.energy_port(0, POSITION, "east").extract_energy(1000), 0)
+        self.assertEqual(self.generator.stored(self.data), 179000)
+        self.slots[1] = DOUBLE_LAYER
+        east = Storage(256000, 256000, 0, BlockEntityData(), "energy")
+        target = (9, 64, 8)
+        original_get = self.engine.GetBlockNew
+        self.engine.GetBlockNew = lambda pos, dim: {"name": "test:receiver"} if pos == target else original_get(pos, dim)
+        self.engine.get_block_energy.side_effect = lambda dim, pos, face: east if pos == target else None
+        self.tick()
+        self.assertEqual(east.get_energy_stored(), 179000)
+        self.assertEqual(self.generator.stored(self.data), 0)
 
     def test_full_buffer_and_redstone_gate_ignition_and_capacitor_removal_preserves_balance(self):
         self.slots[:] = [dict(COAL, count=3), None]
@@ -132,7 +187,8 @@ class StirlingGeneratorTest(unittest.TestCase):
         args = dict(collectionType="netease_container", collectionIndex=1, playerId="player",
                     x=8, y=64, z=8)
         for event in ("PlayerTryPutCustomContainerItemServerEvent", "PlayerTryAddCustomContainerItemServerEvent"):
-            for item, rejected in ((stack, False), (dict(stack, count=64), True), (COAL, True)):
+            for item, rejected in ((stack, False), (DOUBLE_LAYER, False), (OCTADIC, False),
+                                   (dict(OCTADIC, count=64), True), (COAL, True)):
                 with self.subTest(event=event, item=item):
                     offered = dict(args, itemDict=item)
                     self.server.events[event](offered)

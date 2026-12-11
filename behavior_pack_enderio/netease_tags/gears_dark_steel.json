@@ -1,0 +1,7 @@
+{
+  "type": "item",
+  "identifier": "c:gears/dark_steel",
+  "items": [
+    "enderio:dark_bimetal_gear"
+  ]
+}

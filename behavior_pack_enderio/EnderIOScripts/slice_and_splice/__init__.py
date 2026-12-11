@@ -1,0 +1,12 @@
+BLOCK = "enderio:slice_and_splice"
+SCREEN = "enderio_slice_and_splice.slice_and_splice_screen"
+COLLECTION = "netease_container"
+TITLE = "EnderIO Slice and Splice"
+EFFECT = "SliceAndSpliceEffect"
+MENU_SYNC_TICKS = 4
+INPUT_SLOTS = tuple(range(6))
+AXE_SLOT = 6
+SHEARS_SLOT = 7
+OUTPUT_SLOT = 8
+CAPACITOR_SLOT = 9
+SINGLE_SLOTS = INPUT_SLOTS + (AXE_SLOT, SHEARS_SLOT, CAPACITOR_SLOT)

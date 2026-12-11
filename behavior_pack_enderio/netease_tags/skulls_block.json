@@ -1,0 +1,7 @@
+{
+  "type": "block",
+  "identifier": "c:skulls",
+  "items": [
+    "enderio:enderman_head"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "type": "item",
+  "identifier": "c:gems/prescient_crystal",
+  "items": [
+    "enderio:prescient_crystal"
+  ]
+}

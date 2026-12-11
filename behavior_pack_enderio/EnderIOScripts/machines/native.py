@@ -7,6 +7,7 @@ from EnderIOScripts.block_faces import FACES, OFFSETS
 
 class NativeMachine(object):
     """Resolve native block inventories and open authenticated machine menus."""
+    particle_spread = 0.3
 
     def __init__(self, server):
         self.server = server
@@ -58,7 +59,7 @@ class NativeMachine(object):
         facing = states.get("minecraft:cardinal_direction", "north")
         x, y, z = position
         dx, _, dz = OFFSETS[FACES.index(facing)]
-        along = random.uniform(-0.3, 0.3)
+        along = random.uniform(-self.particle_spread, self.particle_spread)
         point = (x + 0.5 - dx * 0.52 + along * abs(dz),
                  y + random.uniform(*self.particle_height),
                  z + 0.5 - dz * 0.52 + along * abs(dx))

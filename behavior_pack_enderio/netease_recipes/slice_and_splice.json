@@ -1,0 +1,37 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_slice_and_splice"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "key": {
+      "B": {
+        "item": "minecraft:iron_bars"
+      },
+      "C": {
+        "item": "enderio:ensouled_chassis"
+      },
+      "G": {
+        "tag": "c:gears/energized"
+      },
+      "H": {
+        "tag": "minecraft:skulls"
+      },
+      "I": {
+        "tag": "c:ingots/soularium"
+      }
+    },
+    "pattern": [
+      "IHI",
+      "ICI",
+      "GBG"
+    ],
+    "result": {
+      "item": "enderio:slice_and_splice",
+      "count": 1
+    }
+  }
+}

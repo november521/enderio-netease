@@ -108,7 +108,7 @@ class PortDisplay(object):
             return
         values = render_values(appearance)
         mask, insert_colors, extract_colors, arms = values[:4]
-        visible = appearance[0] or appearance[3] or (len(appearance) > 4 and
+        visible = len(appearance) > 8 or appearance[0] or appearance[3] or (len(appearance) > 4 and
                                                      (appearance[4] or appearance[5] or appearance[7]))
         if visible and entry not in self.fallback and self.actors.enabled:
             if self.actors.update(entry, values):
@@ -128,7 +128,7 @@ class PortDisplay(object):
                          (PORT_VARIABLE, mask), (ARMS_VARIABLE, arms))
             if len(values) > 4 or entry in self.extended_fallback:
                 # Clear the previous tier when a bundle returns to an item-only cell.
-                extras = values[4:] if len(values) > 4 else (0,) * (len(PORT_RENDER_FIELDS) - 4)
+                extras = values[4:] + (0,) * (len(PORT_RENDER_FIELDS) - len(values))
                 variables += tuple(zip(PORT_RENDER_VARIABLES[4:], extras))
             if len(values) > 4:
                 self.extended_fallback.add(entry)
@@ -219,7 +219,7 @@ class PortDisplay(object):
         position = tuple(int(v) for v in args["pos"]) if "pos" in args else (args["x"], args["y"], args["z"])
         dimension = self.game.GetCurrentDimension()
         row = self.chunks.get(chunk_key(dimension, position), {}).get(position)
-        if not row or len(row) < 8 or not row[6] or not row[7]:
+        if not row or len(row) < 8 or (len(row) == 8 and not (row[6] and row[7])) or (len(row) > 8 and sum(bool(row[i]) for i in (6, 7, 10, 13)) < 2):
             return
         touch = clientApi.GetTouchPos()
         get_ray = getattr(self.camera, "GetWorldRayFromScreenPoint", None)
@@ -240,7 +240,7 @@ class PortDisplay(object):
         x1, z1 = int(floor(origin[0] + limit)) // 16, int(floor(origin[2] + limit)) // 16
         cells = ((position, appearance) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)
                  for position, appearance in self.chunks.get((dimension, x, z), {}).items()
-                 if (appearance[0] or (len(appearance) > 4 and appearance[4])) and ((dimension, x, z), position) in self.rendered)
+                 if (appearance[0] or (len(appearance) > 4 and appearance[4]) or (len(appearance) > 8 and (appearance[8] or appearance[11]))) and ((dimension, x, z), position) in self.rendered)
         picked = pick_bundle_port(origin, direction, cells, limit)
         if picked is None:
             return

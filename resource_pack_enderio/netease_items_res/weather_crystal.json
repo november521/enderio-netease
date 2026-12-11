@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:weather_crystal"
+    },
+    "components": {
+      "minecraft:icon": "enderio_weather_crystal"
+    }
+  }
+}

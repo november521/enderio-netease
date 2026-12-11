@@ -1,0 +1,17 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "enderio:copper_ingot_from_powder"
+    },
+    "tags": [
+      "furnace",
+      "blast_furnace"
+    ],
+    "input": "enderio:powdered_copper",
+    "output": {
+      "item": "minecraft:copper_ingot",
+      "count": 1
+    }
+  }
+}

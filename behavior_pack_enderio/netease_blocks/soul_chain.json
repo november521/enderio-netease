@@ -1,0 +1,97 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:soul_chain",
+      "category": "enderio",
+      "traits": {
+        "minecraft:placement_position": {
+          "enabled_states": [
+            "minecraft:block_face"
+          ]
+        }
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.enderio.soul_chain"
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "enderio:soul_chain",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:item_visual": {
+        "geometry": "geometry.enderio.soul_chain_item",
+        "material_instances": {
+          "*": {
+            "texture": "enderio:soul_chain_item",
+            "render_method": "alpha_test"
+          }
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -1.5,
+          0,
+          -1.5
+        ],
+        "size": [
+          3,
+          16,
+          3
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -1.5,
+          0,
+          -1.5
+        ],
+        "size": [
+          3,
+          16,
+          3
+        ]
+      },
+      "minecraft:light_dampening": 0,
+      "netease:render_layer": {
+        "value": "alpha"
+      },
+      "minecraft:loot": "loot_tables/blocks/soul_chain.json"
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'east' || query.block_state('minecraft:block_face') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              90
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'north' || query.block_state('minecraft:block_face') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              90,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

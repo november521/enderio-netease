@@ -1,0 +1,7 @@
+{
+  "type": "item",
+  "identifier": "c:dusts/obsidian",
+  "items": [
+    "enderio:powdered_obsidian"
+  ]
+}

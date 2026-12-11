@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:zombie_electrode"
+    },
+    "components": {
+      "minecraft:icon": "enderio_zombie_electrode"
+    }
+  }
+}

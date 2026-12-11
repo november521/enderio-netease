@@ -1,32 +1,37 @@
 from EnderIOScripts import redstone_control
-from EnderIOScripts.item_stack import item_name
-from EnderIOScripts.stirling import BASIC_CAPACITOR
 from EnderIOScripts.stirling.fuel import burn_ticks
 
 
 DATA_KEY = "enderio:stirling_generator"
 ENERGY_KEY = "enderio:stirling_energy"
 ACTIVE_KEY = "enderio:active"
-CAPACITY = 64000
-GENERATION = 40
-EFFICIENCY = 100
 
 
-def has_capacitor(stack):
-    return item_name(stack) == BASIC_CAPACITOR and stack.get("count") == 1
+def energy_capacity(level):
+    return 64000 * level * level
 
 
-def tick(state, energy, installed, enabled, fuel, consume_fuel):
+def generation_rate(level):
+    return 40 * level
+
+
+def fuel_efficiency(level):
+    return 80 + 20 * level
+
+
+def tick(state, energy, level, enabled, fuel, consume_fuel):
     """Match upstream's burn, ignition, then distribution order."""
+    capacity = energy_capacity(level)
     remaining = state.get("burn_time", 0)
     duration = state.get("burn_duration", 0)
     if remaining > 0:
         remaining -= 1
-        if installed:
-            energy = min(CAPACITY, energy + GENERATION)
+        if energy < capacity:
+            energy = min(capacity, energy + generation_rate(level))
 
-    if not remaining and enabled and installed and energy < CAPACITY:
-        new_duration = burn_ticks(fuel) * 3 // 8
+    if not remaining and enabled and energy < capacity:
+        # Java applies burn speed (3/8) and efficiency before rounding down.
+        new_duration = burn_ticks(fuel) * 3 * fuel_efficiency(level) // 800
         if new_duration > 0 and consume_fuel():
             remaining = duration = new_duration
 
