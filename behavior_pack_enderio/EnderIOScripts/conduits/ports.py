@@ -1,12 +1,13 @@
 from copy import deepcopy
 
 from EnderIOScripts.block_faces import FACES, OFFSETS, adjacent
-from EnderIOScripts.conduits.bundle import BUNDLE_BLOCKS, ITEM_PART
+from EnderIOScripts.conduits.bundle import BUNDLE_BLOCKS, item_part
 from EnderIOScripts.conduits.item_config import DEFAULT_ITEM_CONFIG
 
 
 # Vanilla blocks that need to be opted in to the SDK's block-use events.
-VANILLA_PORT_USE_BLOCKS = ("minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel",
+VANILLA_PORT_USE_BLOCKS = ("minecraft:cauldron", "minecraft:lava_cauldron",
+                           "minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel",
                            "minecraft:shulker_box", "minecraft:undyed_shulker_box") + tuple(
     "minecraft:%s%scopper_chest" % (wax, oxidation)
     for wax in ("", "waxed_") for oxidation in ("", "exposed_", "weathered_", "oxidized_")
@@ -21,8 +22,9 @@ EXTRACT = 2
 
 
 def item_sides(bundle):
-    if bundle is not None and ITEM_PART in bundle["parts"]:
-        return bundle["parts"][ITEM_PART]["sides"]
+    part = item_part(bundle)
+    if part:
+        return bundle["parts"][part]["sides"]
     return None
 
 

@@ -1,4 +1,4 @@
-from EnderIOScripts.conduits.layout import lane_offset, port_faces, ray_distance, shifted
+from EnderIOScripts.conduits.layout import FAMILY_ORDER, family_info, family_layout, grid_offset, ray_distance, shifted
 from EnderIOScripts.conduits.port_boxes import PORT_BOXES
 from EnderIOScripts.conduits.port_views import face_mode
 
@@ -16,14 +16,21 @@ def pick_bundle_port(origin, direction, cells, limit):
         if any(abs(axis + 0.5 - eye) > limit + 0.5 for axis, eye in zip(position, origin)):
             continue
         local = tuple(a - b for a, b in zip(origin, position))
-        item_ports = appearance[0]
-        energy_ports, energy_arms = appearance[4:6] if len(appearance) > 4 else (0, 0)
-        shared = (appearance[3] | port_faces(item_ports)) & (energy_arms | port_faces(energy_ports))
+        # Compact world updates omit absent families, including the item-only tier.
+        if len(appearance) == 4:
+            appearance += (0, 0, 0, 1)
+        if len(appearance) == 8:
+            appearance += (0,) * 7
+        info = family_info(appearance)
+        ports = [(part, info[part][0]) for part in FAMILY_ORDER if info[part][0]]
+        if not ports:
+            continue
+        grids, _ = family_layout(appearance)
         for face, boxes in enumerate(PORT_BOXES):
-            for part, ports in (("energy", energy_ports), ("item", item_ports)):
-                if not face_mode(ports, face):
+            for part, modes in ports:
+                if not face_mode(modes, face):
                     continue
-                offset = lane_offset(face, part) if shared & (1 << face) else (0, 0, 0)
+                offset = grid_offset(face, grids[part][face])
                 connector = shifted(boxes[-1], offset)
                 for low, high in boxes[:-1] + (connector,):
                     distance = ray_distance(local, direction, low, high, limit)

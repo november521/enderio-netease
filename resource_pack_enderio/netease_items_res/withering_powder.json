@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:withering_powder"
+    },
+    "components": {
+      "minecraft:icon": "enderio_withering_powder"
+    }
+  }
+}

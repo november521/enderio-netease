@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:redstone_alloy_grinding_ball"
+    },
+    "components": {
+      "minecraft:icon": "enderio_redstone_alloy_grinding_ball"
+    }
+  }
+}

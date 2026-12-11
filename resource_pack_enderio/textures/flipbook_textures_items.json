@@ -1,0 +1,8 @@
+[
+  {
+    "flipbook_texture": "textures/items/end_steel_grinding_ball",
+    "atlas_tile": "enderio_end_steel_grinding_ball",
+    "ticks_per_frame": 2,
+    "blend_frames": false
+  }
+]

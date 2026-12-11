@@ -7,6 +7,7 @@ class CreativeLayout(object):
         self.path = None
         self.geometry = None
         self.retry = 0
+        self.reported_grid = False
 
     def screen_changed(self, event, pushed):
         names = [(event.get(key) or "").split(".")[-1] for key in ("screenName", "screenDef")]
@@ -15,16 +16,23 @@ class CreativeLayout(object):
             self.open = pushed
             self.path = self.geometry = None
             self.retry = 0
+            self.reported_grid = False
 
     def find(self, node, root):
         paths = [root if node.GetBaseUIControl(root) else ""]
+        recipe_grid = None
         while paths:
             path = paths.pop()
             children = node.GetChildrenName(path or "/") or []
             if "enderio_ordered_slots" in children:
                 return path + "/enderio_ordered_slots"
+            if "grid" in children and path.endswith("/scrolling_content") and "recipe_book" in path.split("/"):
+                recipe_grid = path
             # Native grids contain many nested item renderers and never contain the scroll content.
             paths.extend(path + "/" + child for child in children if child not in ("grid", "native"))
+        if recipe_grid and not self.reported_grid:
+            print("[EnderIO][CreativeTab] native recipe grid present; ordered panel missing: " + recipe_grid)
+            self.reported_grid = True
 
     def update(self, node, root):
         if node is None:

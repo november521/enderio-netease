@@ -1,0 +1,2542 @@
+{
+  "recipes": {
+    "enderio:sag_milling/allium": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:allium"
+      },
+      "outputs": [
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "id": "minecraft:magenta_dye"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "minecraft:magenta_dye"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "minecraft:magenta_dye"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/aluminum": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:ingots/aluminum"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:dusts/aluminum"
+          }
+        }
+      ],
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ingots/aluminum"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/aluminum"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/aluminum_ore": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:ores/aluminum"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:raw_materials/aluminum"
+          }
+        }
+      ],
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ores/aluminum"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "tag": "c:raw_materials/aluminum"
+          }
+        },
+        {
+          "chance": 0.33,
+          "item": {
+            "count": 1,
+            "tag": "c:raw_materials/aluminum"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/azure_bluet": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:azure_bluet"
+      },
+      "outputs": [
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "id": "minecraft:light_gray_dye"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "minecraft:light_gray_dye"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "minecraft:light_gray_dye"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/blaze_powder": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:rods/blaze"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 4,
+            "id": "minecraft:blaze_powder"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/blue_orchid": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:blue_orchid"
+      },
+      "outputs": [
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "id": "minecraft:light_blue_dye"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "minecraft:light_blue_dye"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "minecraft:light_blue_dye"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/bone": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:bones"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 6,
+            "id": "minecraft:bone_meal"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 2,
+            "id": "minecraft:bone_meal"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/bone_block": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:bone_block"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 9,
+            "id": "minecraft:bone_meal"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/cactus": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:cactus"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 3,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.75,
+          "item": {
+            "count": 3,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.5,
+          "item": {
+            "count": 3,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.25,
+          "item": {
+            "count": 3,
+            "id": "enderio:plant_matter_brown"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/clay": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:clay"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 2,
+            "id": "minecraft:clay_ball"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "minecraft:clay_ball"
+          }
+        },
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 2,
+            "tag": "c:silicon"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/coal": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "minecraft:coals"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_coal"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_coal"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/sulfur"
+          },
+          "optional": true
+        }
+      ]
+    },
+    "enderio:sag_milling/coal_ore": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ores/coal"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 3,
+            "id": "minecraft:coal"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_coal"
+          }
+        },
+        {
+          "chance": 0.005,
+          "item": {
+            "count": 1,
+            "id": "minecraft:diamond"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/cobbled_deepslate": {
+      "type": "enderio:sag_milling",
+      "bonus": "chance_only",
+      "energy": 2400,
+      "input": {
+        "tag": "c:cobblestones/deepslate"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        },
+        {
+          "chance": 0.12,
+          "item": {
+            "count": 1,
+            "id": "enderio:grains_of_infinity"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/cobblestone": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:cobblestones/normal"
+      },
+      "outputs": [
+        {
+          "chance": 0.7,
+          "item": {
+            "count": 1,
+            "id": "minecraft:gravel"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "minecraft:gravel"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "minecraft:sand"
+          }
+        },
+        {
+          "chance": 0.05,
+          "item": {
+            "count": 1,
+            "id": "minecraft:flint"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/cobweb": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:cobweb"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 2,
+            "id": "minecraft:string"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "minecraft:string"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "minecraft:string"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/copper": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ingots/copper"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_copper"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/copper_ore": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ores/copper"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "minecraft:raw_copper"
+          }
+        },
+        {
+          "chance": 0.33,
+          "item": {
+            "count": 1,
+            "id": "minecraft:raw_copper"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/dandelion": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:dandelion"
+      },
+      "outputs": [
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "id": "minecraft:yellow_dye"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "minecraft:yellow_dye"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "minecraft:yellow_dye"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/deepslate": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:deepslate"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobbled_deepslate"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/diamond_ore": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ores/diamond"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 2,
+            "id": "minecraft:diamond"
+          }
+        },
+        {
+          "chance": 0.25,
+          "item": {
+            "count": 1,
+            "id": "minecraft:diamond"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_coal"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/emerald_ore": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ores/emerald"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 2,
+            "id": "minecraft:emerald"
+          }
+        },
+        {
+          "chance": 0.25,
+          "item": {
+            "count": 1,
+            "id": "minecraft:emerald"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/ender_crystal": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:gems/ender_crystal"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "enderio:ender_crystal_powder"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/ender_pearl": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ender_pearls"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 9,
+            "id": "enderio:powdered_ender_pearl"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/fern": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:fern"
+      },
+      "outputs": [
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.05,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_brown"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/flower_pot": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:flower_pot"
+      },
+      "outputs": [
+        {
+          "chance": 0.9,
+          "item": {
+            "count": 1,
+            "id": "minecraft:brick"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "minecraft:brick"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "minecraft:brick"
+          }
+        },
+        {
+          "chance": 0.05,
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_coal"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/glass": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:glass_blocks"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "minecraft:sand"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/glowstone": {
+      "type": "enderio:sag_milling",
+      "bonus": "chance_only",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:glowstone"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 3,
+            "id": "minecraft:glowstone_dust"
+          }
+        },
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "id": "minecraft:glowstone_dust"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/gold": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ingots/gold"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_gold"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/gold_ore": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ores/gold"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "minecraft:raw_gold"
+          }
+        },
+        {
+          "chance": 0.33,
+          "item": {
+            "count": 1,
+            "id": "minecraft:raw_gold"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/grass": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:tall_grass"
+      },
+      "outputs": [
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.05,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_brown"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/gravel": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:gravels"
+      },
+      "outputs": [
+        {
+          "chance": 0.7,
+          "item": {
+            "count": 1,
+            "id": "minecraft:sand"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "minecraft:sand"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "minecraft:flint"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/iron": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ingots/iron"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_iron"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/iron_ore": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ores/iron"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "minecraft:raw_iron"
+          }
+        },
+        {
+          "chance": 0.33,
+          "item": {
+            "count": 1,
+            "id": "minecraft:raw_iron"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/lapis": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:gems/lapis"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_lapis_lazuli"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/lapis_ore": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ores/lapis"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 8,
+            "id": "minecraft:lapis_lazuli"
+          }
+        },
+        {
+          "chance": 0.2,
+          "item": {
+            "count": 1,
+            "id": "minecraft:lapis_lazuli"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/large_fern": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:large_fern"
+      },
+      "outputs": [
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 2,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 2,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_brown"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/lead": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:ingots/lead"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:dusts/lead"
+          }
+        }
+      ],
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ingots/lead"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/lead"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/lead_ore": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:ores/lead"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:raw_materials/lead"
+          }
+        }
+      ],
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ores/lead"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "tag": "c:raw_materials/lead"
+          }
+        },
+        {
+          "chance": 0.33,
+          "item": {
+            "count": 1,
+            "tag": "c:raw_materials/lead"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/leaves": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "minecraft:leaves"
+      },
+      "outputs": [
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.02,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/lily_pad": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:lily_pad"
+      },
+      "outputs": [
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 3,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 3,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/mossy_cobblestone": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:cobblestones/mossy"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        },
+        {
+          "chance": 0.7,
+          "item": {
+            "count": 1,
+            "id": "minecraft:vine"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/obsidian": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:obsidians"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 4,
+            "id": "enderio:powdered_obsidian"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/orange_tulip": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:orange_tulip"
+      },
+      "outputs": [
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "id": "minecraft:orange_dye"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "minecraft:orange_dye"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "minecraft:orange_dye"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/osmium": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:ingots/osmium"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:dusts/osmium"
+          }
+        }
+      ],
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ingots/osmium"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/osmium"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/osmium_ore": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:ores/osmium"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:raw_materials/osmium"
+          }
+        }
+      ],
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ores/osmium"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "tag": "c:raw_materials/osmium"
+          }
+        },
+        {
+          "chance": 0.33,
+          "item": {
+            "count": 1,
+            "tag": "c:raw_materials/osmium"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/oxeye_daisy": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:oxeye_daisy"
+      },
+      "outputs": [
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "id": "minecraft:white_dye"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "minecraft:white_dye"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "minecraft:white_dye"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/pink_tulip": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:pink_tulip"
+      },
+      "outputs": [
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "id": "minecraft:pink_dye"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "minecraft:pink_dye"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "minecraft:pink_dye"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/poeny": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:peony"
+      },
+      "outputs": [
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 2,
+            "id": "minecraft:pink_dye"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "minecraft:pink_dye"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 2,
+            "id": "minecraft:pink_dye"
+          }
+        },
+        {
+          "chance": 0.2,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/poppy": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:poppy"
+      },
+      "outputs": [
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "id": "minecraft:red_dye"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "minecraft:red_dye"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "minecraft:red_dye"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/precient_crystal": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:gems/prescient_crystal"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "enderio:prescient_powder"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/prismarine_shard": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:prismarine_shard"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "minecraft:prismarine_crystals"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "minecraft:prismarine_crystals"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/pulsating_crystal": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:gems/pulsating_crystal"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "enderio:pulsating_powder"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/quartz": {
+      "type": "enderio:sag_milling",
+      "bonus": "chance_only",
+      "energy": 2400,
+      "input": {
+        "tag": "c:gems/quartz"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_quartz"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_quartz"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/quartz_block": {
+      "type": "enderio:sag_milling",
+      "bonus": "chance_only",
+      "energy": 2400,
+      "input": {
+        "tag": "c:storage_blocks/quartz"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 2,
+            "id": "minecraft:quartz"
+          }
+        },
+        {
+          "chance": 0.25,
+          "item": {
+            "count": 2,
+            "id": "minecraft:quartz"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/quartz_ore": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ores/quartz"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 2,
+            "id": "minecraft:quartz"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_quartz"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "minecraft:netherrack"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/quartz_slabs": {
+      "type": "enderio:sag_milling",
+      "bonus": "chance_only",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:quartz_slab"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "minecraft:quartz"
+          }
+        },
+        {
+          "chance": 0.25,
+          "item": {
+            "count": 1,
+            "id": "minecraft:quartz"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/quartz_stairs": {
+      "type": "enderio:sag_milling",
+      "bonus": "chance_only",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:quartz_stairs"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 2,
+            "id": "minecraft:quartz"
+          }
+        },
+        {
+          "chance": 0.25,
+          "item": {
+            "count": 2,
+            "id": "minecraft:quartz"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/raw_aluminum": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:raw_materials/aluminum"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:dusts/aluminum"
+          }
+        }
+      ],
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:raw_materials/aluminum"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/aluminum"
+          }
+        },
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/aluminum"
+          }
+        },
+        {
+          "chance": 0.2,
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/iron"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/raw_copper": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:raw_materials/copper"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_copper"
+          }
+        },
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_copper"
+          }
+        },
+        {
+          "chance": 0.12,
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/gold"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/raw_gold": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:raw_materials/gold"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_gold"
+          }
+        },
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_gold"
+          }
+        },
+        {
+          "chance": 0.2,
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/copper"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/raw_iron": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:raw_materials/iron"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_iron"
+          }
+        },
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "id": "enderio:powdered_iron"
+          }
+        },
+        {
+          "chance": 0.05,
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/tin"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/raw_lead": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:raw_materials/lead"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:dusts/lead"
+          }
+        }
+      ],
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:raw_materials/lead"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/lead"
+          }
+        },
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/lead"
+          }
+        },
+        {
+          "chance": 0.2,
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/gold"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/raw_osmium": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:raw_materials/osmium"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:dusts/osmium"
+          }
+        }
+      ],
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:raw_materials/osmium"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/osmium"
+          }
+        },
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/osmium"
+          }
+        },
+        {
+          "chance": 0.2,
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/iron"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/raw_tin": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:raw_materials/tin"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:dusts/tin"
+          }
+        }
+      ],
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:raw_materials/tin"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/tin"
+          }
+        },
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/tin"
+          }
+        },
+        {
+          "chance": 0.2,
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/copper"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/raw_uranium": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:raw_materials/uranium"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:dusts/uranium"
+          }
+        }
+      ],
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:raw_materials/uranium"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/uranium"
+          }
+        },
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/uranium"
+          }
+        },
+        {
+          "chance": 0.2,
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/lead"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/red_tulip": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:red_tulip"
+      },
+      "outputs": [
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "id": "minecraft:red_dye"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "minecraft:red_dye"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "minecraft:red_dye"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/redstone_ore": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ores/redstone"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 8,
+            "id": "minecraft:redstone"
+          }
+        },
+        {
+          "chance": 0.2,
+          "item": {
+            "count": 1,
+            "id": "minecraft:redstone"
+          }
+        },
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "tag": "c:silicon"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/rose_bush": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:rose_bush"
+      },
+      "outputs": [
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 2,
+            "id": "minecraft:red_dye"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "minecraft:red_dye"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 2,
+            "id": "minecraft:red_dye"
+          }
+        },
+        {
+          "chance": 0.2,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/sand": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:sands"
+      },
+      "outputs": [
+        {
+          "chance": 0.5,
+          "item": {
+            "count": 1,
+            "tag": "c:silicon"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/sandstone": {
+      "type": "enderio:sag_milling",
+      "bonus": "chance_only",
+      "energy": 2400,
+      "input": {
+        "tag": "c:sandstone/blocks"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 2,
+            "id": "minecraft:sand"
+          }
+        },
+        {
+          "chance": 0.4,
+          "item": {
+            "count": 2,
+            "id": "minecraft:sand"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/shrub": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:dead_bush"
+      },
+      "outputs": [
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_brown"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_brown"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_brown"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/soularium": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ingots/soularium"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "enderio:soul_powder"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/stone": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:stones"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/sugar_canes": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:sugar_cane"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "minecraft:sugar"
+          }
+        },
+        {
+          "chance": 0.5,
+          "item": {
+            "count": 1,
+            "id": "minecraft:sugar"
+          }
+        },
+        {
+          "chance": 0.5,
+          "item": {
+            "count": 2,
+            "id": "minecraft:sugar"
+          }
+        },
+        {
+          "chance": 0.2,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/sun_flower": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:sunflower"
+      },
+      "outputs": [
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 2,
+            "id": "minecraft:yellow_dye"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "minecraft:yellow_dye"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 2,
+            "id": "minecraft:yellow_dye"
+          }
+        },
+        {
+          "chance": 0.2,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/tall_grass": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:tall_grass"
+      },
+      "outputs": [
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 2,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 2,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_brown"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/tin": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:ingots/tin"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:dusts/tin"
+          }
+        }
+      ],
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ingots/tin"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/tin"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/tin_ore": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:ores/tin"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:raw_materials/tin"
+          }
+        }
+      ],
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ores/tin"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "tag": "c:raw_materials/tin"
+          }
+        },
+        {
+          "chance": 0.33,
+          "item": {
+            "count": 1,
+            "tag": "c:raw_materials/tin"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/uranium": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:ingots/uranium"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:dusts/uranium"
+          }
+        }
+      ],
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ingots/uranium"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "tag": "c:dusts/uranium"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/uranium_ore": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:ores/uranium"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:tag_empty",
+            "tag": "c:raw_materials/uranium"
+          }
+        }
+      ],
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "tag": "c:ores/uranium"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "tag": "c:raw_materials/uranium"
+          }
+        },
+        {
+          "chance": 0.33,
+          "item": {
+            "count": 1,
+            "tag": "c:raw_materials/uranium"
+          }
+        },
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "minecraft:cobblestone"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/vibrant_crystal": {
+      "type": "enderio:sag_milling",
+      "bonus": "none",
+      "energy": 2400,
+      "input": {
+        "tag": "c:gems/vibrant_crystal"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 1,
+            "id": "enderio:vibrant_powder"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/vines": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:vine"
+      },
+      "outputs": [
+        {
+          "chance": 0.15,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/white_tulip": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:white_tulip"
+      },
+      "outputs": [
+        {
+          "chance": 0.8,
+          "item": {
+            "count": 1,
+            "id": "minecraft:white_dye"
+          }
+        },
+        {
+          "chance": 0.6,
+          "item": {
+            "count": 1,
+            "id": "minecraft:white_dye"
+          }
+        },
+        {
+          "chance": 0.3,
+          "item": {
+            "count": 1,
+            "id": "minecraft:white_dye"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "enderio:plant_matter_green"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/wither_rose": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:wither_rose"
+      },
+      "outputs": [
+        {
+          "chance": 0.4,
+          "item": {
+            "count": 1,
+            "id": "enderio:withering_powder"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/wither_skull": {
+      "type": "enderio:sag_milling",
+      "energy": 2400,
+      "input": {
+        "item": "minecraft:wither_skeleton_skull"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 2,
+            "id": "enderio:withering_powder"
+          }
+        },
+        {
+          "chance": 0.2,
+          "item": {
+            "count": 1,
+            "id": "enderio:withering_powder"
+          }
+        }
+      ]
+    },
+    "enderio:sag_milling/wool": {
+      "type": "enderio:sag_milling",
+      "bonus": "chance_only",
+      "energy": 2400,
+      "input": {
+        "tag": "minecraft:wool"
+      },
+      "outputs": [
+        {
+          "item": {
+            "count": 2,
+            "id": "minecraft:string"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "count": 1,
+            "id": "minecraft:string"
+          }
+        }
+      ]
+    }
+  }
+}

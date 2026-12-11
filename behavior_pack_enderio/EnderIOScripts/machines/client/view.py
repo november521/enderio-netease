@@ -1,5 +1,6 @@
 import mod.client.extraClientApi as clientApi
 
+from EnderIOScripts.item_stack import item_name, stack_count
 from EnderIOScripts.machines import MENU_ACTION
 
 
@@ -91,3 +92,88 @@ class MachineView(object):
             self.panel = self.create_panel(node, self.root, self.request)
             self.request("ready")
         return self.panel
+
+
+class LoopingMachineView(MachineView):
+    """Keep one audible loop per working machine while effect messages arrive."""
+
+    def __init__(self, system, root, screen, marker, create_panel):
+        super(LoopingMachineView, self).__init__(system, root, screen, marker, create_panel)
+        self.clock = 0
+        self.sounds = {}
+        self.audio = None
+        self.particles = None
+        self.game = None
+
+    def update(self):
+        self.clock += 1
+        if self.game and self.clock % 10 == 0:
+            dimension = self.game.GetCurrentDimension()
+            for key, (sound, seen) in list(self.sounds.items()):
+                if key[0] != dimension or self.clock - seen > 42:
+                    if sound:
+                        self.audio.StopCustomMusicById(sound, 0)
+                    del self.sounds[key]
+        panel = super(LoopingMachineView, self).update()
+        if panel is not None and "installed" in self.state:
+            panel.animate(self.state, self.clock)
+        return panel
+
+    def on_effect(self, args):
+        if self.game is None:
+            factory = clientApi.GetEngineCompFactory()
+            level = clientApi.GetLevelId()
+            self.game = factory.CreateGame(level)
+            self.audio = factory.CreateCustomAudio(level)
+            self.particles = factory.CreateParticleSystem(level)
+        dimension = args["dimension"]
+        if self.game.GetCurrentDimension() != dimension:
+            return
+        position = tuple(args["pos"])
+        key = dimension, position
+        sound, _ = self.sounds.get(key, (None, 0))
+        if not sound:
+            center = position[0] + 0.5, position[1], position[2] + 0.5
+            sound = self.audio.PlayCustomMusic(self.sound, center, 1.0, 1.0, True)
+        self.sounds[key] = sound, self.clock
+        point = tuple(args["particle"])
+        for particle in self.effect_particles:
+            self.particles.Create(particle, point)
+
+    def destroy(self):
+        super(LoopingMachineView, self).destroy()
+        for sound, _ in self.sounds.values():
+            if sound:
+                self.audio.StopCustomMusicById(sound, 0)
+        self.sounds.clear()
+
+class ProcessingMachineView(LoopingMachineView):
+    """Common native container events for machines that lock slots during delivery."""
+
+    def is_machine_container(self, args):
+        return (self.pushed and args.get("collectionType") == self.collection
+                and args.get("collectionName") == self.title)
+
+    def on_remove(self, args):
+        if self.is_machine_container(args) and (self.state or {}).get("delivering"):
+            args["cancel"] = True
+
+    def on_put(self, args, adding=False):
+        if not self.is_machine_container(args):
+            return
+        if (self.state or {}).get("delivering"):
+            args["cancel"] = True
+            return
+        stack = args.get("itemDict")
+        if not stack_count(stack) or item_name(stack) == "minecraft:air":
+            return
+        if not self.accepts(args.get("collectionIndex"), stack, adding):
+            args["cancel"] = True
+
+    def on_add(self, args):
+        self.on_put(args, adding=True)
+
+    def update(self):
+        panel = super(ProcessingMachineView, self).update()
+        if panel is not None:
+            panel.layout_close_button()

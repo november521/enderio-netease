@@ -12,6 +12,16 @@ def packed(field, face, base):
     return "math.mod(math.floor(variable.enderio_%s / %.1f), %.1f)" % (field, base ** face, base)
 
 
+def arrow_texture(family, direction, face, item_arrow):
+    # EnergyConduitConnectionConfig returns DyeColor.RED for both I/O channels.
+    if family == "energy":
+        return {"textures": ["Texture.red"]}
+    if family == "item":
+        return {key: item_arrow[key] for key in ("arrays", "textures")}
+    channel = packed(family + "_" + direction, face, 16)
+    return {"arrays": item_arrow["arrays"], "textures": ["Array.channel[" + channel + "]"]}
+
+
 def add_lanes(upstream, resource, models, ids, textures, links, controllers):
     from model_json import read, write
     from EnderIOScripts.block_faces import FACES
@@ -87,9 +97,7 @@ def add_lanes(upstream, resource, models, ids, textures, links, controllers):
                 for bone, value in zip(arrow["bones"], (flag, 3)):
                     arrow_rows.extend(lane_bones(bone, part, face, mode + " == " + str(value)))
                 original = controllers["controller.render.enderio.conduit_arrow_" + alias]
-                arrow_texture = ({k: original[k] for k in ("textures", "arrays")} if part == "item"
-                                 else {"textures": ["Texture.white"]})
-                mesh(part + "_" + alias, arrow, arrow_rows, arrow_texture,
+                mesh(part + "_" + alias, arrow, arrow_rows, arrow_texture(part, direction, face, original),
                      tier + " > 0 && (" + mode + " == " + str(flag) + " || " + mode + " == 3)")
         for shape in (1, 2, 4):
             cond = "variable.enderio_%s_core == %d" % (part, shape)

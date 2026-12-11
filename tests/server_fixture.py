@@ -1,5 +1,6 @@
 from copy import deepcopy
 import importlib
+import json
 import sys
 from types import ModuleType, SimpleNamespace
 from unittest.mock import Mock, patch
@@ -148,13 +149,17 @@ class Engine:
     def get_block_energy(self, dimension, position, face):
         return None
 
-    def load_server(self):
+    def get_block_fluid_handler(self, dimension, position, face):
+        return None
+
+    def load_server(self, iml_path=None):
         api = ModuleType("mod.server.extraServerApi")
         api.GetServerSystemCls = lambda: ServerSystem
         api.GetEngineNamespace = lambda: "engine"
         api.GetEngineSystemName = lambda: "server"
         api.GetEngineCompFactory = lambda: api
         api.GetLevelId = lambda: "test"
+        api.GetModConfigJson = lambda path: json.loads((BEHAVIOR / path).read_bytes())
         api.GetPlayerList = lambda: []
         api.GetSystem = lambda *_: self
         api.CreateBlockState = lambda _: self
@@ -176,7 +181,10 @@ class Engine:
             return SimpleNamespace(GetExtraData=data.get, SetExtraData=write)
 
         api.CreateExtraData = extra_data
-        api.CreateItem = lambda _: SimpleNamespace(GetPlayerUIItem=lambda *args: None)
+        api.CreateItem = lambda _: SimpleNamespace(
+            GetPlayerUIItem=lambda *args: None,
+            GetItemTags=lambda name, aux=0: ["c:ender_pearls"] if name == "minecraft:ender_pearl" else [],
+            LookupItemsByItemTag=lambda tag: [])
         api.CreateDimension = lambda _: self
         api.CreatePos = lambda _: self
         api.CreatePlayer = lambda _: self
@@ -190,7 +198,12 @@ class Engine:
         }
         modules["mod"].server = modules["mod.server"]
         modules["mod.server"].extraServerApi = api
-        with patch.dict(sys.modules, modules), patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
+        paths = [str(BEHAVIOR)] + ([str(iml_path)] if iml_path else [])
+        with patch.dict(sys.modules, modules), patch.object(sys, "path", paths + sys.path):
+            if iml_path:
+                from IndustrialModLibScripts.server import EnergySystem
+                library = EnergySystem("fe", "energy")
+                api.GetSystem = lambda *_: library
             server = importlib.import_module("EnderIOScripts.server")
             self.port_probe_budget = importlib.import_module("EnderIOScripts.conduits.network").PORT_PROBES_PER_CYCLE
             self.connected_bundles = importlib.import_module("EnderIOScripts.conduits.item_routing").connected_bundles

@@ -5,7 +5,8 @@
       "identifier": "enderio:suspicious_seed"
     },
     "components": {
-      "minecraft:icon": "enderio_suspicious_seed"
+      "minecraft:icon": "enderio_suspicious_seed",
+      "minecraft:hover_text_color": "aqua"
     }
   }
 }

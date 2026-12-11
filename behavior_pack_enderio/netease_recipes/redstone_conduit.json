@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_redstone_conduit"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "BBB",
+      "III",
+      "BBB"
+    ],
+    "key": {
+      "B": {
+        "item": "enderio:conduit_binder"
+      },
+      "I": {
+        "tag": "c:ingots/redstone_alloy"
+      }
+    },
+    "result": {
+      "item": "enderio:redstone_conduit",
+      "count": 8
+    }
+  }
+}

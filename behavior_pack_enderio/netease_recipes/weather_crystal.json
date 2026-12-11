@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_weather_crystal"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " P ",
+      "VEV",
+      " P "
+    ],
+    "key": {
+      "E": {
+        "tag": "c:gems/ender_crystal"
+      },
+      "P": {
+        "tag": "c:gems/pulsating_crystal"
+      },
+      "V": {
+        "tag": "c:gems/vibrant_crystal"
+      }
+    },
+    "result": {
+      "item": "enderio:weather_crystal",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_vibrant_alloy_grinding_ball"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " I ",
+      "III",
+      " I "
+    ],
+    "key": {
+      "I": {
+        "tag": "c:ingots/vibrant_alloy"
+      }
+    },
+    "result": {
+      "item": "enderio:vibrant_alloy_grinding_ball",
+      "count": 24
+    }
+  }
+}

@@ -23,6 +23,37 @@ def make_port_screen(platform=0, simulate_touch=False):
 
 
 class PortClientTest(unittest.TestCase):
+    def test_four_tabs_and_redstone_input_output_match_selected_part(self):
+        module, screen, state, client, api = make_port_screen()
+        with patch.object(module, "clientApi", api):
+            screen.Create()
+            parts = ["item", "energy", "fluid", "redstone"]
+            redstone = dict(session=2, part="redstone", parts=parts, item_tier=2, energy_tier=1, fluid_tier=3,
+                            extract=True, insert=False, strong_output=False, insert_channel="green", extract_channel="red")
+            screen.set_state(redstone)
+            for tab, sprite in (("tab_icon", "energy"), ("second_icon", "ender_fluid"),
+                                ("third_icon", "enhanced_item"), ("fourth_icon", "redstone")):
+                screen.control("/" + tab).asImage().SetSprite.assert_called_with(module.ICON_ROOT + sprite)
+            screen.control("/tab_join").SetPosition.assert_called_with((203, 82))
+            screen.control("/options/extract").SetPosition.assert_called_with((22, 7))
+            screen.control("/options/insert_title").asLabel().SetText.assert_called_with("输出")
+            screen.control("/options/strong_output").SetVisible.assert_called_with(True)
+            screen.control("/options/redstone").SetVisible.assert_called_with(False)
+            screen.control("/options/priority_up").SetVisible.assert_called_with(False)
+            screen.toggle({"ButtonPath": "/panel/options/strong_output"})
+            self.assertEqual(client.sent[-1][1]["option"], "strong_output")
+            self.assertTrue(client.sent[-1][1]["value"])
+            screen.select_part({"ButtonPath": "/panel/second_part"})
+            self.assertEqual(client.sent[-1][1]["value"], "fluid")
+            fluid = dict(state, part="fluid", parts=parts, fluid_tier=3,
+                         extract_redstone_channel="orange", extract_redstone_control="active_without_signal")
+            screen.set_state(fluid)
+            screen.control("/options/insert").SetPosition.assert_called_with((22, 7))
+            screen.control("/options/strong_output").SetVisible.assert_called_with(False)
+            screen.control("/options/extract_redstone_channel").SetVisible.assert_called_with(True)
+            screen.control("/options/round_robin").SetVisible.assert_called_with(False)
+            screen.control("/filter_slots").SetVisible.assert_called_with(False)
+
     def test_inventory_and_filter_editor_use_confirmed_port_state(self):
         screen_module, screen, state, client, api = make_port_screen(1)
         for option in ("insert", "extract", "insert_channel", "extract_channel", "round_robin", "self_feed",
@@ -643,6 +674,8 @@ class PortClientTest(unittest.TestCase):
         self.assertCountEqual([args.args for args in registered], [
             (client.stirling.screen, client_module.PREVIEW_PROXY),
             (client.alloy.screen, client_module.PREVIEW_PROXY),
+            (client.sag_mill.screen, client_module.PREVIEW_PROXY),
+            (client.slicer.screen, client_module.PREVIEW_PROXY),
         ])
         self.assertNotIn("OnKeyPressInGame", client.events)
         with patch.object(client.stirling, "panel", Mock()) as panel:
@@ -655,6 +688,18 @@ class PortClientTest(unittest.TestCase):
             panel.io.visible = True
             client.events["PushScreenEvent"]({"screenName": "chat_screen"})
             panel.io.preview.drag.leave.assert_called_once_with()
+
+        mill = client.sag_mill
+        client.events["MachineMenuState"]({"screen": mill.screen, "session": 3, "open": True})
+        client.events["PushScreenEvent"]({"screenDef": mill.screen})
+        with patch.object(mill, "panel", Mock()) as panel:
+            panel.io.visible = False
+            client.events["GameRenderTickEvent"]({})
+            panel.render_progress.assert_called_once_with()
+            client.events["MachineMenuState"]({"screen": mill.screen, "session": 3, "closed": True})
+            client.events["GameRenderTickEvent"]({})
+            panel.render_progress.assert_called_once_with()
+        client.events["PopScreenEvent"]({"screenDef": mill.screen})
 
         client.events["ModBlockEntityLoadedClientEvent"](model_event)
         self.assertEqual(len(writes), 9)

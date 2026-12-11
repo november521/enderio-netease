@@ -47,7 +47,7 @@ def bake(machine, atlas_name):
     geometry["bones"][0].update(name="body", pivot=[0, 8, 0])
     atlas.save(RESOURCE / "textures/entity" / (atlas_name + ".png"))
     if machine != "stirling_generator":
-        return  # Both machines share the same cube, UV layout and preview animation.
+        return  # The machines share the same cube, UV layout and preview animation.
     data = {"format_version": "1.12.0", "minecraft:geometry": [geometry]}
     (RESOURCE / "models/entity/stirling_io_body.geo.json").write_text(
         json.dumps(data, indent=2) + "\n", encoding="utf-8")
@@ -56,3 +56,5 @@ def bake(machine, atlas_name):
 if __name__ == "__main__":
     bake("stirling_generator", "stirling_io_body")
     bake("alloy_smelter", "alloy_io_body")
+    bake("sag_mill", "sag_mill_io_body")
+    bake("slice_and_splice", "slice_and_splice_io_body")

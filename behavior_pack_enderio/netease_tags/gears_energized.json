@@ -1,0 +1,7 @@
+{
+  "type": "item",
+  "identifier": "c:gears/energized",
+  "items": [
+    "enderio:energized_gear"
+  ]
+}

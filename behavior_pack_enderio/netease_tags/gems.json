@@ -1,0 +1,12 @@
+{
+  "type": "item",
+  "identifier": "c:gems",
+  "items": [
+    "#c:gems/pulsating_crystal",
+    "#c:gems/vibrant_crystal",
+    "#c:gems/ender_crystal",
+    "#c:gems/enticing_crystal",
+    "#c:gems/weather_crystal",
+    "#c:gems/prescient_crystal"
+  ]
+}

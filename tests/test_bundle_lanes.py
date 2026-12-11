@@ -14,6 +14,26 @@ with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
 
 
 class BundleLaneTests(unittest.TestCase):
+    def test_energy_arrows_are_red_in_world_and_every_machine_preview(self):
+        faces = ("down", "up", "north", "south", "west", "east")
+        for asset, suffixes in (("conduit_ports", [""]), ("io_neighbors", ["_io_" + f for f in faces])):
+            controllers = json.loads((RESOURCES / "render_controllers" / (asset + ".json")).read_bytes())["render_controllers"]
+            for face in faces:
+                for direction in ("insert", "extract"):
+                    arrow = face + "_" + direction
+                    for name in ("bundle_energy_" + arrow, "four_" + arrow + "_energy"):
+                        for suffix in suffixes:
+                            key = "controller.render.enderio." + name + suffix
+                            self.assertEqual(controllers[key]["textures"], ["Texture.red"], key)
+
+    def test_clicking_each_connector_on_the_same_four_part_plate_selects_its_own_tab(self):
+        north_port = 1 << 4
+        appearance = (north_port, 0, 0, 0, north_port, 0, 3, 2, north_port, 0, 3, north_port, 0, 1, 0)
+        cells = [((0, 0, 0), appearance)]
+        for x, y, part in ((0.5, 0.3125, "energy"), (0.3125, 0.5, "fluid"),
+                           (0.5, 0.6875, "item"), (0.6875, 0.5, "redstone")):
+            self.assertEqual(pick_bundle_port((x, y, -1), (0, 0, 1), cells, 8), ((0, 0, 0), 2, part))
+
     def test_two_shared_lanes_can_be_selected_from_the_side_and_on_the_plate(self):
         pos = (0, 0, 0)
         # Running north/south, EIO sorts the energy lane under the item lane.

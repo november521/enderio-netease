@@ -1,34 +1,18 @@
-import json
-
 from EnderIOScripts import redstone_control
-from EnderIOScripts.alloy import BLOCK, CAPACITOR_SLOT, COLLECTION, EFFECT, INPUT_SLOTS, SCREEN
-from EnderIOScripts.alloy.automation import transfer
-from EnderIOScripts.alloy.inventory import SmelterInventory, SmelterPort
+from EnderIOScripts.alloy import BLOCK, CAPACITOR_SLOT, COLLECTION, EFFECT, INPUT_SLOTS, OUTPUT_SLOT, SCREEN
+from EnderIOScripts.alloy.inventory import SmelterInventory
 from EnderIOScripts.alloy.machine import ACTIVE_KEY, CAPACITY, DATA_KEY, ENERGY_KEY, MODES, advance, read_state, snapshot
 from EnderIOScripts.alloy.native_recipes import NativeRecipes
 from EnderIOScripts.alloy.recipes import can_accept, find_recipe
 from EnderIOScripts.item_stack import item_name
+from EnderIOScripts.machines.automation import transfer
 from EnderIOScripts.machines.capacitors import capacitor_level
+from EnderIOScripts.machines.inventory import ProcessingPort
 from EnderIOScripts.machines.io_config import IOConfig, can_connect
-from EnderIOScripts.machines.native import NativeMachine
+from EnderIOScripts.machines.processing import ProcessingMachine
 
 
 RETURNS_KEY = "enderio:alloy_returns"
-
-
-def read_returns(data):
-    value = data[RETURNS_KEY]
-    if not value:
-        return []
-    # The old queue stored [slot, stack] pairs directly in the block entity.
-    return value if isinstance(value, list) else json.loads(value)
-
-
-def write_returns(data, pending):
-    # Arbitrary native item metadata can itself contain mixed lists or None.
-    encoded = json.dumps(pending, separators=(",", ":"))
-    data[RETURNS_KEY] = encoded
-    return data[RETURNS_KEY] == encoded
 
 
 def save_state(data, state):
@@ -37,7 +21,8 @@ def save_state(data, state):
     return data[DATA_KEY] == state
 
 
-class AlloySmelter(NativeMachine):
+class AlloySmelter(ProcessingMachine):
+    returns_key = RETURNS_KEY
     block = BLOCK
     collection = COLLECTION
     screen = SCREEN
@@ -86,7 +71,8 @@ class AlloySmelter(NativeMachine):
         return None
 
     def port(self, inventory, mode, face_mode):
-        return SmelterPort(inventory, face_mode, lambda slots, slot, stack: self.accepts(slots, slot, stack, mode))
+        return ProcessingPort(inventory, face_mode, INPUT_SLOTS, (OUTPUT_SLOT,),
+                              lambda slot, stack: self.accepts(inventory.inputs(), slot, stack, mode))
 
     def on_put(self, args):
         location = self.container_location(args)
@@ -114,29 +100,6 @@ class AlloySmelter(NativeMachine):
                 or (option == "mode" and value in MODES)):
             state[option] = value
             data[DATA_KEY] = state
-
-    def return_at(self, inventory, slot, stack):
-        # A short native write must not discard or duplicate debited items.
-        pos = tuple(n + 0.5 for n in inventory.position)
-        entity = self.server.CreateEngineItemEntity(stack, inventory.dimension, pos)
-        if not entity or entity == "-1":
-            data = self.data_at(inventory.dimension, inventory.position)
-            write_returns(data, read_returns(data) + [[slot, stack]])
-
-    def retry_returns(self, data, inventory):
-        pending = read_returns(data)
-        if not pending:
-            return
-        slot, stack = pending[0]
-        expected = inventory.insert(slot, stack, simulate=True)
-        if expected == stack:
-            return
-        # Claim only what fits before touching the native slot.
-        tail = pending[1:]
-        if write_returns(data, ([[slot, expected]] if expected else []) + tail):
-            actual = inventory.insert(slot, stack)
-            if actual != expected:
-                write_returns(data, ([[slot, actual]] if actual else []) + tail)
 
     def deliver(self, data, state, inventory, inputs):
         changes = inventory.batch_writes(state["task"], inputs)
@@ -169,7 +132,8 @@ class AlloySmelter(NativeMachine):
         enabled = redstone_control.is_active(state["redstone"], signal)
         phase = (self.clock + sum(pos)) % 20
         if enabled and not phase:
-            transfer(self, dim, pos, state, inventory)
+            transfer(self, dim, pos, state["faces"], inventory,
+                     lambda mode: self.port(inventory, state["mode"], mode), INPUT_SLOTS, (OUTPUT_SLOT,))
         stored = max(0, data[ENERGY_KEY] or 0)
         energy = min(stored, CAPACITY * level * level)
         inputs = inventory.inputs()

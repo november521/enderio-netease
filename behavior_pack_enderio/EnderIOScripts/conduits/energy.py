@@ -132,7 +132,7 @@ class EnergyNetwork(object):
         if side is None or not side["extract"]:
             return 0
         control = side[EXTRACT_REDSTONE_CONTROL]
-        signal = redstone_control.is_signal_sensitive(control) and self.server.has_redstone_signal(dimension, position)
+        signal = redstone_control.is_signal_sensitive(control) and self.server.conduits.has_channel_signal(dimension, position, side[REDSTONE_CHANNEL])
         if not redstone_control.is_active(control, signal):
             return 0
         rate = RATES[self.server.conduits.energy_tier(dimension, position)]

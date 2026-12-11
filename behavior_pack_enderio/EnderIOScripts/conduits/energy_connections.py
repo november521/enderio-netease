@@ -4,11 +4,13 @@ from EnderIOScripts.block_faces import adjacent
 from EnderIOScripts.conduits.ports import NON_ENDPOINT_BLOCKS
 
 
-class EnergyConnections(object):
+class CapabilityConnections(object):
     """Track external capability faces separately from links to adjacent pipes."""
 
-    def __init__(self, network):
+    def __init__(self, network, port, on_change=None):
         self.network = network
+        self.port = port
+        self.on_change = on_change
         self.candidates = OrderedDict()
         self.endpoints = {}
 
@@ -26,15 +28,15 @@ class EnergyConnections(object):
 
     def check(self, location, faces):
         dim, pos = location
-        server = self.network.server
-        mask = sum(1 << face for face in faces if server.energy_port(dim, adjacent(pos, face), face ^ 1) is not None)
+        mask = sum(1 << face for face in faces if self.port(dim, adjacent(pos, face), face ^ 1) is not None)
         if self.endpoints.get(location, 0) == mask:
             return False
         if mask:
             self.endpoints[location] = mask
         else:
             self.endpoints.pop(location, None)
-        self.network.energy.invalidate()
+        if self.on_change:
+            self.on_change()
         return True
 
     def probe(self, budget):

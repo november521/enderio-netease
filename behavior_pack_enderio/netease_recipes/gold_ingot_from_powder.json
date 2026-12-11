@@ -1,0 +1,17 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "enderio:gold_ingot_from_powder"
+    },
+    "tags": [
+      "furnace",
+      "blast_furnace"
+    ],
+    "input": "enderio:powdered_gold",
+    "output": {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    }
+  }
+}

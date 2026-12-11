@@ -6,6 +6,18 @@
       "sounds": [
         "sounds/block/stirling_generator/burn"
       ]
+    },
+    "enderio.slice_and_splice.slice": {
+      "category": "block",
+      "sounds": [
+        "sounds/block/slice_and_splice/slice"
+      ]
+    },
+    "enderio.sag_mill.tumble": {
+      "category": "block",
+      "sounds": [
+        "sounds/block/sag_mill/tumble"
+      ]
     }
   }
 }

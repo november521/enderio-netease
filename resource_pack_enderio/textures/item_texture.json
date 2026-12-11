@@ -92,13 +92,131 @@
     "enderio_conduit_binder_composite": {
       "textures": "textures/items/conduit_binder_composite"
     },
-    "enderio_conductive_alloy_nugget": {"textures": "textures/items/conductive_alloy_nugget"},
-    "enderio_energetic_alloy_nugget": {"textures": "textures/items/energetic_alloy_nugget"},
-    "enderio_vibrant_alloy_nugget": {"textures": "textures/items/vibrant_alloy_nugget"},
-    "enderio_redstone_alloy_nugget": {"textures": "textures/items/redstone_alloy_nugget"},
-    "enderio_pulsating_alloy_nugget": {"textures": "textures/items/pulsating_alloy_nugget"},
-    "enderio_dark_steel_nugget": {"textures": "textures/items/dark_steel_nugget"},
-    "enderio_soularium_nugget": {"textures": "textures/items/soularium_nugget"},
-    "enderio_end_steel_nugget": {"textures": "textures/items/end_steel_nugget"}
+    "enderio_conductive_alloy_nugget": {
+      "textures": "textures/items/conductive_alloy_nugget"
+    },
+    "enderio_energetic_alloy_nugget": {
+      "textures": "textures/items/energetic_alloy_nugget"
+    },
+    "enderio_vibrant_alloy_nugget": {
+      "textures": "textures/items/vibrant_alloy_nugget"
+    },
+    "enderio_redstone_alloy_nugget": {
+      "textures": "textures/items/redstone_alloy_nugget"
+    },
+    "enderio_pulsating_alloy_nugget": {
+      "textures": "textures/items/pulsating_alloy_nugget"
+    },
+    "enderio_dark_steel_nugget": {
+      "textures": "textures/items/dark_steel_nugget"
+    },
+    "enderio_soularium_nugget": {
+      "textures": "textures/items/soularium_nugget"
+    },
+    "enderio_end_steel_nugget": {
+      "textures": "textures/items/end_steel_nugget"
+    },
+    "enderio_energetic_alloy_grinding_ball": {
+      "textures": "textures/items/energetic_alloy_grinding_ball"
+    },
+    "enderio_vibrant_alloy_grinding_ball": {
+      "textures": "textures/items/vibrant_alloy_grinding_ball"
+    },
+    "enderio_redstone_alloy_grinding_ball": {
+      "textures": "textures/items/redstone_alloy_grinding_ball"
+    },
+    "enderio_conductive_alloy_grinding_ball": {
+      "textures": "textures/items/conductive_alloy_grinding_ball"
+    },
+    "enderio_pulsating_alloy_grinding_ball": {
+      "textures": "textures/items/pulsating_alloy_grinding_ball"
+    },
+    "enderio_dark_steel_grinding_ball": {
+      "textures": "textures/items/dark_steel_grinding_ball"
+    },
+    "enderio_soularium_grinding_ball": {
+      "textures": "textures/items/soularium_grinding_ball"
+    },
+    "enderio_end_steel_grinding_ball": {
+      "textures": "textures/items/end_steel_grinding_ball"
+    },
+    "enderio_energized_gear": {
+      "textures": "textures/items/energized_gear"
+    },
+    "enderio_vibrant_gear": {
+      "textures": "textures/items/vibrant_gear"
+    },
+    "enderio_dark_bimetal_gear": {
+      "textures": "textures/items/dark_bimetal_gear"
+    },
+    "enderio_pulsating_crystal": {
+      "textures": "textures/items/pulsating_crystal"
+    },
+    "enderio_vibrant_crystal": {
+      "textures": "textures/items/vibrant_crystal"
+    },
+    "enderio_ender_crystal": {
+      "textures": "textures/items/ender_crystal"
+    },
+    "enderio_enticing_crystal": {
+      "textures": "textures/items/enticing_crystal"
+    },
+    "enderio_weather_crystal": {
+      "textures": "textures/items/weather_crystal"
+    },
+    "enderio_prescient_crystal": {
+      "textures": "textures/items/prescient_crystal"
+    },
+    "enderio_powdered_gold": {
+      "textures": "textures/items/powdered_gold"
+    },
+    "enderio_powdered_copper": {
+      "textures": "textures/items/powdered_copper"
+    },
+    "enderio_powdered_obsidian": {
+      "textures": "textures/items/powdered_obsidian"
+    },
+    "enderio_powdered_quartz": {
+      "textures": "textures/items/powdered_quartz"
+    },
+    "enderio_prescient_powder": {
+      "textures": "textures/items/prescient_powder"
+    },
+    "enderio_vibrant_powder": {
+      "textures": "textures/items/vibrant_powder"
+    },
+    "enderio_pulsating_powder": {
+      "textures": "textures/items/pulsating_powder"
+    },
+    "enderio_ender_crystal_powder": {
+      "textures": "textures/items/ender_crystal_powder"
+    },
+    "enderio_soul_powder": {
+      "textures": "textures/items/soul_powder"
+    },
+    "enderio_confusing_powder": {
+      "textures": "textures/items/confusing_powder"
+    },
+    "enderio_withering_powder": {
+      "textures": "textures/items/withering_powder"
+    },
+    "enderio_zombie_electrode": {
+      "textures": "textures/items/zombie_electrode"
+    },
+    "enderio_z_logic_controller": {
+      "textures": "textures/items/z_logic_controller"
+    },
+    "enderio_ender_resonator": {
+      "textures": "textures/items/ender_resonator"
+    },
+    "enderio_skeletal_contractor": {
+      "textures": "textures/items/skeletal_contractor"
+    },
+    "enderio_guardian_diode": {
+      "textures": "textures/items/guardian_diode"
+    },
+    "enderio_dark_steel_sword": {
+      "textures": "textures/items/dark_steel_sword"
+    }
   }
 }

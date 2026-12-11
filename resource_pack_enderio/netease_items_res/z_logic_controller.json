@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:z_logic_controller"
+    },
+    "components": {
+      "minecraft:icon": "enderio_z_logic_controller"
+    }
+  }
+}

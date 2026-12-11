@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:prescient_powder"
+    },
+    "components": {
+      "minecraft:icon": "enderio_prescient_powder"
+    }
+  }
+}

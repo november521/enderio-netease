@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_ensouled_chassis"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "key": {
+      "C": {
+        "item": "enderio:soul_chain"
+      },
+      "I": {
+        "tag": "c:ingots/soularium"
+      },
+      "Q": {
+        "tag": "c:gems/quartz"
+      }
+    },
+    "pattern": [
+      "CIC",
+      "IQI",
+      "CIC"
+    ],
+    "result": {
+      "item": "enderio:ensouled_chassis",
+      "count": 1
+    }
+  }
+}

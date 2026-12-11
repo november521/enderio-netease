@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:guardian_diode"
+    },
+    "components": {
+      "minecraft:icon": "enderio_guardian_diode"
+    }
+  }
+}

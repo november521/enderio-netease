@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:ender_crystal_powder"
+    },
+    "components": {
+      "minecraft:icon": "enderio_ender_crystal_powder"
+    }
+  }
+}

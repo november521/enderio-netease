@@ -1,0 +1,7 @@
+{
+  "type": "item",
+  "identifier": "c:dusts/prismarine",
+  "items": [
+    "minecraft:prismarine_shard"
+  ]
+}

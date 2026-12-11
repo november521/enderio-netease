@@ -1,5 +1,9 @@
 {
-  "format_version": [1, 1, 0],
+  "format_version": [
+    1,
+    1,
+    0
+  ],
   "enderio:conduit_bundle": {
     "textures": "enderio:conduit_bundle",
     "sound": "metal",
@@ -76,12 +80,99 @@
       "hand_model_use_client_entity": false
     }
   },
-  "enderio:conductive_alloy_block": {"sound": "metal"},
-  "enderio:energetic_alloy_block": {"sound": "metal"},
-  "enderio:vibrant_alloy_block": {"sound": "metal"},
-  "enderio:redstone_alloy_block": {"sound": "metal"},
-  "enderio:pulsating_alloy_block": {"sound": "metal"},
-  "enderio:dark_steel_block": {"sound": "metal"},
-  "enderio:soularium_block": {"sound": "metal"},
-  "enderio:end_steel_block": {"sound": "metal"}
+  "enderio:conductive_alloy_block": {
+    "sound": "metal"
+  },
+  "enderio:energetic_alloy_block": {
+    "sound": "metal"
+  },
+  "enderio:vibrant_alloy_block": {
+    "sound": "metal"
+  },
+  "enderio:redstone_alloy_block": {
+    "sound": "metal"
+  },
+  "enderio:pulsating_alloy_block": {
+    "sound": "metal"
+  },
+  "enderio:dark_steel_block": {
+    "sound": "metal"
+  },
+  "enderio:soularium_block": {
+    "sound": "metal"
+  },
+  "enderio:end_steel_block": {
+    "sound": "metal"
+  },
+  "enderio:sag_mill": {
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:stirling_io_model",
+      "hand_model_use_client_entity": false
+    }
+  },
+  "enderio:enhanced_item_conduit": {
+    "textures": "enderio:enhanced_item_conduit",
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:conduit_ports",
+      "hand_model_use_client_entity": false
+    }
+  },
+  "enderio:ender_item_conduit": {
+    "textures": "enderio:ender_item_conduit",
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:conduit_ports",
+      "hand_model_use_client_entity": false
+    }
+  },
+  "enderio:fluid_conduit": {
+    "textures": "enderio:fluid_conduit",
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:conduit_ports",
+      "hand_model_use_client_entity": false
+    }
+  },
+  "enderio:pressurized_fluid_conduit": {
+    "textures": "enderio:pressurized_fluid_conduit",
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:conduit_ports",
+      "hand_model_use_client_entity": false
+    }
+  },
+  "enderio:ender_fluid_conduit": {
+    "textures": "enderio:ender_fluid_conduit",
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:conduit_ports",
+      "hand_model_use_client_entity": false
+    }
+  },
+  "enderio:redstone_conduit": {
+    "textures": "enderio:redstone_conduit",
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:conduit_ports",
+      "hand_model_use_client_entity": false
+    }
+  },
+  "enderio:slice_and_splice": {
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:stirling_io_model",
+      "hand_model_use_client_entity": false
+    }
+  },
+  "enderio:soul_chain": {
+    "sound": "chain"
+  },
+  "enderio:enderman_head": {
+    "sound": "stone"
+  },
+  "enderio:ensouled_chassis": {
+    "sound": "metal"
+  }
 }

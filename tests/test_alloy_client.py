@@ -21,6 +21,20 @@ class AlloyClientTests(unittest.TestCase):
                 self.enterContext(patch.object(module, "clientApi", api))
             return alloy.AlloyView(client, ""), node
 
+    def test_recipe_cache_waits_for_machine_state_before_counting_refresh_ticks(self):
+        view, _ = self.make_view()
+        view.on_state(dict(open=True, session=1))
+        view.on_push({"screenDef": view.screen})
+        with patch.object(view.recipes, "refresh") as refresh:
+            for _ in range(3):
+                view.update()
+            refresh.assert_not_called()
+            view.state = dict(view.state, installed=False)
+            view.clock = 199
+            view.update()
+            view.update()
+            refresh.assert_called_once_with()
+
     def test_native_open_mode_selection_and_server_confirmed_progress(self):
         view, node = self.make_view()
         view.on_state(dict(open=True, session=8))

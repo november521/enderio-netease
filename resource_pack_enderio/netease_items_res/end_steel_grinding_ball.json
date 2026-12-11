@@ -1,0 +1,15 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:end_steel_grinding_ball"
+    },
+    "components": {
+      "minecraft:icon": "enderio_end_steel_grinding_ball",
+      "netease:frame_anim_in_scene": {
+        "texture_path": "textures/items/end_steel_grinding_ball",
+        "ticks_per_frame": 2
+      }
+    }
+  }
+}

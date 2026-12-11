@@ -1,0 +1,9 @@
+{
+  "type": "item",
+  "identifier": "c:glass_blocks/fused_quartz",
+  "items": [
+    "enderio:fused_quartz",
+    "enderio:fused_quartz_d",
+    "enderio:fused_quartz_e"
+  ]
+}

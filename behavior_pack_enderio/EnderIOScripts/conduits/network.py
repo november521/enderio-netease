@@ -1,10 +1,12 @@
 from collections import defaultdict, OrderedDict
 from copy import deepcopy
 
-from EnderIOScripts.conduits.bundle import BUNDLE_BLOCKS, BUNDLE_DATA_KEY, CONTENT_STATE, ENERGY_PARTS, energy_part, new_bundle
+from EnderIOScripts.conduits.bundle import BUNDLE_BLOCKS, BUNDLE_DATA_KEY, CONTENT_STATE, CONTENT_PAGE, ENERGY_PARTS, FAMILIES, FLUID_PARTS, family_part, fluid_part, redstone_part, energy_part, new_bundle
 from EnderIOScripts.conduits.bundle_interaction import BundleInteraction
+from EnderIOScripts.conduits.fluid import FluidNetwork, fluid_config
+from EnderIOScripts.conduits.redstone import RedstoneNetwork, redstone_config
 from EnderIOScripts.conduits.energy import EnergyNetwork, energy_config
-from EnderIOScripts.conduits.energy_connections import EnergyConnections
+from EnderIOScripts.conduits.energy_connections import CapabilityConnections
 from EnderIOScripts.conduits.item_config import CHANNEL_FIELDS, IO_FIELDS, read_item_config
 from EnderIOScripts.conduits.item_filter import FILTER_FIELDS
 from EnderIOScripts.conduits.item_routing import collect_endpoints, connected_bundles
@@ -25,8 +27,15 @@ class ConduitNetwork(object):
         self.server = server
         self.energy = EnergyNetwork(server)
         self.parts = BundleInteraction(self)
-        self.energy_connections = EnergyConnections(self)
+        self.energy_connections = CapabilityConnections(self, server.energy_port, self.energy.invalidate)
         self.energy_endpoints = self.energy_connections.endpoints
+        self.fluid_connections = CapabilityConnections(self, server.fluid_port)
+        self.fluid_endpoints = self.fluid_connections.endpoints
+        self.fluid = FluidNetwork(self)
+        self.redstone = RedstoneNetwork(self)
+        self.redstone_endpoints = self.redstone.endpoints
+        self.fast_segments = set()
+        self.item_tiers = {}
         self.menu = PortMenu(server, self)
         self.views = PortViews(server)
         self.pending_ports = set()
@@ -61,16 +70,38 @@ class ConduitNetwork(object):
         part = energy_part(self.read_bundle(dimension, position))
         return ENERGY_PARTS.index(part) + 1 if part else 0
 
-    def set_energy_port_field(self, dimension, position, face, field, value):
+    def read_part_sides(self, dimension, position, part):
         bundle = self.read_bundle(dimension, position)
-        part = energy_part(bundle)
-        if not part:
+        part = family_part(bundle, part) if part in FAMILIES else part
+        return bundle["parts"][part]["sides"] if bundle and part in bundle["parts"] else None
+
+    def part_tier(self, dimension, position, part):
+        bundle = self.read_bundle(dimension, position)
+        family = part if part in FAMILIES else next((k for k in FAMILIES if part in FAMILIES[k]), None)
+        current = family_part(bundle, family) if family else None
+        return FAMILIES[family].index(current) + 1 if current else 0
+
+    def has_channel_signal(self, dimension, position, channel):
+        if redstone_part(self.read_bundle(dimension, position)):
+            return self.redstone.has_external_signal(dimension, position) or self.redstone.signal(dimension, position, channel) > 0
+        return self.server.has_redstone_signal(dimension, position)
+
+    def set_energy_port_field(self, dimension, position, face, field, value):
+        return self.set_part_port_field(dimension, position, face, "energy", field, value)
+
+    def set_part_port_field(self, dimension, position, face, part, field, value):
+        bundle = self.read_bundle(dimension, position)
+        part = family_part(bundle, part) if part in FAMILIES else part
+        if not bundle or part not in bundle["parts"]:
             return None
+        if part in FAMILIES["item"]:
+            return self.set_item_port_field(dimension, position, face, field, value)
         updated = deepcopy(bundle)
         sides = updated["parts"][part]["sides"]
         sides.setdefault(FACES[face], {})[field] = value
         self.server.block_entities.GetBlockEntityData(dimension, position)[BUNDLE_DATA_KEY] = updated
-        self.energy.invalidate()
+        if part in ENERGY_PARTS:
+            self.energy.invalidate()
         self.refresh_ports(dimension, position)
         return sides
 
@@ -112,10 +143,14 @@ class ConduitNetwork(object):
             self.refresh_ports(dimension, position)
         return item_sides(updated)
 
-    def transfer_items(self, recovery):
+    def transfer_items(self, recovery, fast_only=False):
         # Reuse these live endpoints and their settings only within this timer callback.
-        self.energy_connections.probe(PORT_PROBES_PER_CYCLE)
-        probed = self.probe_ports()
+        if fast_only and not self.fast_segments:
+            return
+        if not fast_only:
+            self.energy_connections.probe(PORT_PROBES_PER_CYCLE)
+            self.fluid_connections.probe(PORT_PROBES_PER_CYCLE)
+        probed = {} if fast_only else self.probe_ports()
         visited = defaultdict(set)
         for dimension, position in sorted(self.sources):
             region = visited[dimension]
@@ -127,8 +162,10 @@ class ConduitNetwork(object):
                 continue
             sources, targets = collect_endpoints(
                 bundles, lambda pos, sides: self.routing_ports(dimension, pos, sides, probed),
-                lambda pos: self.server.has_redstone_signal(dimension, pos))
-            transfer_component(recovery, self.rotation, dimension, bundles, sources, targets)
+                lambda pos: self.server.has_redstone_signal(dimension, pos),
+                lambda pos, color: self.has_channel_signal(dimension, pos, color))
+            transfer_component(recovery, self.rotation, dimension, bundles, sources, targets,
+                               tier_at=lambda pos: self.item_tiers.get((dimension, pos), 0), fast_only=fast_only)
 
     def read_routing_sides(self, dimension, position, probed):
         location = (dimension, position)
@@ -200,6 +237,10 @@ class ConduitNetwork(object):
         self.sources.discard(location)
         self.rotation.pop(location, None)
         self.energy_connections.forget(location)
+        self.fluid_connections.forget(location)
+        self.redstone.forget(location)
+        self.fast_segments.discard(location)
+        self.item_tiers.pop(location, None)
         self.pending_data.discard(location)
         self.views.publish(dimension, position, 0)
 
@@ -279,8 +320,18 @@ class ConduitNetwork(object):
                 return None
             state_api = self.server.factory.CreateBlockState(self.server.level_id)
             states = state_api.GetBlockStates(position, dimension) or {}
-            bundle = new_bundle(block, states.get(CONTENT_STATE, 0))
+            bundle = new_bundle(block, states.get(CONTENT_STATE, 0) + 16 * states.get(CONTENT_PAGE, 0))
             data[BUNDLE_DATA_KEY] = bundle
+        location = dimension, position
+        item = family_part(bundle, "item")
+        if item:
+            self.item_tiers[location] = FAMILIES["item"].index(item) + 1
+        else:
+            self.item_tiers.pop(location, None)
+        if item == "enderio:ender_item":
+            self.fast_segments.add(location)
+        else:
+            self.fast_segments.discard(location)
         self.remember_filters(dimension, position, item_sides(bundle))
         return bundle
 
@@ -322,6 +373,11 @@ class ConduitNetwork(object):
             self.energy_connections.refresh(location, neighbors)
         else:
             self.energy_connections.forget(location)
+        if fluid_part(bundle):
+            self.fluid_connections.refresh(location, neighbors)
+        else:
+            self.fluid_connections.forget(location)
+        self.redstone.refresh(location, bundle, neighbors)
         faces = tuple(face for face, name in enumerate(neighbors) if sides is not None
                       and name not in NON_ENDPOINT_BLOCKS and port_mode(sides, face))
         if faces:
@@ -333,24 +389,21 @@ class ConduitNetwork(object):
         return sides, ports
 
     def arm_masks(self, dimension, position, bundle):
-        item = item_sides(bundle) is not None
-        energy = energy_part(bundle) is not None
-        item_arms = energy_arms = 0
+        families = [name for name in FAMILIES if family_part(bundle, name)]
+        masks = dict((family, 0) for family in FAMILIES)
         for face in range(len(FACES)):
             neighbor = adjacent(position, face)
-            if not self.has_loaded_bundle(dimension, neighbor):
-                continue
-            other = self.read_bundle(dimension, neighbor)
-            if item and item_sides(other) is not None:
-                item_arms |= 1 << face
-            if energy and energy_part(other):
-                energy_arms |= 1 << face
-        return item_arms, energy_arms
+            if self.has_loaded_bundle(dimension, neighbor):
+                other = self.read_bundle(dimension, neighbor)
+                for family in families:
+                    if family_part(other, family):
+                        masks[family] |= 1 << face
+        return masks
 
     def publish_appearance(self, dimension, position, sides, ports, arms):
         bundle = self.read_bundle(dimension, position)
         part = energy_part(bundle)
-        item_arms, energy_arms = arms if arms is not None else self.arm_masks(dimension, position, bundle)
+        arms = arms if arms is not None else self.arm_masks(dimension, position, bundle)
         modes = [0] * len(FACES)
         insert_channels = [None] * len(FACES)
         extract_channels = [None] * len(FACES)
@@ -369,9 +422,31 @@ class ConduitNetwork(object):
                 if physical & (1 << face):
                     saved = energy_config(energy_sides.get(name, {}))
                     energy_modes[face] = (INSERT if saved["insert"] else 0) | (EXTRACT if saved["extract"] else 0)
+        extra = ()
+        if fluid_part(bundle) or redstone_part(bundle):
+            details = []
+            colors = []
+            for family, endpoints, config in (("fluid", self.fluid_endpoints, fluid_config),
+                                              ("redstone", self.redstone_endpoints, redstone_config)):
+                insert_tints, extract_tints = [None] * 6, [None] * 6
+                current = family_part(bundle, family)
+                port_mask = tier = 0
+                if current:
+                    tier = FAMILIES[family].index(current) + 1
+                    mask = endpoints.get((dimension, position), 0)
+                    for face, name in enumerate(FACES):
+                        if mask & (1 << face):
+                            saved = config(bundle["parts"][current]["sides"].get(name, {}))
+                            insert_tints[face] = saved.get("insert_channel", "green")
+                            extract_tints[face] = saved.get("extract_channel", "green")
+                            mode = int(bool(saved["insert"])) | (int(bool(saved["extract"])) << 1)
+                            port_mask |= mode << (2 * face)
+                details.extend((port_mask, arms[family], tier))
+                colors.extend((encode_channels(insert_tints), encode_channels(extract_tints)))
+            extra = tuple(details) + (int(self.redstone.active(dimension, position)) if details[5] else 0,) + tuple(colors)
         self.views.publish(dimension, position, encode_modes(modes), encode_channels(insert_channels),
-                           encode_channels(extract_channels), item_arms, encode_modes(energy_modes), energy_arms,
-                           ENERGY_PARTS.index(part) + 1 if part else 0, sides is not None)
+                           encode_channels(extract_channels), arms["item"], encode_modes(energy_modes), arms["energy"],
+                           ENERGY_PARTS.index(part) + 1 if part else 0, sides is not None, *extra)
 
     def close(self):
         for player in list(self.menu.sessions):

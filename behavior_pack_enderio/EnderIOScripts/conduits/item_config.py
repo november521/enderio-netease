@@ -9,6 +9,7 @@ CHANNEL_FIELDS = ("insert_channel", "extract_channel")
 IO_FIELDS = ("insert", "extract")
 EXTRACTION_TOGGLES = ("round_robin", "self_feed")
 EXTRACT_REDSTONE_CONTROL = "extract_redstone_control"
+REDSTONE_CHANNEL = "extract_redstone_channel"
 PRIORITY_LIMIT = 9999
 PRIORITY_STEPS = (1, 10, 100)
 DEFAULT_ITEM_CONFIG = {
@@ -17,6 +18,7 @@ DEFAULT_ITEM_CONFIG = {
     "insert_channel": "green",
     "extract_channel": "green",
     EXTRACT_REDSTONE_CONTROL: redstone_control.ALWAYS_ACTIVE,
+    REDSTONE_CHANNEL: "red",
     "priority": 0,
     "round_robin": False,
     "self_feed": False,
@@ -39,7 +41,7 @@ def can_extract(config, has_redstone_signal):
 def item_config_change(saved, option, value):
     if option in IO_FIELDS + EXTRACTION_TOGGLES and type(value) is bool:
         return option, value
-    if option in CHANNEL_FIELDS and value in CHANNELS:
+    if option in CHANNEL_FIELDS + (REDSTONE_CHANNEL,) and value in CHANNELS:
         return option, value
     if option == EXTRACT_REDSTONE_CONTROL and value in redstone_control.MODES:
         return option, value

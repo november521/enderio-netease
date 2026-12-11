@@ -1,0 +1,15 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:powdered_quartz",
+      "category": "enderio"
+    },
+    "components": {
+      "minecraft:max_stack_size": 64,
+      "netease:customtips": {
+        "value": "§7半自磨机可研磨下界石英§r"
+      }
+    }
+  }
+}

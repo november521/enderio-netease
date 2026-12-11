@@ -1,0 +1,15 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:prescient_powder",
+      "category": "enderio"
+    },
+    "components": {
+      "minecraft:max_stack_size": 64,
+      "netease:customtips": {
+        "value": "§7半自磨机可研磨预知水晶§r\n§7原料水晶需灵魂绑定器（待移植）§r"
+      }
+    }
+  }
+}

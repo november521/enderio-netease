@@ -2,7 +2,9 @@ import mod.server.extraServerApi as serverApi
 
 from EnderIOScripts.alloy import BLOCK as ALLOY_BLOCK
 from EnderIOScripts.alloy.server import AlloySmelter
+from EnderIOScripts.armory.dark_steel_sword import SwordHeadDrops
 from EnderIOScripts.block_faces import FACES
+from EnderIOScripts.conduits.fluid import FLUID_INTERVAL_SECONDS
 from EnderIOScripts.conduits.item_transfer import TRANSFER_INTERVAL_SECONDS
 from EnderIOScripts.conduits.network import ConduitNetwork
 from EnderIOScripts.conduits.mining import MINING_EVENT
@@ -13,6 +15,10 @@ from EnderIOScripts.item_recovery import ItemRecovery
 from EnderIOScripts.machines import MENU_ACTION, MODEL_REQUEST
 from EnderIOScripts.machines.menu import MachineMenus
 from EnderIOScripts.machines.model_sync import MachineModelSync
+from EnderIOScripts.sag_mill import BLOCK as SAG_BLOCK
+from EnderIOScripts.sag_mill.server import SagMill
+from EnderIOScripts.slice_and_splice import BLOCK as SLICER_BLOCK
+from EnderIOScripts.slice_and_splice.server import SliceAndSplice
 from EnderIOScripts.stirling import BLOCK as STIRLING_BLOCK
 from EnderIOScripts.stirling.server import StirlingGenerator
 
@@ -37,14 +43,22 @@ class EnderIOServer(ServerSystem):
         self.iml = None
         self.recovery = None
         self.transfer_timer = None
+        self.network_timers = []
+        self.fast_phase = False
         self.conduits = ConduitNetwork(self)
         self.fire_crafting = FireCraftingManager(self)
+        self.head_drops = SwordHeadDrops(self)
         self.machine_menus = MachineMenus(self)
         self.stirling = StirlingGenerator(self)
         self.alloy = AlloySmelter(self)
-        self.machines = {STIRLING_BLOCK: self.stirling, ALLOY_BLOCK: self.alloy}
+        self.sag_mill = SagMill(self)
+        self.slice_and_splice = SliceAndSplice(self)
+        self.machines = {STIRLING_BLOCK: self.stirling, ALLOY_BLOCK: self.alloy,
+                         SAG_BLOCK: self.sag_mill, SLICER_BLOCK: self.slice_and_splice}
         self.machine_models = MachineModelSync(self, self.machines, serverApi.GetPlayerList)
         self.listeners = (
+            ("MobDieEvent", self.head_drops, self.head_drops.on_mob_death),
+            ("PlayerDieEvent", self.head_drops, self.head_drops.on_player_death),
             ("ServerEntityTryPlaceBlockEvent", self.conduits.parts, self.conduits.parts.on_place),
             ("ServerItemUseOnEvent", self.conduits.parts, self.conduits.parts.on_item_use),
             ("ServerPlayerTryDestroyBlockEvent", self.conduits.parts, self.conduits.parts.on_break),
@@ -57,8 +71,8 @@ class EnderIOServer(ServerSystem):
             ("LoadServerAddonScriptsAfter", self, self.on_addons_loaded),
             ("ServerBlockUseEvent", self, self.on_block_use),
             ("PlayerTryPutCustomContainerItemServerEvent", self, self.on_container_put),
-            ("PlayerTryAddCustomContainerItemServerEvent", self, self.on_container_put),
-            ("PlayerTryRemoveCustomContainerItemServerEvent", self.conduits.menu, self.conduits.menu.on_try_remove),
+            ("PlayerTryAddCustomContainerItemServerEvent", self, self.on_container_add),
+            ("PlayerTryRemoveCustomContainerItemServerEvent", self, self.on_container_remove),
             ("PlayerAddCustomContainerItemServerEvent", self.conduits.menu, self.conduits.menu.on_slot_changed),
             ("PlayerRemoveCustomContainerItemServerEvent", self.conduits.menu, self.conduits.menu.on_slot_changed),
             ("AddServerPlayerEvent", self.conduits.menu, self.conduits.menu.on_join),
@@ -92,24 +106,39 @@ class EnderIOServer(ServerSystem):
         if machine is not None:
             machine.on_tick(args)
 
-    def on_container_put(self, args):
-        if args.get("collectionType") != "netease_container":
-            self.conduits.menu.on_try_put(args)
-            return
+    def container_machine(self, args):
         player = args.get("playerId")
         position = (args.get("x"), args.get("y"), args.get("z"))
         if player is not None and None not in position:
             dimension = self.factory.CreateDimension(player).GetPlayerDimensionId()
-            machine = self.machines.get(self.block_at(dimension, position))
-            if machine is not None:
-                machine.on_put(args)
+            return self.machines.get(self.block_at(dimension, position))
+
+    def on_container_add(self, args):
+        self.on_container_put(args, adding=True)
+
+    def on_container_put(self, args, adding=False):
+        if args.get("collectionType") != "netease_container":
+            self.conduits.menu.on_try_put(args)
+            return
+        machine = self.container_machine(args)
+        if machine is not None:
+            handler = getattr(machine, "on_add", machine.on_put) if adding else machine.on_put
+            handler(args)
+
+    def on_container_remove(self, args):
+        if args.get("collectionType") != "netease_container":
+            self.conduits.menu.on_try_remove(args)
+            return
+        on_remove = getattr(self.container_machine(args), "on_remove", None)
+        if on_remove is not None:
+            on_remove(args)
 
     def on_addons_loaded(self, args):
         if self.iml is not None:
             return
         iml = serverApi.GetSystem("fe", "energy")
         if getattr(iml, "api_version", None) != 1:
-            print("[EnderIO] IML API v1 unavailable")
+            print("[EnderIO] Industrial Mod Lib API v1 is required")
             return
         self.iml = iml
         self.conduits.energy.register()
@@ -119,6 +148,10 @@ class EnderIOServer(ServerSystem):
         for identifier in VANILLA_PORT_USE_BLOCKS:
             whitelist.AddBlockItemListenForUseEvent(identifier + ":*")
         self.recovery = ItemRecovery(self.factory.CreateExtraData(self.level_id))
+        self.network_timers = [self.game.AddRepeatedTimer(0.1, self.conduits.redstone.tick),
+                               self.game.AddRepeatedTimer(0.5, self.transfer_fast_items)]
+        if hasattr(iml, "get_block_fluid_handler"):
+            self.network_timers.append(self.game.AddRepeatedTimer(FLUID_INTERVAL_SECONDS, self.conduits.fluid.tick))
         self.transfer_timer = self.game.AddRepeatedTimer(TRANSFER_INTERVAL_SECONDS, self.transfer_items)
         self.conduits.refresh_loaded_ports()
 
@@ -145,8 +178,20 @@ class EnderIOServer(ServerSystem):
             return None
         return self.iml.get_block_energy(dimension, position, FACES[face])
 
+    def fluid_port(self, dimension, position, face, block_name=None):
+        name = block_name if block_name is not None else self.block_at(dimension, position)
+        if name in NON_ENDPOINT_BLOCKS:
+            return None
+        return self.iml.get_block_fluid_handler(dimension, position, FACES[face]) if hasattr(self.iml, "get_block_fluid_handler") else None
+
+    def transfer_fast_items(self):
+        self.fast_phase = not self.fast_phase
+        if self.fast_phase and self.recovery is not None:
+            self.conduits.transfer_items(self.recovery, fast_only=True)
+
     def has_redstone_signal(self, dimension, position):
-        return ((self.redstone.GetStrength(position, dimension) or 0) > 0
+        return (self.conduits.redstone.output_to(dimension, position) > 0
+                or (self.redstone.GetStrength(position, dimension) or 0) > 0
                 or (self.redstone.GetBlockPoweredState(position, dimension) or 0) > 0)
 
     def on_block_removed(self, args):
@@ -174,6 +219,9 @@ class EnderIOServer(ServerSystem):
     def Destroy(self):
         self.conduits.close()
         self.machine_menus.sessions.clear()
+        for timer in self.network_timers:
+            self.game.CancelTimer(timer)
+        self.network_timers = []
         if self.transfer_timer is not None:
             self.game.CancelTimer(self.transfer_timer)
             self.transfer_timer = None

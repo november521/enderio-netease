@@ -11,6 +11,10 @@ from EnderIOScripts.conduits.port_views import APPEARANCE_EVENT
 from EnderIOScripts.conduits.ports import VANILLA_PORT_USE_BLOCKS
 from EnderIOScripts.machines import MENU_STATE, MODEL_STATE
 from EnderIOScripts.machines.client.model_display import MachineModelDisplay
+from EnderIOScripts.sag_mill import BLOCK as SAG_BLOCK, EFFECT as SAG_EFFECT
+from EnderIOScripts.sag_mill.client import SagMillView
+from EnderIOScripts.slice_and_splice import BLOCK as SLICER_BLOCK, EFFECT as SLICER_EFFECT
+from EnderIOScripts.slice_and_splice.client import SlicerView
 from EnderIOScripts.stirling import BLOCK as STIRLING_BLOCK, EFFECT as STIRLING_EFFECT
 from EnderIOScripts.stirling.client import StirlingView
 
@@ -34,8 +38,11 @@ class EnderIOClient(ClientSystem):
         self.display = PortDisplay(self, clientApi.GetEngineCompFactory(), clientApi.GetLevelId())
         self.stirling = StirlingView(self, NATIVE_ROOT)
         self.alloy = AlloyView(self, NATIVE_ROOT)
-        self.machine_models = MachineModelDisplay(self, clientApi, (STIRLING_BLOCK, ALLOY_BLOCK))
-        self.machine_views = {view.screen: view for view in (self.stirling, self.alloy)}
+        self.sag_mill = SagMillView(self, NATIVE_ROOT)
+        self.slicer = SlicerView(self, NATIVE_ROOT)
+        self.processing_views = (self.sag_mill, self.slicer)
+        self.machine_models = MachineModelDisplay(self, clientApi, (STIRLING_BLOCK, ALLOY_BLOCK, SAG_BLOCK, SLICER_BLOCK))
+        self.machine_views = {view.screen: view for view in (self.stirling, self.alloy) + self.processing_views}
         self.preview_screens = []
         if clientApi.GetPlatform() == 0:
             manager = clientApi.GetNativeScreenManagerCls().instance()
@@ -56,6 +63,7 @@ class EnderIOClient(ClientSystem):
             ("PopScreenEvent", self, self.on_screen_popped),
             ("PlayerTryPutCustomContainerItemClientEvent", self, self.on_machine_put),
             ("PlayerTryAddCustomContainerItemClientEvent", self, self.on_machine_add),
+            ("PlayerTryRemoveCustomContainerItemClientEvent", self, self.on_machine_remove),
             ("RightClickBeforeClientEvent", self.display, self.display.on_right_click),
             ("TapBeforeClientEvent", self.display, self.display.on_tap),
             ("StartDestroyBlockClientEvent", self.display, self.display.on_touch_mine),
@@ -70,6 +78,8 @@ class EnderIOClient(ClientSystem):
         self.ListenForEvent("enderio", "server", MODEL_STATE, self.machine_models, self.machine_models.on_state)
         self.ListenForEvent("enderio", "server", STIRLING_EFFECT, self.stirling, self.stirling.on_effect)
         self.ListenForEvent("enderio", "server", ALLOY_EFFECT, self.alloy, self.alloy.on_effect)
+        self.ListenForEvent("enderio", "server", SAG_EFFECT, self.sag_mill, self.sag_mill.on_effect)
+        self.ListenForEvent("enderio", "server", SLICER_EFFECT, self.slicer, self.slicer.on_effect)
 
     def on_block_model_loaded(self, args):
         self.display.on_model_loaded(args)
@@ -134,6 +144,10 @@ class EnderIOClient(ClientSystem):
         for view in self.machine_views.values():
             view.on_add(args)
 
+    def on_machine_remove(self, args):
+        for view in self.processing_views:
+            view.on_remove(args)
+
     def on_machine_state(self, args):
         view = self.machine_views.get(args.get("screen"))
         if view is not None:
@@ -149,6 +163,9 @@ class EnderIOClient(ClientSystem):
             view.update()
 
     def on_render_frame(self, args=None):
+        for view in self.processing_views:
+            if view.panel is not None and not view.state.get("closed"):
+                view.panel.render_progress()
         for view in self.machine_views.values():
             preview = view.active_preview()
             if preview is not None:
@@ -186,3 +203,5 @@ class EnderIOClient(ClientSystem):
         self.UnListenForEvent("enderio", "server", MODEL_STATE, self.machine_models, self.machine_models.on_state)
         self.UnListenForEvent("enderio", "server", STIRLING_EFFECT, self.stirling, self.stirling.on_effect)
         self.UnListenForEvent("enderio", "server", ALLOY_EFFECT, self.alloy, self.alloy.on_effect)
+        self.UnListenForEvent("enderio", "server", SAG_EFFECT, self.sag_mill, self.sag_mill.on_effect)
+        self.UnListenForEvent("enderio", "server", SLICER_EFFECT, self.slicer, self.slicer.on_effect)

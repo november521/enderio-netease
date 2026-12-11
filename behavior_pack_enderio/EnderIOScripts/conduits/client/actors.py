@@ -43,8 +43,8 @@ class PortActors(object):
         extended = len(appearance) > 4
         if extended:
             self.extended.add(entry)
-        elif entry in self.extended:
-            appearance += (0,) * (len(PORT_ACTOR_QUERIES) - 4)
+        if entry in self.extended:
+            appearance += (0,) * (len(PORT_ACTOR_QUERIES) - len(appearance))
         values = list(zip(PORT_ACTOR_QUERIES, appearance))
         applied = queries is not None and all(queries.Set(name, float(value)) for name, value in reversed(values))
         if applied and not extended:

@@ -1,0 +1,45 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enderio:slice_and_splice_io_preview",
+      "materials": {
+        "default": "enderio_io_preview_solid"
+      },
+      "textures": {
+        "push": "textures/ui/enderio/machine_io/face_mode_push",
+        "pull": "textures/ui/enderio/machine_io/face_mode_pull",
+        "both": "textures/ui/enderio/machine_io/face_mode_both",
+        "disable": "textures/ui/enderio/machine_io/face_mode_disable",
+        "default": "textures/entity/slice_and_splice_io_body"
+      },
+      "geometry": {
+        "default": "geometry.enderio.stirling_io_body",
+        "decal": "geometry.enderio.io_decals"
+      },
+      "animations": {
+        "view": "animation.enderio.io_view"
+      },
+      "scripts": {
+        "animate": [
+          "view"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.enderio.io_body",
+        {
+          "controller.render.enderio.io_push": "variable.eio_down == 1 || variable.eio_up == 1 || variable.eio_north == 1 || variable.eio_south == 1 || variable.eio_west == 1 || variable.eio_east == 1"
+        },
+        {
+          "controller.render.enderio.io_pull": "variable.eio_down == 2 || variable.eio_up == 2 || variable.eio_north == 2 || variable.eio_south == 2 || variable.eio_west == 2 || variable.eio_east == 2"
+        },
+        {
+          "controller.render.enderio.io_both": "variable.eio_down == 3 || variable.eio_up == 3 || variable.eio_north == 3 || variable.eio_south == 3 || variable.eio_west == 3 || variable.eio_east == 3"
+        },
+        {
+          "controller.render.enderio.io_disable": "variable.eio_down == 4 || variable.eio_up == 4 || variable.eio_north == 4 || variable.eio_south == 4 || variable.eio_west == 4 || variable.eio_east == 4"
+        }
+      ]
+    }
+  }
+}

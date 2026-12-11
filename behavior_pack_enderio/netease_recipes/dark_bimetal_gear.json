@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_dark_bimetal_gear"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "NIN",
+      "IGI",
+      "NIN"
+    ],
+    "key": {
+      "G": {
+        "tag": "c:gears/iron"
+      },
+      "I": {
+        "item": "enderio:dark_steel_ingot"
+      },
+      "N": {
+        "item": "enderio:dark_steel_nugget"
+      }
+    },
+    "result": {
+      "item": "enderio:dark_bimetal_gear",
+      "count": 1
+    }
+  }
+}

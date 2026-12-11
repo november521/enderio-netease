@@ -50,15 +50,15 @@ class PortViews(object):
         self.reported_port = False
 
     def publish(self, dimension, position, mask, insert_colors=0, extract_colors=0, arms=0,
-                energy_ports=0, energy_arms=0, tier=0, has_item=0):
+                energy_ports=0, energy_arms=0, tier=0, has_item=0, *extra):
         chunk = chunk_key(dimension, position)
         appearance = (mask, insert_colors, extract_colors, arms)
-        if tier:
-            appearance += (energy_ports, energy_arms, tier, int(bool(has_item)))
+        if tier or extra:
+            appearance += (energy_ports, energy_arms, tier, int(bool(has_item))) + extra
         current = self.chunks.get(chunk, {}).get(position, EMPTY_APPEARANCE)
         if appearance == current:
             return
-        if mask or arms or tier:
+        if mask or arms or tier or extra:
             self.chunks[chunk][position] = appearance
             if mask and not self.reported_port:
                 self.reported_port = True

@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_vibrant_crystal"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "PPP",
+      "PDP",
+      "PPP"
+    ],
+    "key": {
+      "D": {
+        "tag": "c:gems/emerald"
+      },
+      "P": {
+        "tag": "c:nuggets/vibrant_alloy"
+      }
+    },
+    "result": {
+      "item": "enderio:vibrant_crystal",
+      "count": 1
+    }
+  }
+}

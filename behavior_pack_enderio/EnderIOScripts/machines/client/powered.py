@@ -55,7 +55,8 @@ class PoweredMachinePanel(MachineScreen):
         return {"entity_identifier": self.preview_entity, "molang_dict": values}
 
     def icon(self, path, texture):
-        self.get(path).asImage().SetSprite(self.textures + texture)
+        directory = "textures/ui/enderio/" if texture.startswith("redstone_") else self.textures
+        self.get(path).asImage().SetSprite(directory + texture)
 
     def clip(self, path, progress):
         self.get(path).asImage().SetSpriteClipRatio(1.0 - min(1.0, max(0.0, progress)))
@@ -129,3 +130,45 @@ class PoweredMachinePanel(MachineScreen):
             if topic in labels:
                 return (labels[topic],)
         return super(PoweredMachinePanel, self).tip_content(topic)
+
+
+class ProcessingMachinePanel(PoweredMachinePanel):
+    """Common controls for EIO's 176 by 208 processing-machine screens."""
+    textures = "textures/ui/enderio/alloy/"
+    face_textures = "textures/blocks/machine_"
+    status_labels = {
+        "active": u"机器正在运行", "idle": u"机器已就绪", "empty": u"未输入物品",
+        "redstone": u"机器已被红石信号关闭", "capacitor": u"安装电容才能使用机器",
+        "energy": u"能量不足，机器无法工作", "full": u"输出槽空间不足",
+    }
+
+    def __init__(self, node, root, request, conduit_at):
+        super(ProcessingMachinePanel, self).__init__(node, root, request, conduit_at)
+        self.external_close = False
+        self.close_beside_controls = False
+        self.viewport = self.get_control("/tooltip_layer")
+
+    def layout_close_button(self):
+        width, height = self.viewport.GetSize()
+        external = width >= 176 and height >= 208 + 2 * 19
+        # When the centered panel itself is cropped, leave the I/O button clickable.
+        beside = height < 202
+        if beside != self.close_beside_controls:
+            self.get_control("/compact_close_area/close").SetFullPosition(
+                "x", {"absoluteValue": -25 if beside else -5})
+            self.close_beside_controls = beside
+        if external != self.external_close:
+            self.get("/close_tab_join").SetVisible(external)
+            self.get("/close_tab").SetVisible(external)
+            self.get_control("/compact_close_area").SetVisible(not external)
+            self.external_close = external
+
+    def face_texture(self, face, facing):
+        material = self.face_material(face, facing)
+        if material == "front":
+            return self.front_texture
+        return self.face_textures + material
+
+    def draw_machine(self, state, previous):
+        super(ProcessingMachinePanel, self).draw_machine(state, previous)
+        self.get("/energy_error").SetVisible(not state["installed"])

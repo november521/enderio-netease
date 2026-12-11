@@ -1,0 +1,15 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:conductive_alloy_grinding_ball",
+      "category": "enderio"
+    },
+    "components": {
+      "minecraft:max_stack_size": 64,
+      "netease:customtips": {
+        "value": "§b主产物产出135％§r\n§b副产物产出100％§r\n§b能量消耗100％§r"
+      }
+    }
+  }
+}

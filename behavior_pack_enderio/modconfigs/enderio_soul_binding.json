@@ -1,0 +1,43 @@
+{
+  "recipes": {
+    "enderio:soulbinding/ender_crystal": {
+      "type": "enderio:soul_binding",
+      "energy": 76800,
+      "entity_type": "minecraft:enderman",
+      "experience": 6,
+      "input": {
+        "tag": "c:gems/vibrant_crystal"
+      },
+      "output": {
+        "count": 1,
+        "id": "enderio:ender_crystal"
+      }
+    },
+    "enderio:soulbinding/enticing_crystal": {
+      "type": "enderio:soul_binding",
+      "energy": 51200,
+      "entity_type": "minecraft:villager",
+      "experience": 4,
+      "input": {
+        "tag": "c:gems/emerald"
+      },
+      "output": {
+        "count": 1,
+        "id": "enderio:enticing_crystal"
+      }
+    },
+    "enderio:soulbinding/prescient_crystal": {
+      "type": "enderio:soul_binding",
+      "energy": 100000,
+      "entity_type": "minecraft:shulker",
+      "experience": 8,
+      "input": {
+        "tag": "c:gems/vibrant_crystal"
+      },
+      "output": {
+        "count": 1,
+        "id": "enderio:prescient_crystal"
+      }
+    }
+  }
+}

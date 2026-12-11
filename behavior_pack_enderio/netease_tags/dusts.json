@@ -1,5 +1,21 @@
 {
   "type": "item",
   "identifier": "c:dusts",
-  "items": ["#c:dusts/grains_of_infinity"]
+  "items": [
+    "#c:dusts/grains_of_infinity",
+    "#c:dusts/coal",
+    "#c:dusts/lapis",
+    "#c:dusts/quartz",
+    "#c:dusts/iron",
+    "#c:dusts/gold",
+    "#c:dusts/copper",
+    "#c:dusts/tin",
+    "#c:dusts/ender_pearl",
+    "#c:dusts/obsidian",
+    "#c:dusts/grains_of_prescience",
+    "#c:dusts/grains_of_vibrancy",
+    "#c:dusts/grains_of_pizeallity",
+    "#c:dusts/grains_of_the_end",
+    "#c:dusts/prismarine"
+  ]
 }

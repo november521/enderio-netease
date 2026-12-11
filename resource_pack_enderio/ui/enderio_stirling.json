@@ -132,7 +132,7 @@
             {"inventory@enderio_common.player_inventory": {"offset": [7, 83]}},
             {
               "redstone@enderio_common.icon_button": {
-                "$icon": "textures/ui/enderio/stirling/redstone_always_active",
+                "$icon": "textures/ui/enderio/redstone_always_active",
                 "offset": [154, 6],
                 "layer": 6
               }

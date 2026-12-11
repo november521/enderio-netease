@@ -10,8 +10,9 @@ SAMPLE_COUNT = 9
 DATA_PREFIX = "enderio:filter:1:"
 FILTER_CONFIG_HINT = u"装入导管后，点击齿轮配置"
 FILTER_MODE_LABELS = {False: u"白名单", True: u"黑名单"}
-FILTER_TIPS = {deny: (u"%name%\n§7" + FILTER_CONFIG_HINT + u"§r\n" + label).encode("utf-8")
-               for deny, label in FILTER_MODE_LABELS.items()}
+FILTER_DESCRIPTIONS = {deny: (u"§7" + FILTER_CONFIG_HINT + u"§r\n" + label).encode("utf-8")
+                       for deny, label in FILTER_MODE_LABELS.items()}
+INSTANCE_NAME_LINE = b"%name%\n"
 
 
 def sample_item(stack):
@@ -57,8 +58,9 @@ def with_filter_tips(stack, settings):
     tips = stack.get("customTips")
     if isinstance(tips, type(u"")):
         tips = tips.encode("utf-8")
-    if not tips or tips in FILTER_TIPS.values():
-        return dict(stack, customTips=FILTER_TIPS[settings["deny"]])
+    # Component descriptions are appended. An itemDict override formats the whole tooltip.
+    if not tips or any(tips in (body, INSTANCE_NAME_LINE + body) for body in FILTER_DESCRIPTIONS.values()):
+        return dict(stack, customTips=INSTANCE_NAME_LINE + FILTER_DESCRIPTIONS[settings["deny"]])
     return stack
 
 

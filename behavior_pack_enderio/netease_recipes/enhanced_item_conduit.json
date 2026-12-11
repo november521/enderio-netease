@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_enhanced_item_conduit"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "BBB",
+      "IAI",
+      "BBB"
+    ],
+    "key": {
+      "A": {
+        "tag": "c:ingots/pulsating_alloy"
+      },
+      "B": {
+        "item": "enderio:conduit_binder"
+      },
+      "I": {
+        "tag": "c:ingots/energetic_alloy"
+      }
+    },
+    "result": {
+      "item": "enderio:enhanced_item_conduit",
+      "count": 8
+    }
+  }
+}

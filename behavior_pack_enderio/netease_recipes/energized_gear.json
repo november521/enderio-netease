@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_energized_gear"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "NIN",
+      "IGI",
+      "NIN"
+    ],
+    "key": {
+      "G": {
+        "tag": "c:gears/iron"
+      },
+      "I": {
+        "item": "enderio:energetic_alloy_ingot"
+      },
+      "N": {
+        "item": "enderio:energetic_alloy_nugget"
+      }
+    },
+    "result": {
+      "item": "enderio:energized_gear",
+      "count": 1
+    }
+  }
+}
