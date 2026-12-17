@@ -10,7 +10,6 @@ class SagMillPanel(AnimatedProgressPanel):
     sync_ticks = MENU_SYNC_TICKS
     preview_entity = "enderio:sag_mill_io_preview"
     model_name = "enderio_sag_mill_io_preview"
-    front_texture = "textures/blocks/sag_mill_front"
 
     def __init__(self, node, root, request, conduit_at):
         super(SagMillPanel, self).__init__(node, root, request, conduit_at)

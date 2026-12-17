@@ -8,6 +8,10 @@ from EnderIOScripts.block_faces import FACES, OFFSETS
 class NativeMachine(object):
     """Resolve native block inventories and open authenticated machine menus."""
     particle_spread = 0.3
+    quick_slots = ()
+
+    def can_insert(self, data, inventory, slot, stack):
+        return self.accepts(slot, stack)
 
     def __init__(self, server):
         self.server = server

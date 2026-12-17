@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:animal_token"
+    },
+    "components": {
+      "minecraft:icon": "enderio_animal_token"
+    }
+  }
+}

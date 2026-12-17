@@ -40,18 +40,6 @@ def tick(state, energy, level, enabled, fuel, consume_fuel):
     return energy
 
 
-def distribute_energy(storage, receivers):
-    remaining = storage.get_energy_stored()
-    for index, receiver in enumerate(receivers):
-        if not remaining:
-            break
-        count = len(receivers) - index
-        share = remaining if remaining <= count else remaining // count
-        accepted = receiver.receive_energy(share)
-        if accepted:
-            remaining -= storage.extract_energy(accepted)
-
-
 def read_state(data):
     state = dict(data[DATA_KEY] or {})
     state.setdefault("redstone", redstone_control.ALWAYS_ACTIVE)

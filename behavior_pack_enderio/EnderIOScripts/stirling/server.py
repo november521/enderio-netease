@@ -2,12 +2,13 @@ from EnderIOScripts.block_faces import FACES, adjacent
 from EnderIOScripts import redstone_control
 from EnderIOScripts.item_stack import stack_count
 from EnderIOScripts.machines.capacitors import capacitor_level
+from EnderIOScripts.machines.energy import push_energy
 from EnderIOScripts.machines.io_config import IOConfig, can_connect, can_input, can_pull, mode_at
 from EnderIOScripts.machines.native import NativeMachine
 from EnderIOScripts.stirling import BLOCK, CAPACITOR_SLOT, COLLECTION, EFFECT, FUEL_SLOT, SCREEN
 from EnderIOScripts.stirling.inventory import FuelPort, Inventory, accepts
 from EnderIOScripts.stirling.machine import (
-    ACTIVE_KEY, DATA_KEY, ENERGY_KEY, distribute_energy, energy_capacity, fuel_efficiency,
+    ACTIVE_KEY, DATA_KEY, ENERGY_KEY, energy_capacity, fuel_efficiency,
     generation_rate, read_state, tick,
 )
 
@@ -28,6 +29,8 @@ class OutputBalance(object):
 
 
 class StirlingGenerator(NativeMachine):
+    quick_slots = (CAPACITOR_SLOT, FUEL_SLOT)
+    accepts = staticmethod(accepts)
     block = BLOCK
     collection = COLLECTION
     screen = SCREEN
@@ -94,7 +97,7 @@ class StirlingGenerator(NativeMachine):
         if enabled and not phase:
             self.pull_fuel(dimension, position, state["faces"], inventory)
         if level and produced:
-            self.push_energy(dimension, position, state["faces"], self.output(data, level))
+            push_energy(self.server, dimension, position, self.output(data, level), state["faces"])
 
         can_work = enabled and bool(level)
         active = can_work and state["burn_time"] > 0
@@ -108,21 +111,6 @@ class StirlingGenerator(NativeMachine):
                 state, inventory, data, level, enabled, active, states))
         if not phase and active:
             self.emit(dimension, position, states)
-
-    def push_energy(self, dimension, position, faces, storage):
-        available = storage.get_energy_stored()
-        receivers = []
-        for face, name in enumerate(FACES):
-            if not can_connect(mode_at(faces, name)):
-                continue
-            target = adjacent(position, face)
-            if self.server.block_at(dimension, target) in (None, BLOCK, "minecraft:air"):
-                continue
-            output = self.server.iml.get_block_energy(dimension, target, FACES[face ^ 1])
-            if output is not None and output.can_receive() and output.receive_energy(available, simulate=True):
-                receivers.append(output)
-        if receivers:
-            distribute_energy(storage, receivers)
 
     def pull_fuel(self, dimension, position, faces, inventory):
         target = FuelPort(inventory)

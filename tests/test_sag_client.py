@@ -91,7 +91,7 @@ class SagMillClientTests(unittest.TestCase):
                          "主产物产出 135％", "副产物产出 140％", "能量消耗 113％"))
         view.on_state(dict(state, ball_data={}, ball_remaining=0))
         self.assertEqual(view.panel.tip_content("ball"), ("当前没有生效的磨珠",))
-        self.assertEqual(view.panel.face_texture("north", "south"), "textures/blocks/sag_mill_front")
+        self.assertEqual(view.panel.io.preview.appearance["entity_identifier"], "enderio:sag_mill_io_preview")
 
     def test_durability_fills_whole_rows_of_the_background_from_the_bottom(self):
         ui = json.loads((RESOURCES / "ui/enderio_sag_mill.json").read_bytes())

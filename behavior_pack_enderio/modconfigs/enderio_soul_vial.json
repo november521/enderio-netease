@@ -1,0 +1,7 @@
+{
+  "blacklist": [
+    "minecraft:warden",
+    "minecraft:wither"
+  ],
+  "whitelist": []
+}

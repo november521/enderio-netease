@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:soul_vial_magma_cube"
+    },
+    "components": {
+      "minecraft:icon": "enderio_soul_vial_filled"
+    }
+  }
+}

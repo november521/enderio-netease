@@ -1,19 +1,12 @@
 from random import randrange
 
 from EnderIOScripts.item_stack import item_name, stack_count
-from EnderIOScripts.machines.inventory import NativeInventory, ProcessingPort, count_change
+from EnderIOScripts.machines.inventory import NativeInventory, count_change
 from EnderIOScripts.slice_and_splice import AXE_SLOT, INPUT_SLOTS, OUTPUT_SLOT, SHEARS_SLOT, SINGLE_SLOTS
 
 
 class SlicerInventory(NativeInventory):
-    def insert(self, slot, stack, simulate=False):
-        if slot not in SINGLE_SLOTS:
-            return super(SlicerInventory, self).insert(slot, stack, simulate)
-        if not stack_count(stack) or self.read(slot):
-            return stack
-        if not simulate and not self.write(slot, dict(stack, count=1)):
-            return stack
-        return dict(stack, count=stack["count"] - 1) if stack["count"] > 1 else None
+    single_slots = SINGLE_SLOTS
 
     def durability(self, stack):
         remaining = stack.get("durability")
@@ -90,10 +83,3 @@ class SlicerInventory(NativeInventory):
             return False
         result = self.read(slot)
         return item_name(result) == step["name"] and self.durability(result) == life - 1
-
-
-class SlicerPort(ProcessingPort):
-    def get_slot_limit(self, slot):
-        if slot in SINGLE_SLOTS and slot in self.get_slots():
-            return 1
-        return super(SlicerPort, self).get_slot_limit(slot)

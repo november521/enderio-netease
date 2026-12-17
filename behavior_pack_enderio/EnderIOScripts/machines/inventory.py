@@ -8,6 +8,8 @@ def count_change(slot, before, after, stack):
 
 
 class NativeInventory(object):
+    single_slots = ()
+
     def __init__(self, items, dimension, position):
         self.items = items
         self.dimension = dimension
@@ -29,15 +31,19 @@ class NativeInventory(object):
             return 0
         return max(0, self.limit(stack) - stack_count(current))
 
+    def insertion_count(self, slot, stack, current):
+        if slot in self.single_slots:
+            return 1 if stack_count(stack) and not current else 0
+        return min(stack_count(stack), self.space(stack, current))
+
     def insert(self, slot, stack, simulate=False):
         current = self.read(slot)
-        count = min(stack_count(stack), self.space(stack, current))
+        count = self.insertion_count(slot, stack, current)
         if count <= 0:
             return stack
         if not simulate and not self.write(slot, dict(current or stack, count=stack_count(current) + count)):
             return stack
         return dict(stack, count=stack["count"] - count) if count < stack["count"] else None
-
 
     def apply_step(self, step):
         """An acknowledged slot write survives a rejected cursor save and can be replayed."""
@@ -80,7 +86,9 @@ class ProcessingPort(object):
         return self.inventory.dimension, self.inventory.position, slot
 
     def get_slot_limit(self, slot):
-        return 64 if slot in self.get_slots() else 0
+        if slot not in self.get_slots():
+            return 0
+        return 1 if slot in self.inventory.single_slots else 64
 
     def get_stack(self, slot):
         return self.inventory.read(slot) if slot in self.get_slots() else None

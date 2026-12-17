@@ -16,14 +16,21 @@ class ProcessState(object):
         state.setdefault("energy", 0)
         for key in self.json_fields:
             if key in state:
-                state[key] = json.loads(state[key])
+                value = state[key]
+                if isinstance(value, dict):
+                    value = "".join(value[str(i)] for i in range(len(value)))
+                state[key] = json.loads(value)
         return state
 
     def save(self, data, state):
         stored = dict(state)
         for key in self.json_fields:
             if key in stored:
-                stored[key] = json.dumps(stored[key], separators=(",", ":"))
+                value = json.dumps(stored[key], separators=(",", ":"))
+                # Bound spawners can include a villager's entire trade list. NBT strings have a byte limit.
+                if len(value) > 32000:
+                    value = {str(i // 32000): value[i:i + 32000] for i in range(0, len(value), 32000)}
+                stored[key] = value
         data[self.key] = stored
         return data[self.key] == stored
 

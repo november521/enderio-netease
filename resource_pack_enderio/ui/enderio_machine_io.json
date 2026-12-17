@@ -24,7 +24,7 @@
       {"swallow@enderio_common.container_no_drop": {"layer": 1}},
       {"scene": {
         "type": "panel",
-        "size": [94, 76],
+        "size": ["100%", 76],
         "anchor_from": "center",
         "anchor_to": "center",
         "layer": 2,
@@ -51,53 +51,16 @@
           {"from_button_id": "button.menu_secondary_select", "to_button_id": "#enderio_preview_pick", "mapping_type": "pressed"}
         ]
       }},
-      {"up@enderio_machine_io.face_button": {"offset": [14, 3]}},
-      {"up_direction@enderio_machine_io.direction_label": {"offset": [1, 6]}},
-      {"north@enderio_machine_io.face_button": {"offset": [14, 23]}},
-      {"north_direction@enderio_machine_io.direction_label": {"offset": [1, 26]}},
-      {"east@enderio_machine_io.face_button": {"offset": [14, 43]}},
-      {"east_direction@enderio_machine_io.direction_label": {"offset": [1, 46]}},
-      {"down@enderio_machine_io.face_button": {
-        "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-14, 3]
-      }},
-      {"down_direction@enderio_machine_io.direction_label": {
-        "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-1, 6]
-      }},
-      {"south@enderio_machine_io.face_button": {
-        "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-14, 23]
-      }},
-      {"south_direction@enderio_machine_io.direction_label": {
-        "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-1, 26]
-      }},
-      {"west@enderio_machine_io.face_button": {
-        "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-14, 43]
-      }},
-      {"west_direction@enderio_machine_io.direction_label": {
-        "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-1, 46]
-      }},
       {"neighbors@enderio_common.touch_area": {
         "size": [16, 16], "anchor_from": "bottom_right", "anchor_to": "bottom_right",
         "offset": [-2, -2], "layer": 16,
         "controls": [{"idle@enderio_common.icon": {"texture": "textures/ui/enderio/machine_io/neighbor"}}]
       }},
-      {"face_mode@enderio_machine_io.direction_label": {
+      {"face_mode@enderio_common.label": {
         "anchor_from": "bottom_left", "anchor_to": "bottom_left", "offset": [4, -2],
-        "size": ["100% - 26px", 11], "text_alignment": "left"
+        "size": ["100% - 26px", 11], "text_alignment": "left",
+        "text": "", "color": [1, 1, 1], "shadow": true, "layer": 13
       }}
     ]
-  },
-  "face_button@enderio_common.touch_area": {
-    "size": [16, 16],
-    "layer": 16,
-    "controls": [
-      {"idle@enderio_common.empty": {}},
-      {"icon@enderio_common.icon": {"texture": "$io_face_icon", "size": ["100%", "100%"], "layer": 1}},
-      {"mode@enderio_common.icon": {
-        "texture": "$io_face_icon", "size": ["100%", "100%"], "layer": 2, "visible": false
-      }}
-    ]
-  },
-  "direction_label@enderio_common.label": {
-    "text": "", "size": [12, 10], "color": [1, 1, 1], "shadow": false, "text_alignment": "center", "layer": 13
   }
 }

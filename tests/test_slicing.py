@@ -8,7 +8,8 @@ from pack_paths import BEHAVIOR
 
 with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
     from EnderIOScripts.slice_and_splice import BLOCK, SINGLE_SLOTS
-    from EnderIOScripts.slice_and_splice.inventory import SlicerInventory, SlicerPort
+    from EnderIOScripts.slice_and_splice.inventory import SlicerInventory
+    from EnderIOScripts.machines.inventory import ProcessingPort
     from EnderIOScripts.slice_and_splice.machine import advance, STATE
     from EnderIOScripts.slice_and_splice.recipes import SlicingRecipes, accepts_slot
 
@@ -86,7 +87,7 @@ class SlicingTests(unittest.TestCase):
             self.assertIsNone(self.recipes.find(stacks))
 
     def test_tools_and_sided_single_item_limits(self):
-        port = SlicerPort(self.inv, "both", SINGLE_SLOTS, (8,), self.accepts)
+        port = ProcessingPort(self.inv, "both", SINGLE_SLOTS, (8,), self.accepts)
         for name, allowed in (("minecraft:golden_axe", True), ("minecraft:wooden_axe", False),
                               ("example:wood_axe", False), ("example:stone_axe", True),
                               ("minecraft:iron_pickaxe", False)):

@@ -8,7 +8,6 @@ MODES = {"furnace": u"仅烧炼", "all": u"合金和烧炼配方", "alloys": u"�
 class AlloyPanel(ProcessingMachinePanel):
     preview_entity = "enderio:alloy_io_preview"
     model_name = "enderio_alloy_io_preview"
-    front_texture = "textures/blocks/alloy_smelter_front"
 
     def __init__(self, node, root, request, conduit_at):
         super(AlloyPanel, self).__init__(node, root, request, conduit_at)

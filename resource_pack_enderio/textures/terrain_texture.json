@@ -25,6 +25,9 @@
     "enderio:reinforced_obsidian_block": {
       "textures": "textures/blocks/reinforced_obsidian_block"
     },
+    "enderio:creative_power": {
+      "textures": "textures/blocks/creative_power"
+    },
     "enderio:stirling_generator_front": {
       "textures": "textures/blocks/stirling_generator_front"
     },
@@ -141,6 +144,12 @@
     },
     "enderio:soul_chain_item": {
       "textures": "textures/blocks/soul_chain_item"
+    },
+    "enderio:soul_binder_front": {
+      "textures": "textures/blocks/soul_binder_front"
+    },
+    "enderio:soul_binder_front_active": {
+      "textures": "textures/blocks/soul_binder_front_active"
     }
   }
 }

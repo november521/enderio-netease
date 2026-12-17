@@ -26,9 +26,9 @@ class MachineScreen(object):
         self.touch = clientApi.GetPlatform() != 0 or clientApi.IsTouchWithMouse()
         self.tooltip = ContainerTooltip(self.get_control)
 
-    def add_io_config(self, face_texture, appearance, model_name, conduit_at):
+    def add_io_config(self, appearance, model_name, conduit_at):
         self.io = MachineIOOverlay(lambda path: self.get("/io_overlay" + path),
-                                   self.cycle_io, face_texture, appearance, model_name,
+                                   self.cycle_io, appearance, model_name,
                                    lambda: self.get_control("/tooltip_layer").GetSize(), conduit_at)
         self.bind("/panel/io", self.toggle_io, "io")
 

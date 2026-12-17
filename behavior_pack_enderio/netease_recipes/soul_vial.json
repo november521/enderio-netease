@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_soul_vial"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "key": {
+      "Q": {
+        "tag": "c:glass_blocks/fused_quartz"
+      },
+      "S": {
+        "tag": "c:ingots/soularium"
+      }
+    },
+    "pattern": [
+      " S ",
+      "Q Q",
+      " Q "
+    ],
+    "result": {
+      "item": "enderio:soul_vial",
+      "count": 1
+    }
+  }
+}

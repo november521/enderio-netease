@@ -22,6 +22,7 @@ def save_state(data, state):
 
 
 class AlloySmelter(ProcessingMachine):
+    quick_slots = (CAPACITOR_SLOT,) + INPUT_SLOTS
     returns_key = RETURNS_KEY
     block = BLOCK
     collection = COLLECTION
@@ -53,6 +54,11 @@ class AlloySmelter(ProcessingMachine):
     def accepts(self, inputs, slot, stack, mode):
         return can_accept(inputs, slot, stack, mode, self.native_recipes.tags_for, self.native_recipes.furnace)
 
+    def can_insert(self, data, inventory, slot, stack):
+        if slot == CAPACITOR_SLOT:
+            return capacitor_level(stack) > 0 and not inventory.read(slot)
+        return slot in INPUT_SLOTS and self.accepts(inventory.inputs(), slot, stack, read_state(data)["mode"])
+
     def energy_port(self, dimension, position, face):
         data = self.data_at(dimension, position)
         if data is None or not can_connect(self.io_config.get_mode(data, face)):
@@ -81,13 +87,8 @@ class AlloySmelter(ProcessingMachine):
             return
         inventory = self.inventory(*location)
         slot = args.get("collectionIndex")
-        if slot == CAPACITOR_SLOT:
-            valid = capacitor_level(stack) and not inventory.read(slot)
-        else:
-            data = self.data_at(*location)
-            valid = slot in INPUT_SLOTS and data is not None and self.accepts(
-                inventory.inputs(), slot, stack, read_state(data)["mode"])
-        if not valid:
+        data = self.data_at(*location)
+        if data is None or not self.can_insert(data, inventory, slot, stack):
             args["cancel"] = True
 
     @staticmethod

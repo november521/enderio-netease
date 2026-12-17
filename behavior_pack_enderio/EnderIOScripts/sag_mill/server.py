@@ -6,7 +6,7 @@ from EnderIOScripts.machines.io_config import IOConfig
 from EnderIOScripts.machines.powered_processor import PoweredProcessor
 from EnderIOScripts.sag_mill import BALL_SLOT, BLOCK, CAPACITOR_SLOT, COLLECTION, EFFECT, INPUT_SLOT, MENU_SYNC_TICKS, OUTPUT_SLOTS, SCREEN
 from EnderIOScripts.sag_mill.grinding_balls import CONFIG_PATH
-from EnderIOScripts.sag_mill.inventory import MillInventory, MillPort
+from EnderIOScripts.sag_mill.inventory import MillInventory
 from EnderIOScripts.sag_mill.machine import CAPACITY, DATA_KEY, STATE, advance, snapshot
 from EnderIOScripts.sag_mill.recipes import SagRecipes
 
@@ -15,6 +15,7 @@ INPUTS = (INPUT_SLOT, BALL_SLOT, CAPACITOR_SLOT)
 
 
 class SagMill(PoweredProcessor):
+    quick_slots = (CAPACITOR_SLOT, INPUT_SLOT, BALL_SLOT)
     block = BLOCK
     collection = COLLECTION
     screen = SCREEN
@@ -30,7 +31,6 @@ class SagMill(PoweredProcessor):
     inputs = INPUTS
     outputs = OUTPUT_SLOTS
     inventory_type = MillInventory
-    port_type = MillPort
     snapshot = staticmethod(snapshot)
 
     def load_recipes(self):

@@ -1,5 +1,31 @@
 {
   "recipes": {
+    "enderio:soulbinding/animal_token": {
+      "type": "enderio:soul_binding",
+      "energy": 12800,
+      "experience": 1,
+      "input": {
+        "item": "enderio:soularium_grinding_ball"
+      },
+      "mob_category": "creature",
+      "output": {
+        "count": 1,
+        "id": "enderio:animal_token"
+      }
+    },
+    "enderio:soulbinding/broken_spawner": {
+      "type": "enderio:soul_binding",
+      "energy": 288000,
+      "experience": 8,
+      "input": {
+        "type": "enderio:any_soul_storage",
+        "item": "enderio:broken_spawner"
+      },
+      "output": {
+        "count": 1,
+        "id": "enderio:broken_spawner"
+      }
+    },
     "enderio:soulbinding/ender_crystal": {
       "type": "enderio:soul_binding",
       "energy": 76800,
@@ -11,6 +37,19 @@
       "output": {
         "count": 1,
         "id": "enderio:ender_crystal"
+      }
+    },
+    "enderio:soulbinding/energetic_photovoltaic_module": {
+      "type": "enderio:soul_binding",
+      "energy": 12800,
+      "entity_type": "minecraft:phantom",
+      "experience": 8,
+      "input": {
+        "item": "enderio:energetic_photovoltaic_module"
+      },
+      "output": {
+        "count": 1,
+        "id": "enderio:energetic_photovoltaic_module"
       }
     },
     "enderio:soulbinding/enticing_crystal": {
@@ -26,6 +65,163 @@
         "id": "enderio:enticing_crystal"
       }
     },
+    "enderio:soulbinding/farming_station": {
+      "type": "enderio:soul_binding",
+      "energy": 188000,
+      "experience": 5,
+      "input": {
+        "item": "enderio:farming_station"
+      },
+      "output": {
+        "count": 1,
+        "id": "enderio:farming_station"
+      },
+      "soul_data": "farm"
+    },
+    "enderio:soulbinding/frank_n_zombie": {
+      "type": "enderio:soul_binding",
+      "energy": 51200,
+      "entity_type": "minecraft:zombie",
+      "experience": 4,
+      "input": {
+        "item": "enderio:z_logic_controller"
+      },
+      "output": {
+        "count": 1,
+        "id": "enderio:frank_n_zombie"
+      }
+    },
+    "enderio:soulbinding/infested_chiseled_stone_bricks": {
+      "type": "enderio:soul_binding",
+      "energy": 10000,
+      "entity_type": "minecraft:silverfish",
+      "experience": 0,
+      "input": {
+        "item": "minecraft:chiseled_stone_bricks"
+      },
+      "output": {
+        "count": 1,
+        "id": "minecraft:infested_chiseled_stone_bricks"
+      }
+    },
+    "enderio:soulbinding/infested_cobblestone": {
+      "type": "enderio:soul_binding",
+      "energy": 10000,
+      "entity_type": "minecraft:silverfish",
+      "experience": 0,
+      "input": {
+        "item": "minecraft:cobblestone"
+      },
+      "output": {
+        "count": 1,
+        "id": "minecraft:infested_cobblestone"
+      }
+    },
+    "enderio:soulbinding/infested_cracked_stone_bricks": {
+      "type": "enderio:soul_binding",
+      "energy": 10000,
+      "entity_type": "minecraft:silverfish",
+      "experience": 0,
+      "input": {
+        "item": "minecraft:cracked_stone_bricks"
+      },
+      "output": {
+        "count": 1,
+        "id": "minecraft:infested_cracked_stone_bricks"
+      }
+    },
+    "enderio:soulbinding/infested_deepslate": {
+      "type": "enderio:soul_binding",
+      "energy": 10000,
+      "entity_type": "minecraft:silverfish",
+      "experience": 0,
+      "input": {
+        "item": "minecraft:deepslate"
+      },
+      "output": {
+        "count": 1,
+        "id": "minecraft:infested_deepslate"
+      }
+    },
+    "enderio:soulbinding/infested_mossy_stone_bricks": {
+      "type": "enderio:soul_binding",
+      "energy": 10000,
+      "entity_type": "minecraft:silverfish",
+      "experience": 0,
+      "input": {
+        "item": "minecraft:mossy_stone_bricks"
+      },
+      "output": {
+        "count": 1,
+        "id": "minecraft:infested_mossy_stone_bricks"
+      }
+    },
+    "enderio:soulbinding/infested_stone": {
+      "type": "enderio:soul_binding",
+      "energy": 10000,
+      "entity_type": "minecraft:silverfish",
+      "experience": 0,
+      "input": {
+        "item": "minecraft:stone"
+      },
+      "output": {
+        "count": 1,
+        "id": "minecraft:infested_stone"
+      }
+    },
+    "enderio:soulbinding/infested_stone_bricks": {
+      "type": "enderio:soul_binding",
+      "energy": 10000,
+      "entity_type": "minecraft:silverfish",
+      "experience": 0,
+      "input": {
+        "item": "minecraft:stone_bricks"
+      },
+      "output": {
+        "count": 1,
+        "id": "minecraft:infested_stone_bricks"
+      }
+    },
+    "enderio:soulbinding/monster_token": {
+      "type": "enderio:soul_binding",
+      "energy": 12800,
+      "experience": 1,
+      "input": {
+        "item": "enderio:soularium_grinding_ball"
+      },
+      "mob_category": "monster",
+      "output": {
+        "count": 1,
+        "id": "enderio:monster_token"
+      }
+    },
+    "enderio:soulbinding/player_token": {
+      "type": "enderio:soul_binding",
+      "energy": 12800,
+      "entity_type": "minecraft:villager",
+      "experience": 1,
+      "input": {
+        "item": "enderio:dark_steel_grinding_ball"
+      },
+      "output": {
+        "count": 1,
+        "id": "enderio:player_token"
+      }
+    },
+    "enderio:soulbinding/powered_spawner": {
+      "type": "enderio:soul_binding",
+      "copyInputComponents": true,
+      "energy": 288000,
+      "experience": 8,
+      "input": {
+        "type": "enderio:any_soul_storage",
+        "item": "enderio:powered_spawner"
+      },
+      "output": {
+        "count": 1,
+        "id": "enderio:powered_spawner"
+      }
+    },
     "enderio:soulbinding/prescient_crystal": {
       "type": "enderio:soul_binding",
       "energy": 100000,
@@ -38,6 +234,460 @@
         "count": 1,
         "id": "enderio:prescient_crystal"
       }
+    },
+    "enderio:soulbinding/pulsating_photovoltaic_module": {
+      "type": "enderio:soul_binding",
+      "energy": 51200,
+      "entity_type": "minecraft:phantom",
+      "experience": 12,
+      "input": {
+        "item": "enderio:pulsating_photovoltaic_module"
+      },
+      "output": {
+        "count": 1,
+        "id": "enderio:pulsating_photovoltaic_module"
+      }
+    },
+    "enderio:soulbinding/sentient_ender": {
+      "type": "enderio:soul_binding",
+      "energy": 51200,
+      "entity_type": "minecraft:witch",
+      "experience": 4,
+      "input": {
+        "item": "enderio:ender_resonator"
+      },
+      "output": {
+        "count": 1,
+        "id": "enderio:sentient_ender"
+      }
+    },
+    "enderio:soulbinding/soul_engine": {
+      "type": "enderio:soul_binding",
+      "energy": 188000,
+      "experience": 5,
+      "input": {
+        "item": "enderio:soul_engine"
+      },
+      "output": {
+        "count": 1,
+        "id": "enderio:soul_engine"
+      },
+      "soul_data": "engine"
+    },
+    "enderio:soulbinding/vibrant_photovoltaic_module": {
+      "type": "enderio:soul_binding",
+      "energy": 288000,
+      "entity_type": "minecraft:phantom",
+      "experience": 14,
+      "input": {
+        "item": "enderio:vibrant_photovoltaic_module"
+      },
+      "output": {
+        "count": 1,
+        "id": "enderio:vibrant_photovoltaic_module"
+      }
+    }
+  },
+  "soul_data": {
+    "farm": [
+      "minecraft:bee",
+      "minecraft:sniffer",
+      "minecraft:villager"
+    ],
+    "engine": [
+      "minecraft:blaze",
+      "minecraft:creeper",
+      "minecraft:enderman",
+      "minecraft:husk",
+      "minecraft:zombie",
+      "minecraft:zombie_villager"
+    ]
+  },
+  "vials": {
+    "enderio:soul_vial_allay": {
+      "entity": "minecraft:allay",
+      "category": "creature",
+      "name": "悦灵"
+    },
+    "enderio:soul_vial_armadillo": {
+      "entity": "minecraft:armadillo",
+      "category": "creature",
+      "name": "犰狳"
+    },
+    "enderio:soul_vial_armor_stand": {
+      "entity": "minecraft:armor_stand",
+      "category": "misc",
+      "name": "盔甲架"
+    },
+    "enderio:soul_vial_axolotl": {
+      "entity": "minecraft:axolotl",
+      "category": "misc",
+      "name": "美西螈"
+    },
+    "enderio:soul_vial_bat": {
+      "entity": "minecraft:bat",
+      "category": "misc",
+      "name": "蝙蝠"
+    },
+    "enderio:soul_vial_bee": {
+      "entity": "minecraft:bee",
+      "category": "creature",
+      "name": "蜜蜂"
+    },
+    "enderio:soul_vial_blaze": {
+      "entity": "minecraft:blaze",
+      "category": "monster",
+      "name": "烈焰人"
+    },
+    "enderio:soul_vial_bogged": {
+      "entity": "minecraft:bogged",
+      "category": "monster",
+      "name": "沼骸"
+    },
+    "enderio:soul_vial_breeze": {
+      "entity": "minecraft:breeze",
+      "category": "monster",
+      "name": "旋风人"
+    },
+    "enderio:soul_vial_camel": {
+      "entity": "minecraft:camel",
+      "category": "creature",
+      "name": "骆驼"
+    },
+    "enderio:soul_vial_cat": {
+      "entity": "minecraft:cat",
+      "category": "creature",
+      "name": "猫"
+    },
+    "enderio:soul_vial_cave_spider": {
+      "entity": "minecraft:cave_spider",
+      "category": "monster",
+      "name": "洞穴蜘蛛"
+    },
+    "enderio:soul_vial_chicken": {
+      "entity": "minecraft:chicken",
+      "category": "creature",
+      "name": "鸡"
+    },
+    "enderio:soul_vial_cod": {
+      "entity": "minecraft:cod",
+      "category": "misc",
+      "name": "鳕鱼"
+    },
+    "enderio:soul_vial_cow": {
+      "entity": "minecraft:cow",
+      "category": "creature",
+      "name": "奶牛"
+    },
+    "enderio:soul_vial_creeper": {
+      "entity": "minecraft:creeper",
+      "category": "monster",
+      "name": "苦力怕"
+    },
+    "enderio:soul_vial_dolphin": {
+      "entity": "minecraft:dolphin",
+      "category": "misc",
+      "name": "海豚"
+    },
+    "enderio:soul_vial_donkey": {
+      "entity": "minecraft:donkey",
+      "category": "creature",
+      "name": "驴"
+    },
+    "enderio:soul_vial_drowned": {
+      "entity": "minecraft:drowned",
+      "category": "monster",
+      "name": "溺尸"
+    },
+    "enderio:soul_vial_elder_guardian": {
+      "entity": "minecraft:elder_guardian",
+      "category": "monster",
+      "name": "远古守卫者"
+    },
+    "enderio:soul_vial_enderman": {
+      "entity": "minecraft:enderman",
+      "category": "monster",
+      "name": "末影人"
+    },
+    "enderio:soul_vial_endermite": {
+      "entity": "minecraft:endermite",
+      "category": "monster",
+      "name": "末影螨"
+    },
+    "enderio:soul_vial_evoker": {
+      "entity": "minecraft:evoker",
+      "category": "monster",
+      "name": "唤魔者"
+    },
+    "enderio:soul_vial_fox": {
+      "entity": "minecraft:fox",
+      "category": "creature",
+      "name": "狐狸"
+    },
+    "enderio:soul_vial_frog": {
+      "entity": "minecraft:frog",
+      "category": "creature",
+      "name": "青蛙"
+    },
+    "enderio:soul_vial_ghast": {
+      "entity": "minecraft:ghast",
+      "category": "monster",
+      "name": "恶魂"
+    },
+    "enderio:soul_vial_glow_squid": {
+      "entity": "minecraft:glow_squid",
+      "category": "misc",
+      "name": "发光鱿鱼"
+    },
+    "enderio:soul_vial_goat": {
+      "entity": "minecraft:goat",
+      "category": "creature",
+      "name": "山羊"
+    },
+    "enderio:soul_vial_guardian": {
+      "entity": "minecraft:guardian",
+      "category": "monster",
+      "name": "守卫者"
+    },
+    "enderio:soul_vial_hoglin": {
+      "entity": "minecraft:hoglin",
+      "category": "monster",
+      "name": "疣猪兽"
+    },
+    "enderio:soul_vial_horse": {
+      "entity": "minecraft:horse",
+      "category": "creature",
+      "name": "马"
+    },
+    "enderio:soul_vial_husk": {
+      "entity": "minecraft:husk",
+      "category": "monster",
+      "name": "尸壳"
+    },
+    "enderio:soul_vial_iron_golem": {
+      "entity": "minecraft:iron_golem",
+      "category": "misc",
+      "name": "铁傀儡"
+    },
+    "enderio:soul_vial_llama": {
+      "entity": "minecraft:llama",
+      "category": "creature",
+      "name": "羊驼"
+    },
+    "enderio:soul_vial_magma_cube": {
+      "entity": "minecraft:magma_cube",
+      "category": "monster",
+      "name": "岩浆怪"
+    },
+    "enderio:soul_vial_mooshroom": {
+      "entity": "minecraft:mooshroom",
+      "category": "creature",
+      "name": "哞菇"
+    },
+    "enderio:soul_vial_mule": {
+      "entity": "minecraft:mule",
+      "category": "creature",
+      "name": "骡"
+    },
+    "enderio:soul_vial_ocelot": {
+      "entity": "minecraft:ocelot",
+      "category": "creature",
+      "name": "豹猫"
+    },
+    "enderio:soul_vial_panda": {
+      "entity": "minecraft:panda",
+      "category": "creature",
+      "name": "熊猫"
+    },
+    "enderio:soul_vial_parrot": {
+      "entity": "minecraft:parrot",
+      "category": "creature",
+      "name": "鹦鹉"
+    },
+    "enderio:soul_vial_phantom": {
+      "entity": "minecraft:phantom",
+      "category": "monster",
+      "name": "幻翼"
+    },
+    "enderio:soul_vial_pig": {
+      "entity": "minecraft:pig",
+      "category": "creature",
+      "name": "猪"
+    },
+    "enderio:soul_vial_piglin": {
+      "entity": "minecraft:piglin",
+      "category": "monster",
+      "name": "猪灵"
+    },
+    "enderio:soul_vial_piglin_brute": {
+      "entity": "minecraft:piglin_brute",
+      "category": "monster",
+      "name": "猪灵蛮兵"
+    },
+    "enderio:soul_vial_pillager": {
+      "entity": "minecraft:pillager",
+      "category": "monster",
+      "name": "掠夺者"
+    },
+    "enderio:soul_vial_polar_bear": {
+      "entity": "minecraft:polar_bear",
+      "category": "creature",
+      "name": "北极熊"
+    },
+    "enderio:soul_vial_pufferfish": {
+      "entity": "minecraft:pufferfish",
+      "category": "misc",
+      "name": "河豚"
+    },
+    "enderio:soul_vial_rabbit": {
+      "entity": "minecraft:rabbit",
+      "category": "creature",
+      "name": "兔子"
+    },
+    "enderio:soul_vial_ravager": {
+      "entity": "minecraft:ravager",
+      "category": "monster",
+      "name": "劫掠兽"
+    },
+    "enderio:soul_vial_salmon": {
+      "entity": "minecraft:salmon",
+      "category": "misc",
+      "name": "鲑鱼"
+    },
+    "enderio:soul_vial_sheep": {
+      "entity": "minecraft:sheep",
+      "category": "creature",
+      "name": "绵羊"
+    },
+    "enderio:soul_vial_shulker": {
+      "entity": "minecraft:shulker",
+      "category": "monster",
+      "name": "潜影贝"
+    },
+    "enderio:soul_vial_silverfish": {
+      "entity": "minecraft:silverfish",
+      "category": "monster",
+      "name": "蠹虫"
+    },
+    "enderio:soul_vial_skeleton": {
+      "entity": "minecraft:skeleton",
+      "category": "monster",
+      "name": "骷髅"
+    },
+    "enderio:soul_vial_skeleton_horse": {
+      "entity": "minecraft:skeleton_horse",
+      "category": "creature",
+      "name": "骷髅马"
+    },
+    "enderio:soul_vial_slime": {
+      "entity": "minecraft:slime",
+      "category": "monster",
+      "name": "史莱姆"
+    },
+    "enderio:soul_vial_sniffer": {
+      "entity": "minecraft:sniffer",
+      "category": "creature",
+      "name": "嗅探兽"
+    },
+    "enderio:soul_vial_snow_golem": {
+      "entity": "minecraft:snow_golem",
+      "category": "misc",
+      "name": "雪傀儡"
+    },
+    "enderio:soul_vial_spider": {
+      "entity": "minecraft:spider",
+      "category": "monster",
+      "name": "蜘蛛"
+    },
+    "enderio:soul_vial_squid": {
+      "entity": "minecraft:squid",
+      "category": "misc",
+      "name": "鱿鱼"
+    },
+    "enderio:soul_vial_stray": {
+      "entity": "minecraft:stray",
+      "category": "monster",
+      "name": "流浪者"
+    },
+    "enderio:soul_vial_strider": {
+      "entity": "minecraft:strider",
+      "category": "creature",
+      "name": "炽足兽"
+    },
+    "enderio:soul_vial_tadpole": {
+      "entity": "minecraft:tadpole",
+      "category": "misc",
+      "name": "蝌蚪"
+    },
+    "enderio:soul_vial_tropical_fish": {
+      "entity": "minecraft:tropical_fish",
+      "category": "misc",
+      "name": "热带鱼"
+    },
+    "enderio:soul_vial_turtle": {
+      "entity": "minecraft:turtle",
+      "category": "creature",
+      "name": "海龟"
+    },
+    "enderio:soul_vial_vex": {
+      "entity": "minecraft:vex",
+      "category": "monster",
+      "name": "恼鬼"
+    },
+    "enderio:soul_vial_villager": {
+      "entity": "minecraft:villager",
+      "category": "misc",
+      "name": "村民"
+    },
+    "enderio:soul_vial_vindicator": {
+      "entity": "minecraft:vindicator",
+      "category": "monster",
+      "name": "卫道士"
+    },
+    "enderio:soul_vial_wandering_trader": {
+      "entity": "minecraft:wandering_trader",
+      "category": "misc",
+      "name": "流浪商人"
+    },
+    "enderio:soul_vial_witch": {
+      "entity": "minecraft:witch",
+      "category": "monster",
+      "name": "女巫"
+    },
+    "enderio:soul_vial_wither_skeleton": {
+      "entity": "minecraft:wither_skeleton",
+      "category": "monster",
+      "name": "凋灵骷髅"
+    },
+    "enderio:soul_vial_wolf": {
+      "entity": "minecraft:wolf",
+      "category": "creature",
+      "name": "狼"
+    },
+    "enderio:soul_vial_zoglin": {
+      "entity": "minecraft:zoglin",
+      "category": "monster",
+      "name": "僵尸疣猪兽"
+    },
+    "enderio:soul_vial_zombie": {
+      "entity": "minecraft:zombie",
+      "category": "monster",
+      "name": "僵尸"
+    },
+    "enderio:soul_vial_zombie_horse": {
+      "entity": "minecraft:zombie_horse",
+      "category": "creature",
+      "name": "僵尸马"
+    },
+    "enderio:soul_vial_zombie_villager": {
+      "entity": "minecraft:zombie_villager",
+      "category": "monster",
+      "name": "僵尸村民"
+    },
+    "enderio:soul_vial_zombified_piglin": {
+      "entity": "minecraft:zombified_piglin",
+      "category": "monster",
+      "name": "僵尸猪灵"
     }
   }
 }

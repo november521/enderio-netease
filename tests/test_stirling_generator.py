@@ -347,7 +347,7 @@ class StirlingGeneratorTest(unittest.TestCase):
         self.assertIn("inventory", controls)
         self.assertNotIn("inventory_title", controls)
         self.assertIn({"io_overlay@enderio_machine_io.io_overlay": {
-            "$io_face_icon": "textures/ui/enderio/stirling/face_side", "$io_size": [162, 76], "offset": [7, 83],
+            "$io_size": [162, 76], "offset": [7, 83],
         }}, panel)
         definitions = json.loads((RESOURCES / "ui/_ui_defs.json").read_text())
         self.assertIn("ui/enderio_machine_io.json", definitions["ui_defs"])
@@ -392,11 +392,7 @@ class StirlingGeneratorTest(unittest.TestCase):
         self.assertEqual(machine_io["scene_model"]["renderer"], "netease_paper_doll_renderer")
         self.assertIn("neighbors@enderio_common.touch_area", io)
         self.assertNotIn("button_mappings", scene)
-        for face in ("up", "north", "east", "down", "south", "west"):
-            button = io[face + "@enderio_machine_io.face_button"]
-            label = io[face + "_direction@enderio_machine_io.direction_label"]
-            self.assertNotEqual(button["offset"][0], label["offset"][0])
-            self.assertEqual(label["offset"][1] - button["offset"][1], 3)
+        self.assertIn("face_mode@enderio_common.label", io)
         self.assertIn("redstone_overlay@enderio_machine.redstone_overlay", layout)
         machine_ui = json.loads((RESOURCES / "ui/enderio_machine.json").read_text())
         overlay = machine_ui["redstone_overlay"]

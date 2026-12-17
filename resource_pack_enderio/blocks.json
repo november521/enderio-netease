@@ -29,6 +29,9 @@
       "hand_model_use_client_entity": false
     }
   },
+  "enderio:creative_power": {
+    "sound": "stone"
+  },
   "enderio:block_detector": {
     "sound": "metal"
   },
@@ -174,5 +177,12 @@
   },
   "enderio:ensouled_chassis": {
     "sound": "metal"
+  },
+  "enderio:soul_binder": {
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:stirling_io_model",
+      "hand_model_use_client_entity": false
+    }
   }
 }

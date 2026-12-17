@@ -1,0 +1,37 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_soul_binder"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "key": {
+      "C": {
+        "item": "enderio:ensouled_chassis"
+      },
+      "G": {
+        "tag": "c:gears/energized"
+      },
+      "I": {
+        "tag": "c:ingots/soularium"
+      },
+      "V": {
+        "item": "enderio:soul_vial"
+      },
+      "Z": {
+        "item": "enderio:z_logic_controller"
+      }
+    },
+    "pattern": [
+      "IVI",
+      "GCG",
+      "IZI"
+    ],
+    "result": {
+      "item": "enderio:soul_binder",
+      "count": 1
+    }
+  }
+}

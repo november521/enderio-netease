@@ -3,6 +3,7 @@ import mod.client.extraClientApi as clientApi
 
 from EnderIOScripts.alloy import BLOCK as ALLOY_BLOCK, EFFECT as ALLOY_EFFECT
 from EnderIOScripts.alloy.client import AlloyView
+from EnderIOScripts.tools.soul_vial.client import request_capture
 from EnderIOScripts.creative_layout import CreativeLayout
 from EnderIOScripts.conduits import PORT_SCREEN
 from EnderIOScripts.conduits.client.display import PortDisplay
@@ -15,13 +16,15 @@ from EnderIOScripts.sag_mill import BLOCK as SAG_BLOCK, EFFECT as SAG_EFFECT
 from EnderIOScripts.sag_mill.client import SagMillView
 from EnderIOScripts.slice_and_splice import BLOCK as SLICER_BLOCK, EFFECT as SLICER_EFFECT
 from EnderIOScripts.slice_and_splice.client import SlicerView
+from EnderIOScripts.soul_binder import BLOCK as BINDER_BLOCK, EFFECT as BINDER_EFFECT
+from EnderIOScripts.soul_binder.client import SoulBinderView
 from EnderIOScripts.stirling import BLOCK as STIRLING_BLOCK, EFFECT as STIRLING_EFFECT
 from EnderIOScripts.stirling.client import StirlingView
 
 
 ClientSystem = clientApi.GetClientSystemCls()
 NATIVE_SCREEN_NAME = PORT_SCREEN.split(".")[1]
-PREVIEW_PROXY = "EnderIOScripts.machines.client.ioconfig.proxy.PreviewProxy"
+MACHINE_PROXY = "EnderIOScripts.machines.client.proxy.MachineScreenProxy"
 NATIVE_ROOT = "/variables_button_mappings_and_controls/safezone_screen_matrix/inner_matrix/safezone_screen_panel/root_screen_panel"
 
 
@@ -40,17 +43,18 @@ class EnderIOClient(ClientSystem):
         self.alloy = AlloyView(self, NATIVE_ROOT)
         self.sag_mill = SagMillView(self, NATIVE_ROOT)
         self.slicer = SlicerView(self, NATIVE_ROOT)
-        self.processing_views = (self.sag_mill, self.slicer)
-        self.machine_models = MachineModelDisplay(self, clientApi, (STIRLING_BLOCK, ALLOY_BLOCK, SAG_BLOCK, SLICER_BLOCK))
+        self.soul_binder = SoulBinderView(self, NATIVE_ROOT)
+        self.processing_views = (self.sag_mill, self.slicer, self.soul_binder)
+        self.machine_models = MachineModelDisplay(self, clientApi, (STIRLING_BLOCK, ALLOY_BLOCK, SAG_BLOCK, SLICER_BLOCK, BINDER_BLOCK))
         self.machine_views = {view.screen: view for view in (self.stirling, self.alloy) + self.processing_views}
-        self.preview_screens = []
+        self.proxy_screens = []
         if clientApi.GetPlatform() == 0:
             manager = clientApi.GetNativeScreenManagerCls().instance()
             for screen in self.machine_views:
-                if manager.RegisterScreenProxy(screen, PREVIEW_PROXY):
-                    self.preview_screens.append(screen)
+                if manager.RegisterScreenProxy(screen, MACHINE_PROXY):
+                    self.proxy_screens.append(screen)
                 else:
-                    print("[EnderIO][IOPreview] could not register mouse bindings for " + screen)
+                    print("[EnderIO] could not register machine mouse bindings for " + screen)
         self.listeners = (
             ("UiInitFinished", self, self.register),
             ("OnLocalPlayerStopLoading", self.display, self.display.on_world_ready),
@@ -64,8 +68,9 @@ class EnderIOClient(ClientSystem):
             ("PlayerTryPutCustomContainerItemClientEvent", self, self.on_machine_put),
             ("PlayerTryAddCustomContainerItemClientEvent", self, self.on_machine_add),
             ("PlayerTryRemoveCustomContainerItemClientEvent", self, self.on_machine_remove),
-            ("RightClickBeforeClientEvent", self.display, self.display.on_right_click),
-            ("TapBeforeClientEvent", self.display, self.display.on_tap),
+            ("RightClickBeforeClientEvent", self, self.on_right_click),
+            ("TapBeforeClientEvent", self, self.on_tap),
+            ("HoldBeforeClientEvent", self, self.on_hold),
             ("StartDestroyBlockClientEvent", self.display, self.display.on_touch_mine),
             ("PlayerTryDestroyBlockClientEvent", self.display, self.display.on_touch_mine),
         )
@@ -80,6 +85,19 @@ class EnderIOClient(ClientSystem):
         self.ListenForEvent("enderio", "server", ALLOY_EFFECT, self.alloy, self.alloy.on_effect)
         self.ListenForEvent("enderio", "server", SAG_EFFECT, self.sag_mill, self.sag_mill.on_effect)
         self.ListenForEvent("enderio", "server", SLICER_EFFECT, self.slicer, self.slicer.on_effect)
+        self.ListenForEvent("enderio", "server", BINDER_EFFECT, self.soul_binder, self.soul_binder.on_effect)
+
+    def on_right_click(self, args):
+        if not self.ready or not request_capture(self, args, False):
+            self.display.on_right_click(args)
+
+    def on_tap(self, args):
+        if not self.ready or not request_capture(self, args, True):
+            self.display.on_tap(args)
+
+    def on_hold(self, args):
+        if self.ready:
+            request_capture(self, args, True)
 
     def on_block_model_loaded(self, args):
         self.display.on_model_loaded(args)
@@ -192,8 +210,8 @@ class EnderIOClient(ClientSystem):
     def Destroy(self):
         for view in self.machine_views.values():
             view.destroy()
-        for screen in self.preview_screens:
-            clientApi.GetNativeScreenManagerCls().instance().UnRegisterScreenProxy(screen, PREVIEW_PROXY)
+        for screen in self.proxy_screens:
+            clientApi.GetNativeScreenManagerCls().instance().UnRegisterScreenProxy(screen, MACHINE_PROXY)
         self.display.actors.shutdown()
         for event, receiver, handler in self.listeners:
             self.UnListenForEvent(self.engine[0], self.engine[1], event, receiver, handler)
@@ -205,3 +223,4 @@ class EnderIOClient(ClientSystem):
         self.UnListenForEvent("enderio", "server", ALLOY_EFFECT, self.alloy, self.alloy.on_effect)
         self.UnListenForEvent("enderio", "server", SAG_EFFECT, self.sag_mill, self.sag_mill.on_effect)
         self.UnListenForEvent("enderio", "server", SLICER_EFFECT, self.slicer, self.slicer.on_effect)
+        self.UnListenForEvent("enderio", "server", BINDER_EFFECT, self.soul_binder, self.soul_binder.on_effect)
