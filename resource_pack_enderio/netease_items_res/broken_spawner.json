@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:broken_spawner"
+    },
+    "components": {
+      "minecraft:icon": "enderio_broken_spawner"
+    }
+  }
+}

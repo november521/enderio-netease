@@ -18,6 +18,12 @@
       "sounds": [
         "sounds/block/sag_mill/tumble"
       ]
+    },
+    "enderio.soul_binder.grind": {
+      "category": "block",
+      "sounds": [
+        "sounds/block/soul_binder/grind"
+      ]
     }
   }
 }

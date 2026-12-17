@@ -1,5 +1,27 @@
 {
   "namespace": "enderio_machine",
+  "capacitor_arrow@enderio_common.icon": {
+    "texture": "textures/ui/enderio/stirling/capacitor_arrow_0",
+    "size": [9, 42],
+    "offset": [16, 41],
+    "layer": 1,
+    "visible": false
+  },
+  "capacitor_hint@enderio_common.icon": {
+    "texture": "textures/items/basic_capacitor",
+    "size": [16, 16],
+    "offset": [12, 27],
+    "visible": false,
+    "layer": 2
+  },
+  "capacitor_ghost@enderio_common.icon": {
+    "texture": "textures/items/basic_capacitor",
+    "size": [16, 16],
+    "offset": [12, 60],
+    "visible": false,
+    "layer": 2,
+    "alpha": 0.392
+  },
   "close_tab@enderio_common.icon": {
     "texture": "textures/ui/toolbar_background",
     "size": [24, 22],
@@ -27,6 +49,89 @@
     "controls": [
       {"dismiss@enderio_common.picker_input": {"size": ["100%", "100%"], "layer": 0}},
       {"picker@enderio_common.redstone_choices": {}}
+    ]
+  },
+  "player_inventory@enderio_common.player_inventory": {
+    "$inventory_template": "enderio_machine.backpack",
+    "$hotbar_template": "enderio_machine.hotbar"
+  },
+  "inventory_cell@common.grid_item_for_inventory": {
+    "anchor_from": "top_left", "anchor_to": "top_left",
+    "$button_ref": "enderio_machine.inventory_button"
+  },
+  "hotbar_cell@common.grid_item_for_hotbar": {
+    "anchor_from": "top_left", "anchor_to": "top_left",
+    "$button_ref": "enderio_machine.inventory_button"
+  },
+  "backpack": {
+    "type": "collection_panel",
+    "collection_name": "inventory_items",
+    "size": [162, 80],
+    "anchor_from": "bottom_middle",
+    "anchor_to": "bottom_middle",
+    "controls": [
+      {"slot_9@enderio_machine.inventory_cell": {"collection_index": 0, "offset": [0, 0], "$quick_action": "#enderio_quick_move_9"}},
+      {"slot_10@enderio_machine.inventory_cell": {"collection_index": 1, "offset": [18, 0], "$quick_action": "#enderio_quick_move_10"}},
+      {"slot_11@enderio_machine.inventory_cell": {"collection_index": 2, "offset": [36, 0], "$quick_action": "#enderio_quick_move_11"}},
+      {"slot_12@enderio_machine.inventory_cell": {"collection_index": 3, "offset": [54, 0], "$quick_action": "#enderio_quick_move_12"}},
+      {"slot_13@enderio_machine.inventory_cell": {"collection_index": 4, "offset": [72, 0], "$quick_action": "#enderio_quick_move_13"}},
+      {"slot_14@enderio_machine.inventory_cell": {"collection_index": 5, "offset": [90, 0], "$quick_action": "#enderio_quick_move_14"}},
+      {"slot_15@enderio_machine.inventory_cell": {"collection_index": 6, "offset": [108, 0], "$quick_action": "#enderio_quick_move_15"}},
+      {"slot_16@enderio_machine.inventory_cell": {"collection_index": 7, "offset": [126, 0], "$quick_action": "#enderio_quick_move_16"}},
+      {"slot_17@enderio_machine.inventory_cell": {"collection_index": 8, "offset": [144, 0], "$quick_action": "#enderio_quick_move_17"}},
+      {"slot_18@enderio_machine.inventory_cell": {"collection_index": 9, "offset": [0, 18], "$quick_action": "#enderio_quick_move_18"}},
+      {"slot_19@enderio_machine.inventory_cell": {"collection_index": 10, "offset": [18, 18], "$quick_action": "#enderio_quick_move_19"}},
+      {"slot_20@enderio_machine.inventory_cell": {"collection_index": 11, "offset": [36, 18], "$quick_action": "#enderio_quick_move_20"}},
+      {"slot_21@enderio_machine.inventory_cell": {"collection_index": 12, "offset": [54, 18], "$quick_action": "#enderio_quick_move_21"}},
+      {"slot_22@enderio_machine.inventory_cell": {"collection_index": 13, "offset": [72, 18], "$quick_action": "#enderio_quick_move_22"}},
+      {"slot_23@enderio_machine.inventory_cell": {"collection_index": 14, "offset": [90, 18], "$quick_action": "#enderio_quick_move_23"}},
+      {"slot_24@enderio_machine.inventory_cell": {"collection_index": 15, "offset": [108, 18], "$quick_action": "#enderio_quick_move_24"}},
+      {"slot_25@enderio_machine.inventory_cell": {"collection_index": 16, "offset": [126, 18], "$quick_action": "#enderio_quick_move_25"}},
+      {"slot_26@enderio_machine.inventory_cell": {"collection_index": 17, "offset": [144, 18], "$quick_action": "#enderio_quick_move_26"}},
+      {"slot_27@enderio_machine.inventory_cell": {"collection_index": 18, "offset": [0, 36], "$quick_action": "#enderio_quick_move_27"}},
+      {"slot_28@enderio_machine.inventory_cell": {"collection_index": 19, "offset": [18, 36], "$quick_action": "#enderio_quick_move_28"}},
+      {"slot_29@enderio_machine.inventory_cell": {"collection_index": 20, "offset": [36, 36], "$quick_action": "#enderio_quick_move_29"}},
+      {"slot_30@enderio_machine.inventory_cell": {"collection_index": 21, "offset": [54, 36], "$quick_action": "#enderio_quick_move_30"}},
+      {"slot_31@enderio_machine.inventory_cell": {"collection_index": 22, "offset": [72, 36], "$quick_action": "#enderio_quick_move_31"}},
+      {"slot_32@enderio_machine.inventory_cell": {"collection_index": 23, "offset": [90, 36], "$quick_action": "#enderio_quick_move_32"}},
+      {"slot_33@enderio_machine.inventory_cell": {"collection_index": 24, "offset": [108, 36], "$quick_action": "#enderio_quick_move_33"}},
+      {"slot_34@enderio_machine.inventory_cell": {"collection_index": 25, "offset": [126, 36], "$quick_action": "#enderio_quick_move_34"}},
+      {"slot_35@enderio_machine.inventory_cell": {"collection_index": 26, "offset": [144, 36], "$quick_action": "#enderio_quick_move_35"}}
+    ]
+  },
+  "hotbar": {
+    "type": "collection_panel",
+    "collection_name": "hotbar_items",
+    "size": [162, 18],
+    "anchor_from": "bottom_middle",
+    "anchor_to": "bottom_middle",
+    "controls": [
+      {"slot_0@enderio_machine.hotbar_cell": {"collection_index": 0, "offset": [0, 0], "$quick_action": "#enderio_quick_move_0"}},
+      {"slot_1@enderio_machine.hotbar_cell": {"collection_index": 1, "offset": [18, 0], "$quick_action": "#enderio_quick_move_1"}},
+      {"slot_2@enderio_machine.hotbar_cell": {"collection_index": 2, "offset": [36, 0], "$quick_action": "#enderio_quick_move_2"}},
+      {"slot_3@enderio_machine.hotbar_cell": {"collection_index": 3, "offset": [54, 0], "$quick_action": "#enderio_quick_move_3"}},
+      {"slot_4@enderio_machine.hotbar_cell": {"collection_index": 4, "offset": [72, 0], "$quick_action": "#enderio_quick_move_4"}},
+      {"slot_5@enderio_machine.hotbar_cell": {"collection_index": 5, "offset": [90, 0], "$quick_action": "#enderio_quick_move_5"}},
+      {"slot_6@enderio_machine.hotbar_cell": {"collection_index": 6, "offset": [108, 0], "$quick_action": "#enderio_quick_move_6"}},
+      {"slot_7@enderio_machine.hotbar_cell": {"collection_index": 7, "offset": [126, 0], "$quick_action": "#enderio_quick_move_7"}},
+      {"slot_8@enderio_machine.hotbar_cell": {"collection_index": 8, "offset": [144, 0], "$quick_action": "#enderio_quick_move_8"}}
+    ]
+  },
+  "inventory_button@common.container_slot_button_prototype": {
+    "button_mappings": [
+      {"from_button_id": "button.menu_select", "to_button_id": "button.container_take_all_place_all", "mapping_type": "pressed"},
+      {"from_button_id": "button.menu_ok", "to_button_id": "button.container_take_all_place_all", "mapping_type": "pressed"},
+      {"from_button_id": "button.controller_back", "to_button_id": "button.container_take_all_place_all", "mapping_type": "pressed", "ignored": "(not $is_ps4)"},
+      {"from_button_id": "button.menu_secondary_select", "to_button_id": "button.container_take_half_place_one", "mapping_type": "pressed"},
+      {"from_button_id": "button.controller_select", "to_button_id": "button.container_take_half_place_one", "mapping_type": "pressed"},
+      {"from_button_id": "button.menu_auto_place", "to_button_id": "$quick_action", "mapping_type": "pressed"},
+      {"from_button_id": "button.controller_secondary_select", "to_button_id": "button.container_auto_place", "mapping_type": "pressed"},
+      {"from_button_id": "button.menu_inventory_drop", "to_button_id": "button.drop_one", "mapping_type": "pressed"},
+      {"from_button_id": "button.menu_inventory_drop_all", "to_button_id": "button.drop_all", "mapping_type": "pressed"},
+      {"from_button_id": "button.menu_select", "to_button_id": "button.coalesce_stack", "mapping_type": "double_pressed"},
+      {"from_button_id": "button.menu_ok", "to_button_id": "button.coalesce_stack", "mapping_type": "double_pressed"},
+      {"to_button_id": "button.shape_drawing", "mapping_type": "pressed"},
+      {"to_button_id": "button.container_slot_hovered", "mapping_type": "pressed"}
     ]
   },
   "slot": {

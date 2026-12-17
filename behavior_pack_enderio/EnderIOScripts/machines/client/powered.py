@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
+import math
 from functools import partial
 
-from EnderIOScripts.block_faces import FACES
 from EnderIOScripts.machines.client.screen import MachineScreen
 from EnderIOScripts.machines.io_config import mode_variables
 
@@ -16,6 +16,21 @@ STATUS = {
 }
 
 
+class CapacitorEnergyWidget(object):
+    """Classic EIO capacitor and activity widgets on the 176 x 166 menus."""
+    textures = "textures/ui/enderio/stirling/"
+
+    def draw_capacitor(self, installed):
+        for path in ("/capacitor_hint", "/capacitor_arrow", "/capacitor_ghost"):
+            self.get(path).SetVisible(not installed)
+
+    def animate(self, state, clock):
+        super(CapacitorEnergyWidget, self).animate(state, clock)
+        if not state["installed"]:
+            self.icon("/capacitor_arrow", "capacitor_arrow_%d" % (clock % 90 // 10))
+            self.get("/capacitor_hint").SetPosition((12, 27 + round(math.sin(clock * 0.05) * 12)))
+
+
 class PoweredMachinePanel(MachineScreen):
     """Shared menu controls for EIO's horizontally oriented powered machines."""
     preview_entity = None
@@ -28,25 +43,10 @@ class PoweredMachinePanel(MachineScreen):
         self.choices = {}
         self.open_choice = None
         self.pending = {}
-        self.add_io_config(self.face_texture, self.preview_appearance, self.model_name, conduit_at)
+        self.add_io_config(self.preview_appearance, self.model_name, conduit_at)
         self.add_choice("redstone", REDSTONE)
         self.bind("/panel/status", None, "status")
         self.bind("/panel/energy_hit", None, "energy")
-
-    @staticmethod
-    def face_material(face, facing):
-        if face in ("up", "down"):
-            texture = "top" if face == "up" else "bottom"
-        elif face == facing:
-            texture = "back"
-        elif FACES[FACES.index(face) ^ 1] == facing:
-            texture = "front"
-        else:
-            texture = "side"
-        return texture
-
-    def face_texture(self, face, facing):
-        return self.face_textures + "face_" + self.face_material(face, facing)
 
     def preview_appearance(self, state):
         values = mode_variables(state["faces"])
@@ -116,6 +116,10 @@ class PoweredMachinePanel(MachineScreen):
                     self.show_tip(name, self.get("/" + name))
         self.icon("/status/icon", "status_" + state["status"])
         self.clip("/energy", state["energy"] / float(state["capacity"] or 1))
+        self.draw_capacitor(state["installed"])
+
+    def draw_capacitor(self, installed):
+        self.get("/energy_error").SetVisible(not installed)
 
     def tip_content(self, topic):
         if topic == "energy":
@@ -135,7 +139,8 @@ class PoweredMachinePanel(MachineScreen):
 class ProcessingMachinePanel(PoweredMachinePanel):
     """Common controls for EIO's 176 by 208 processing-machine screens."""
     textures = "textures/ui/enderio/alloy/"
-    face_textures = "textures/blocks/machine_"
+    panel_height = 208
+    compact_close_x = -5
     status_labels = {
         "active": u"机器正在运行", "idle": u"机器已就绪", "empty": u"未输入物品",
         "redstone": u"机器已被红石信号关闭", "capacitor": u"安装电容才能使用机器",
@@ -150,25 +155,15 @@ class ProcessingMachinePanel(PoweredMachinePanel):
 
     def layout_close_button(self):
         width, height = self.viewport.GetSize()
-        external = width >= 176 and height >= 208 + 2 * 19
+        external = width >= 176 and height >= self.panel_height + 2 * 19
         # When the centered panel itself is cropped, leave the I/O button clickable.
-        beside = height < 202
+        beside = height < self.panel_height - 6
         if beside != self.close_beside_controls:
             self.get_control("/compact_close_area/close").SetFullPosition(
-                "x", {"absoluteValue": -25 if beside else -5})
+                "x", {"absoluteValue": -25 if beside else self.compact_close_x})
             self.close_beside_controls = beside
         if external != self.external_close:
             self.get("/close_tab_join").SetVisible(external)
             self.get("/close_tab").SetVisible(external)
             self.get_control("/compact_close_area").SetVisible(not external)
             self.external_close = external
-
-    def face_texture(self, face, facing):
-        material = self.face_material(face, facing)
-        if material == "front":
-            return self.front_texture
-        return self.face_textures + material
-
-    def draw_machine(self, state, previous):
-        super(ProcessingMachinePanel, self).draw_machine(state, previous)
-        self.get("/energy_error").SetVisible(not state["installed"])

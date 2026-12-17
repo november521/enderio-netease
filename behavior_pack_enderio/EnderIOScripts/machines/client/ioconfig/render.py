@@ -2,7 +2,7 @@
 
 
 class PreviewModel(object):
-    # In the 94 x 76 viewport a scale of 2 gives a 62.5 GUI-unit cube.
+    # In the 76-unit-high viewport a scale of 2 gives a 62.5 GUI-unit cube.
     ACTOR_UNITS_PER_SCALE = 31.25
     MESH_UNITS_PER_SCALE = 10.0
 

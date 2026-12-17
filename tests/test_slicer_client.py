@@ -73,9 +73,9 @@ class SlicerClientTests(unittest.TestCase):
             clip.assert_called_with(0.5)
             self.assertEqual(view.panel.tip_content("progress"), ("进度 50％",))
             self.assertIn("剪刀", view.panel.tip_content("status")[0])
-        self.assertEqual(view.panel.face_texture("north", "south"), "textures/blocks/slice_and_splice_front")
+        self.assertEqual(view.panel.io.preview.appearance["entity_identifier"], "enderio:slice_and_splice_io_preview")
 
-    def test_effect_uses_slicer_sound_and_bedrock_soul_flame(self):
+    def test_effect_uses_slicer_sound_and_machine_soul_flame(self):
         view, _, api = self.open_view(0)
         factory = api.GetEngineCompFactory()
         factory.CreateGame, factory.CreateCustomAudio, factory.CreateParticleSystem = Mock(), Mock(), Mock()
@@ -86,7 +86,20 @@ class SlicerClientTests(unittest.TestCase):
         factory.CreateCustomAudio.return_value.PlayCustomMusic.assert_called_once_with(
             "enderio.slice_and_splice.slice", (0.5, 64, 0.5), 1.0, 1.0, True)
         factory.CreateParticleSystem.return_value.Create.assert_called_once_with(
-            "minecraft:small_soul_fire_flame", tuple(event["particle"]))
+            "enderio:machine_soul_flame", tuple(event["particle"]))
+
+    def test_both_machines_use_a_stationary_flame_without_external_molang_inputs(self):
+        effect = json.loads((RESOURCES / "particles/machine_soul_flame.json").read_bytes())["particle_effect"]
+        slicer, _, api = self.open_view(0)
+        with client_modules(api):
+            binder = importlib.import_module("EnderIOScripts.soul_binder.client").SoulBinderView
+        for machine in (slicer, binder):
+            self.assertEqual(machine.effect_particles, (effect["description"]["identifier"],))
+        components = effect["components"]
+        self.assertEqual(components["minecraft:emitter_shape_point"]["direction"], [0, 1, 0])
+        self.assertEqual(components["minecraft:particle_initial_speed"], 0)
+        for variable in ("variable.direction", "variable.particle_initial_speed"):
+            self.assertNotIn(variable, json.dumps(components))
 
     def test_layout_matches_java_screen_menu_and_single_slot_buttons(self):
         filename = "ui/enderio_slice_and_splice.json"

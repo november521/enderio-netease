@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:frank_n_zombie"
+    },
+    "components": {
+      "minecraft:icon": "enderio_frank_n_zombie"
+    }
+  }
+}

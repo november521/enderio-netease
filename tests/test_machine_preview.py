@@ -20,7 +20,7 @@ class MachinePreviewTest(unittest.TestCase):
     def test_paper_dolls_fill_a_centered_viewport(self):
         ui = json.loads((RESOURCES / "ui/enderio_machine_io.json").read_text(encoding="utf-8"))
         scene = next(row["scene"] for row in ui["io_overlay"]["controls"] if "scene" in row)
-        self.assertEqual(scene["size"], [94, 76])
+        self.assertEqual(scene["size"], ["100%", 76])
         self.assertEqual((scene["anchor_from"], scene["anchor_to"]), ("center", "center"))
         self.assertEqual(scene.get("offset", [0, 0]), [0, 0])
         self.assertEqual(ui["scene_model"]["size"], ["100%", "100%"])
@@ -29,19 +29,25 @@ class MachinePreviewTest(unittest.TestCase):
         self.assertEqual(len(cells), 3)
         self.assertTrue(all("size" not in cell for cell in cells))
 
-    def test_whole_overlay_accepts_drags_and_the_buttons_keep_priority(self):
+    def test_only_neighbor_toggle_overrides_model_input(self):
         ui = json.loads((RESOURCES / "ui/enderio_machine_io.json").read_text(encoding="utf-8"))
         overlay = {key.split("@")[0]: value for row in ui["io_overlay"]["controls"] for key, value in row.items()}
         scene = overlay["scene"]
-        label = ui["direction_label@enderio_common.label"]["layer"]
-        caption = overlay["face_mode"].get("layer", label)
-        face_button = ui["face_button@enderio_common.touch_area"]["layer"]
+        caption = overlay["face_mode"]["layer"]
+        self.assertNotIn("face_button@enderio_common.touch_area", ui)
+        for face in self.faces.FACES:
+            self.assertNotIn(face, overlay)
+            self.assertNotIn(face + "_direction", overlay)
+        for machine in ("stirling", "alloy", "sag_mill", "slice_and_splice", "soul_binder"):
+            screen = (RESOURCES / ("ui/enderio_%s.json" % machine)).read_text(encoding="utf8")
+            self.assertIn("io_overlay@enderio_machine_io.io_overlay", screen)
+            self.assertNotIn("$io_face_icon", screen)
         for key in ("drag", "mouse"):
             target = overlay[key]
             self.assertEqual(target["size"], ["100%", "100%"])
             self.assertEqual(target.get("offset", [0, 0]), [0, 0])
-            self.assertGreater(target["layer"], max(caption, label))
-            self.assertGreater(min(face_button, overlay["neighbors"]["layer"]), target["layer"])
+            self.assertGreater(target["layer"], caption)
+            self.assertGreater(overlay["neighbors"]["layer"], target["layer"])
         for row in scene["controls"]:
             for key, child in row.items():
                 self.assertGreater(caption, scene["layer"] + child.get("layer", 0), key)

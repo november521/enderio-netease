@@ -13,6 +13,8 @@
     "anchor_to": "top_left"
   },
   "player_inventory": {
+    "$inventory_template|default": "common.inventory_panel",
+    "$hotbar_template|default": "common.hotbar_grid_template",
     "type": "panel",
     "size": [162, 76],
     "layer": 3,
@@ -20,8 +22,8 @@
     "anchor_to": "top_left",
     "offset": [22, 112],
     "controls": [
-      {"inventory@common.inventory_panel": {"size": [162, 80], "offset": [0, 4], "ignored": "$port_pocket"}},
-      {"hotbar@common.hotbar_grid_template": {"offset": [0, 0], "ignored": "$port_pocket"}},
+      {"inventory@$inventory_template": {"size": [162, 80], "offset": [0, 4], "ignored": "$port_pocket"}},
+      {"hotbar@$hotbar_template": {"offset": [0, 0], "ignored": "$port_pocket"}},
       {"pocket_background@enderio_common.atlas_slice": {"$region_size": [1, 1], "$region": [21, 110],
         "size": [162, 76], "ignored": "(not $port_pocket)", "layer": 0}},
       {"pocket_grid": {

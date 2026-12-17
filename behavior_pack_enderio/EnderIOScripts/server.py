@@ -19,6 +19,10 @@ from EnderIOScripts.sag_mill import BLOCK as SAG_BLOCK
 from EnderIOScripts.sag_mill.server import SagMill
 from EnderIOScripts.slice_and_splice import BLOCK as SLICER_BLOCK
 from EnderIOScripts.slice_and_splice.server import SliceAndSplice
+from EnderIOScripts.soul_binder.server import SoulBinder
+from EnderIOScripts.tools.creative_power import CreativePower
+from EnderIOScripts.tools.soul_vial import CAPTURE_EVENT
+from EnderIOScripts.tools.soul_vial.server import SoulVials
 from EnderIOScripts.stirling import BLOCK as STIRLING_BLOCK
 from EnderIOScripts.stirling.server import StirlingGenerator
 
@@ -47,20 +51,23 @@ class EnderIOServer(ServerSystem):
         self.fast_phase = False
         self.conduits = ConduitNetwork(self)
         self.fire_crafting = FireCraftingManager(self)
+        self.soul_vials = SoulVials(self)
         self.head_drops = SwordHeadDrops(self)
         self.machine_menus = MachineMenus(self)
+        self.creative_power = CreativePower()
         self.stirling = StirlingGenerator(self)
         self.alloy = AlloySmelter(self)
         self.sag_mill = SagMill(self)
         self.slice_and_splice = SliceAndSplice(self)
         self.machines = {STIRLING_BLOCK: self.stirling, ALLOY_BLOCK: self.alloy,
-                         SAG_BLOCK: self.sag_mill, SLICER_BLOCK: self.slice_and_splice}
+                         SAG_BLOCK: self.sag_mill, SLICER_BLOCK: self.slice_and_splice,
+                         SoulBinder.block: SoulBinder(self)}
         self.machine_models = MachineModelSync(self, self.machines, serverApi.GetPlayerList)
         self.listeners = (
             ("MobDieEvent", self.head_drops, self.head_drops.on_mob_death),
             ("PlayerDieEvent", self.head_drops, self.head_drops.on_player_death),
             ("ServerEntityTryPlaceBlockEvent", self.conduits.parts, self.conduits.parts.on_place),
-            ("ServerItemUseOnEvent", self.conduits.parts, self.conduits.parts.on_item_use),
+            ("ServerItemUseOnEvent", self, self.on_item_use),
             ("ServerPlayerTryDestroyBlockEvent", self.conduits.parts, self.conduits.parts.on_break),
             ("ItemUseOnAfterServerEvent", self.fire_crafting, self.fire_crafting.on_item_used),
             ("ServerPlaceBlockEntityEvent", self.conduits, self.conduits.on_bundle_placed),
@@ -82,11 +89,16 @@ class EnderIOServer(ServerSystem):
         )
         for event, receiver, handler in self.listeners:
             self.ListenForEvent(self.engine_namespace, self.engine_system, event, receiver, handler)
+        self.ListenForEvent("enderio", "client", CAPTURE_EVENT, self.soul_vials, self.soul_vials.capture)
         self.ListenForEvent("enderio", "client", "ConduitPortAction", self.conduits.menu, self.conduits.menu.on_action)
         self.ListenForEvent("enderio", "client", INTEREST_EVENT, self.conduits.views, self.conduits.views.on_interest)
         self.ListenForEvent("enderio", "client", MINING_EVENT, self.conduits.parts.mining, self.conduits.parts.mining.on_hint)
         self.ListenForEvent("enderio", "client", MENU_ACTION, self.machine_menus, self.machine_menus.on_action)
         self.ListenForEvent("enderio", "client", MODEL_REQUEST, self.machine_models, self.machine_models.on_request)
+
+    def on_item_use(self, args):
+        self.soul_vials.release(args)
+        self.conduits.parts.on_item_use(args)
 
     def on_player_left(self, args):
         self.conduits.menu.on_leave(args)
@@ -102,6 +114,9 @@ class EnderIOServer(ServerSystem):
             machine.on_use(args)
 
     def on_machine_tick(self, args):
+        if args.get("blockName") == CreativePower.block and self.iml is not None:
+            self.creative_power.on_tick(self, args)
+            return
         machine = self.machines.get(args.get("blockName"))
         if machine is not None:
             machine.on_tick(args)
@@ -141,6 +156,7 @@ class EnderIOServer(ServerSystem):
             print("[EnderIO] Industrial Mod Lib API v1 is required")
             return
         self.iml = iml
+        iml.register_block(CreativePower.block, self.creative_power.energy_port)
         self.conduits.energy.register()
         for machine in self.machines.values():
             machine.register()
@@ -210,6 +226,7 @@ class EnderIOServer(ServerSystem):
     def Update(self):
         self.fire_crafting.update()
         self.conduits.parts.handled.clear()
+        self.soul_vials.captured_this_tick.clear()
         self.conduits.parts.mining.update()
         self.machine_menus.update()
         for machine in self.machines.values():
@@ -227,6 +244,7 @@ class EnderIOServer(ServerSystem):
             self.transfer_timer = None
         for event, receiver, handler in self.listeners:
             self.UnListenForEvent(self.engine_namespace, self.engine_system, event, receiver, handler)
+        self.UnListenForEvent("enderio", "client", CAPTURE_EVENT, self.soul_vials, self.soul_vials.capture)
         self.UnListenForEvent("enderio", "client", "ConduitPortAction", self.conduits.menu, self.conduits.menu.on_action)
         self.UnListenForEvent("enderio", "client", INTEREST_EVENT, self.conduits.views, self.conduits.views.on_interest)
         self.UnListenForEvent("enderio", "client", MINING_EVENT, self.conduits.parts.mining, self.conduits.parts.mining.on_hint)

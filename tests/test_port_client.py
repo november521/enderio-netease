@@ -672,10 +672,11 @@ class PortClientTest(unittest.TestCase):
 
         registered = api.GetNativeScreenManagerCls().instance().RegisterScreenProxy.call_args_list
         self.assertCountEqual([args.args for args in registered], [
-            (client.stirling.screen, client_module.PREVIEW_PROXY),
-            (client.alloy.screen, client_module.PREVIEW_PROXY),
-            (client.sag_mill.screen, client_module.PREVIEW_PROXY),
-            (client.slicer.screen, client_module.PREVIEW_PROXY),
+            (client.stirling.screen, client_module.MACHINE_PROXY),
+            (client.alloy.screen, client_module.MACHINE_PROXY),
+            (client.sag_mill.screen, client_module.MACHINE_PROXY),
+            (client.slicer.screen, client_module.MACHINE_PROXY),
+            (client.soul_binder.screen, client_module.MACHINE_PROXY),
         ])
         self.assertNotIn("OnKeyPressInGame", client.events)
         with patch.object(client.stirling, "panel", Mock()) as panel:

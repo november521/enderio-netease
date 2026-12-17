@@ -58,3 +58,4 @@ if __name__ == "__main__":
     bake("alloy_smelter", "alloy_io_body")
     bake("sag_mill", "sag_mill_io_body")
     bake("slice_and_splice", "slice_and_splice_io_body")
+    bake("soul_binder", "soul_binder_io_body")

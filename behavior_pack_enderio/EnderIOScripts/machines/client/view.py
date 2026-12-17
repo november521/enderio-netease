@@ -77,6 +77,17 @@ class MachineView(object):
         if self.state is not None:
             self.system.NotifyToServer(MENU_ACTION, dict(fields, session=self.state["session"], option=option))
 
+    def quick_move(self, slot):
+        if (not self.pushed or self.closing or not self.panel or not self.state
+                or self.state.get("closed") or self.state.get("delivering")
+                or (self.panel.io and self.panel.io.visible)):
+            return
+        items = clientApi.GetEngineCompFactory().CreateItem(clientApi.GetLocalPlayerId())
+        stack = items.GetPlayerItem(clientApi.GetMinecraftEnum().ItemPosType.INVENTORY, slot)
+        if stack_count(stack) and item_name(stack) != "minecraft:air":
+            self.request("quick_move", slot=slot, item=item_name(stack), count=stack["count"],
+                         aux=stack.get("newAuxValue", stack.get("auxValue", 0)))
+
     def update(self):
         if not self.pushed or self.closing or self.state is None:
             return

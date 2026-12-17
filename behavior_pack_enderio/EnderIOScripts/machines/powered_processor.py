@@ -1,5 +1,7 @@
+from EnderIOScripts.item_stack import item_name, stack_count
 from EnderIOScripts import redstone_control
 from EnderIOScripts.machines.automation import transfer
+from EnderIOScripts.machines.inventory import ProcessingPort
 from EnderIOScripts.machines.capacitors import capacitor_level
 from EnderIOScripts.machines.io_config import can_connect
 from EnderIOScripts.machines.process_state import ProcessEnergyPort
@@ -20,7 +22,7 @@ class PoweredProcessor(ProcessingMachine):
         return self.inventory_type(self.items, dimension, position)
 
     def port(self, inventory, mode):
-        return self.port_type(inventory, mode, self.inputs, self.outputs, self.accepts)
+        return ProcessingPort(inventory, mode, self.inputs, self.outputs, self.accepts)
 
     def item_port(self, dimension, position, face):
         data = self.data_at(dimension, position)
@@ -118,3 +120,24 @@ class PoweredProcessor(ProcessingMachine):
                 state, level, reason, block.get("minecraft:cardinal_direction", "north"), completed))
             if active and not phase:
                 self.emit(dim, pos, block)
+
+
+class SingleInputProcessor(PoweredProcessor):
+    def on_put(self, args, adding=False):
+        location = self.container_location(args)
+        if location is None:
+            return
+        data = self.data_at(*location)
+        if data is None or (data[self.block] or {}).get("delivery"):
+            args["cancel"] = True
+            return
+        stack = args.get("itemDict")
+        if not stack_count(stack) or item_name(stack) == "minecraft:air":
+            return
+        slot = args.get("collectionIndex")
+        if (stack["count"] != 1 or not self.accepts(slot, stack)
+                or adding and self.inventory(*location).read(slot)):
+            args["cancel"] = True
+
+    def on_add(self, args):
+        self.on_put(args, adding=True)

@@ -75,34 +75,9 @@
                 "layer": 1
               }
             },
-            {
-              "capacitor_arrow@enderio_common.icon": {
-                "texture": "textures/ui/enderio/stirling/capacitor_arrow_0",
-                "size": [9, 42],
-                "offset": [16, 41],
-                "layer": 1,
-                "visible": false
-              }
-            },
-            {
-              "capacitor_hint@enderio_common.icon": {
-                "texture": "textures/items/basic_capacitor",
-                "size": [16, 16],
-                "offset": [12, 27],
-                "visible": false,
-                "layer": 2
-              }
-            },
-            {
-              "capacitor_ghost@enderio_common.icon": {
-                "texture": "textures/items/basic_capacitor",
-                "size": [16, 16],
-                "offset": [12, 60],
-                "visible": false,
-                "layer": 2,
-                "alpha": 0.392
-              }
-            },
+            {"capacitor_arrow@enderio_machine.capacitor_arrow": {}},
+            {"capacitor_hint@enderio_machine.capacitor_hint": {}},
+            {"capacitor_ghost@enderio_machine.capacitor_ghost": {}},
             {
               "generation@enderio_common.label": {
                 "text": "",
@@ -129,7 +104,7 @@
             {"capacitor@enderio_machine.slot": {
               "$slot": 1, "$slot_button": "enderio_machine.capacitor_slot_button", "offset": [11, 59]
             }},
-            {"inventory@enderio_common.player_inventory": {"offset": [7, 83]}},
+            {"inventory@enderio_machine.player_inventory": {"offset": [7, 83]}},
             {
               "redstone@enderio_common.icon_button": {
                 "$icon": "textures/ui/enderio/redstone_always_active",
@@ -156,7 +131,6 @@
             },
             {"close_tab@enderio_machine.close_tab": {}},
             {"io_overlay@enderio_machine_io.io_overlay": {
-              "$io_face_icon": "textures/ui/enderio/stirling/face_side",
               "$io_size": [162, 76], "offset": [7, 83]
             }}
           ]

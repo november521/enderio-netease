@@ -117,29 +117,19 @@ class StirlingClientTest(unittest.TestCase):
             variables = renderer.RenderEntity.call_args.args[0]["molang_dict"]
             self.assertEqual((variables["variable.eio_north"], variables["variable.eio_south"]), (1, 0))
             self.assertEqual(variables["variable.eio_active"], 1)
-            badge = panel.get("/io_overlay/north/mode")
-            badge.asImage.return_value.SetSprite.assert_called_with("textures/ui/enderio/machine_io/face_mode_push")
+            panel.get("/io_overlay/face_mode").asLabel().SetText.assert_called_with("北  推送")
+            self.assertFalse(any(path.startswith("/panel/io_overlay/north") for path in panel.node.controls))
             self.tap_control(panel.get("/io"))
             panel.get("/inventory").SetVisible.assert_called_with(True)
 
-    def test_energy_updates_do_not_redraw_faces_or_rewrite_the_selected_caption(self):
+    def test_energy_updates_do_not_rewrite_the_selected_caption(self):
         _, view = self.make_view(1)
         panel = view.panel
-        east = panel.get("/io_overlay/east/mode")
-        north = panel.get("/io_overlay/north/mode")
-        icon = panel.get("/io_overlay/east/icon").asImage.return_value.SetSprite
         text = panel.get("/io_overlay/face_mode").asLabel.return_value.SetText
-        north.reset_mock()
-        icon.reset_mock()
         panel.io.selected_face = "east"
         panel.draw(dict(panel.state, faces={"east": "pull"}))
         text.assert_called_once_with("东  拉取")
-        east.asImage.return_value.SetSprite.assert_called_once_with("textures/ui/enderio/machine_io/face_mode_pull")
-        east.reset_mock()
         panel.draw(dict(panel.state, energy=13160))
-        icon.assert_not_called()
-        north.SetVisible.assert_not_called()
-        east.SetVisible.assert_not_called()
         text.assert_called_once()
         panel.io.selected_face = "north"
         panel.draw(dict(panel.state, faces={"north": "pull", "east": "pull"}))
@@ -223,7 +213,7 @@ class StirlingClientTest(unittest.TestCase):
                     api.GetViewBinderCls = lambda: Binder
                     api.GetClientSystemCls = lambda: ClientSystem
                     client_module = load_client_module("EnderIOScripts.client", api)
-                    path_name, class_name = client_module.PREVIEW_PROXY.rsplit(".", 1)
+                    path_name, class_name = client_module.MACHINE_PROXY.rsplit(".", 1)
                     proxy = getattr(load_client_module(path_name, api), class_name)()
                     proxy.GetScreenName = lambda: view.screen
                     view.system.machine_views = {view.screen: view}
@@ -270,7 +260,7 @@ class StirlingClientTest(unittest.TestCase):
                     self.assertAlmostEqual(render.call_args.args[0]["init_rot_x"], 44)
                     draws = render.call_count
                     drag_to(52, 125)  # Bottom caption, beyond the old left edge.
-                    drag_to(200, 98)  # Beyond the old right edge, alongside the side buttons.
+                    drag_to(200, 98)  # Right edge of the full-width preview.
                     self.assertEqual(render.call_count, draws + 2)
                     draws = render.call_count
                     drag_to(42, 69)  # Outside the entire black overlay.

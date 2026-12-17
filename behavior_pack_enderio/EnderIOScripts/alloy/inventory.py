@@ -1,9 +1,11 @@
-from EnderIOScripts.alloy import INPUT_SLOTS, OUTPUT_SLOT
+from EnderIOScripts.alloy import CAPACITOR_SLOT, INPUT_SLOTS, OUTPUT_SLOT
 from EnderIOScripts.item_stack import stack_count
 from EnderIOScripts.machines.inventory import NativeInventory
 
 
 class SmelterInventory(NativeInventory):
+    single_slots = (CAPACITOR_SLOT,)
+
     def inputs(self):
         return [self.read(slot) for slot in INPUT_SLOTS]
 

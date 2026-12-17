@@ -74,7 +74,7 @@
           {"capacitor@enderio_machine.slot": {
             "$slot": 6, "offset": [7, 88], "$slot_button": "enderio_machine.capacitor_slot_button"
           }},
-          {"inventory@enderio_common.player_inventory": {"offset": [7, 125]}},
+          {"inventory@enderio_machine.player_inventory": {"offset": [7, 125]}},
           {"io@enderio_machine_io.config_button": {"offset": [154, 43], "layer": 6}},
           {"redstone@enderio_common.icon_button": {
             "$icon": "textures/ui/enderio/redstone_always_active", "offset": [154, 61], "layer": 6
@@ -84,7 +84,7 @@
           }},
           {"close_tab@enderio_machine.close_tab": {"visible": false}},
           {"io_overlay@enderio_machine_io.io_overlay": {
-            "$io_face_icon": "textures/blocks/machine_side", "$io_size": [162, 76], "offset": [7, 125]
+            "$io_size": [162, 76], "offset": [7, 125]
           }}
         ]
       }},

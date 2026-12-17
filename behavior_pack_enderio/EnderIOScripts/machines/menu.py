@@ -1,6 +1,7 @@
 from collections import namedtuple
 
 from EnderIOScripts.machines import MENU_STATE
+from EnderIOScripts.machines.quick_move import quick_move_stack
 
 
 _Session = namedtuple("_Session", "serial machine dimension position deadline")
@@ -50,12 +51,16 @@ class MachineMenus(object):
             if option == "ready":
                 self.sessions[player] = session._replace(deadline=0)
             return
-        if option == "cycle_io":
+        if option == "quick_move":
+            quick_move_stack(player, session, data, args)
+        elif option == "cycle_io":
             target = args.get("position")
             if isinstance(target, (list, tuple)) and tuple(target) == session.position:
                 faces = session.machine.io_config.cycle_mode(data, args.get("face"))
                 if faces is not None:
                     self.server.machine_models.publish(session.dimension, session.position, faces)
+        elif option == "deposit_xp" and hasattr(session.machine, "deposit_xp"):
+            session.machine.deposit_xp(data, player, session.dimension, session.position)
         elif option != "ready":
             session.machine.on_menu_action(data, option, args.get("value"))
 

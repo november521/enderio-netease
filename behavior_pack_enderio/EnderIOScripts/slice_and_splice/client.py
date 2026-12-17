@@ -13,7 +13,7 @@ class SlicerView(ProcessingMachineView):
     collection = COLLECTION
     title = TITLE
     sound = "enderio.slice_and_splice.slice"
-    effect_particles = ("minecraft:small_soul_fire_flame",)
+    effect_particles = ("enderio:machine_soul_flame",)
 
     def __init__(self, system, root):
         panel = partial(SlicerPanel, conduit_at=system.display.preview_conduit)
