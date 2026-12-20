@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "enderio:erase_energetic_photovoltaic_module"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "enderio:energetic_photovoltaic_module"
+      }
+    ],
+    "result": {
+      "item": "enderio:energetic_photovoltaic_module",
+      "count": 1
+    }
+  }
+}

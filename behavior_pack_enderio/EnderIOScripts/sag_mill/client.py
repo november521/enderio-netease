@@ -5,13 +5,12 @@ import mod.client.extraClientApi as clientApi
 from EnderIOScripts.item_stack import item_name
 from EnderIOScripts.machines.capacitors import capacitor_level
 from EnderIOScripts.machines.client.view import ProcessingMachineView
-from EnderIOScripts.sag_mill import BALL_SLOT, CAPACITOR_SLOT, COLLECTION, INPUT_SLOT, SCREEN, TITLE
+from EnderIOScripts.sag_mill import BALL_SLOT, CAPACITOR_SLOT, INPUT_SLOT, SCREEN, TITLE
 from EnderIOScripts.sag_mill.recipes import accepts_input
 from EnderIOScripts.sag_mill.screen import SagMillPanel
 
 
 class SagMillView(ProcessingMachineView):
-    collection = COLLECTION
     title = TITLE
     sound = "enderio.sag_mill.tumble"
     effect_particles = ("minecraft:dust_plume", "minecraft:falling_dust_gravel_particle")

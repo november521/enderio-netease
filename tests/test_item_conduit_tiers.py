@@ -54,6 +54,15 @@ class TierTests(unittest.TestCase):
         self.transfer((3, 1, 3), True, [closer])
         self.assertEqual((self.target.total(), alternate.total()), (16, 48))
 
+    def test_one_source_slot_uses_only_its_first_successful_path_per_cycle(self):
+        self.origin.inventory.pop(1)
+        alternate = Container((0, 64, 1), 0)
+        closer = ItemEndpoint(self.first, alternate.position, 2, alternate, read_item_config({"priority": -1}))
+        self.transfer((3, 1, 3), True, [closer])
+        self.assertEqual((self.target.total(), alternate.total(), self.origin.total()), (16, 0, 2))
+        self.transfer((3, 1, 3), True, [closer])
+        self.assertEqual((self.target.total(), alternate.total(), self.origin.total()), (18, 0, 0))
+
     def test_signal_is_queried_by_both_position_and_colour(self):
         sides = {"east": {"extract_redstone_control": "active_with_signal", "extract_redstone_channel": "blue"},
                  "west": {"extract_redstone_control": "active_with_signal", "extract_redstone_channel": "red"}}

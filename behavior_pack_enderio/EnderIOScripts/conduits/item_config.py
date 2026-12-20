@@ -17,7 +17,7 @@ DEFAULT_ITEM_CONFIG = {
     "extract": True,
     "insert_channel": "green",
     "extract_channel": "green",
-    EXTRACT_REDSTONE_CONTROL: redstone_control.ALWAYS_ACTIVE,
+    EXTRACT_REDSTONE_CONTROL: redstone_control.NEVER_ACTIVE,
     REDSTONE_CHANNEL: "red",
     "priority": 0,
     "round_robin": False,
@@ -26,7 +26,6 @@ DEFAULT_ITEM_CONFIG = {
 
 
 def read_item_config(saved):
-    # Version 1 saves may only have the two I/O switches.
     return {field: saved.get(field, default) for field, default in DEFAULT_ITEM_CONFIG.items()}
 
 

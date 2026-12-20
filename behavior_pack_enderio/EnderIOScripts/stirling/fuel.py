@@ -6,7 +6,7 @@ from EnderIOScripts.item_stack import item_name
 FUELS = {
     "coal": 1600, "charcoal": 1600, "coal_block": 16000,
     "blaze_rod": 2400, "dried_kelp_block": 4001,
-    "stick": 100, "bowl": 100, "dead_bush": 100, "bamboo": 50,
+    "stick": 100, "bowl": 100, "dead_bush": 100, "deadbush": 100, "bamboo": 50,
     "bamboo_block": 300, "stripped_bamboo_block": 300,
     "bamboo_mosaic": 300, "bamboo_mosaic_stairs": 300, "bamboo_mosaic_slab": 150,
     "azalea": 100, "flowering_azalea": 100, "mangrove_propagule": 100,

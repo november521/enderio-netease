@@ -1,7 +1,10 @@
 from collections import defaultdict, OrderedDict
 from copy import deepcopy
 
-from EnderIOScripts.conduits.bundle import BUNDLE_BLOCKS, BUNDLE_DATA_KEY, CONTENT_STATE, CONTENT_PAGE, ENERGY_PARTS, FAMILIES, FLUID_PARTS, family_part, fluid_part, redstone_part, energy_part, new_bundle
+from EnderIOScripts.conduits.bundle import (
+    BUNDLE_BLOCKS, BUNDLE_DATA_KEY, CONTENT_STATE, CONTENT_PAGE, ENERGY_PARTS, FAMILIES, FLUID_PARTS,
+    family_part, fluid_part, redstone_part, energy_part, new_bundle, upgrade_item_defaults,
+)
 from EnderIOScripts.conduits.bundle_interaction import BundleInteraction
 from EnderIOScripts.conduits.fluid import FluidNetwork, fluid_config
 from EnderIOScripts.conduits.redstone import RedstoneNetwork, redstone_config
@@ -322,6 +325,11 @@ class ConduitNetwork(object):
             states = state_api.GetBlockStates(position, dimension) or {}
             bundle = new_bundle(block, states.get(CONTENT_STATE, 0) + 16 * states.get(CONTENT_PAGE, 0))
             data[BUNDLE_DATA_KEY] = bundle
+        else:
+            upgraded = upgrade_item_defaults(bundle)
+            if upgraded is not bundle:
+                bundle = upgraded
+                data[BUNDLE_DATA_KEY] = bundle
         location = dimension, position
         item = family_part(bundle, "item")
         if item:

@@ -1,6 +1,5 @@
 BLOCK = "enderio:sag_mill"
 SCREEN = "enderio_sag_mill.sag_mill_screen"
-COLLECTION = "netease_container"
 TITLE = "EnderIO SAG Mill"
 EFFECT = "SagMillEffect"
 MENU_SYNC_TICKS = 4

@@ -29,7 +29,7 @@ class StirlingGeneratorTest(unittest.TestCase):
         self.server.events["LoadServerAddonScriptsAfter"]({})
         self.generator = self.server.stirling
         self.engine.register_block.assert_any_call(BLOCK, self.generator.energy_port)
-        self.engine.register_block_capability.assert_any_call(BLOCK, "item", self.generator.fuel_port)
+        self.engine.register_block_capability.assert_any_call(BLOCK, "item", self.generator.item_port)
         self.data = BlockEntityData()
         self.engine.block_entities[(0, POSITION)] = self.data
         original_get = self.engine.GetBlockNew
@@ -54,6 +54,16 @@ class StirlingGeneratorTest(unittest.TestCase):
         self.server.Update()
         x, y, z = POSITION
         self.server.events["ServerBlockEntityTickEvent"](dict(blockName=BLOCK, dimension=0, posX=x, posY=y, posZ=z))
+
+    def test_dead_bush_from_alloy_smelter_and_rejected_fuel_debit(self):
+        self.slots[:] = [dict(newItemName="minecraft:deadbush", count=1), CAPACITOR]
+        with patch.object(self.generator.items, "SpawnItemToContainer", return_value=True):
+            self.tick()
+        self.assertFalse(self.states["enderio:active"])
+        self.assertEqual(self.slots[0]["count"], 1)
+        self.tick()
+        self.assertEqual(self.data[BLOCK]["burn_time"], 37)
+        self.assertFalse(self.slots[0])
 
     def test_one_coal_and_menu_stats_for_each_capacitor(self):
         self.server.events["ServerBlockUseEvent"](dict(
@@ -163,9 +173,34 @@ class StirlingGeneratorTest(unittest.TestCase):
         self.assertIsNone(self.generator.energy_port(0, POSITION, "west"))
         self.assertIsNone(self.generator.energy_port(1, POSITION, "north"))
 
+    def test_native_put_checks_the_block_once_and_leaves_the_write_to_the_engine(self):
+        args = dict(collectionType="netease_container", collectionIndex=0, playerId="player",
+                    x=8, y=64, z=8, itemDict=COAL)
+        with patch.object(self.engine, "GetBlockNew", wraps=self.engine.GetBlockNew) as lookup:
+            self.server.events["PlayerTryPutCustomContainerItemServerEvent"](args)
+            lookup.assert_called_once_with(POSITION, 0)
+        self.assertFalse(args.get("cancel"))
+        self.generator.items.SpawnItemToContainer.assert_not_called()
+
+    def test_effects_share_a_lazy_player_sample_until_the_next_second(self):
+        with patch.object(self.server.factory, "GetPlayerList", return_value=["player"]) as players:
+            for _ in range(20):
+                self.server.Update()
+            players.assert_not_called()
+            self.generator.emit(0, POSITION, {})
+            self.server.alloy.emit(0, POSITION, {})
+            players.assert_called_once()
+            self.assertEqual([m[1] for m in self.server.messages], [self.generator.effect, self.server.alloy.effect])
+            self.engine.player_feet = (256, 64, 256)
+            for _ in range(20):
+                self.server.Update()
+            self.generator.emit(0, POSITION, {})
+            self.assertEqual(players.call_count, 2)
+            self.assertEqual(len(self.server.messages), 2)
+
     def test_native_slot_filter_and_automation_have_same_fuel_rule(self):
         self.slots[1] = CAPACITOR
-        port = self.generator.fuel_port(0, POSITION, "north")
+        port = self.generator.item_port(0, POSITION, "north")
         self.assertEqual(port.get_slots(), (0,))
         self.assertEqual(port.insert(0, CAPACITOR), CAPACITOR)
         self.assertEqual(port.insert(1, COAL), COAL)
@@ -252,8 +287,8 @@ class StirlingGeneratorTest(unittest.TestCase):
         for _ in range(4):
             self.tick()
         self.assertEqual(self.server.messages[-1][2]["faces"], expected["faces"])
-        self.assertIsNone(self.generator.fuel_port(0, POSITION, "west"))
-        self.assertIsNotNone(self.generator.fuel_port(0, POSITION, "north"))
+        self.assertIsNone(self.generator.item_port(0, POSITION, "west"))
+        self.assertIsNotNone(self.generator.item_port(0, POSITION, "north"))
 
         self.engine.player_dimension = 1
         action(edit)
@@ -315,7 +350,7 @@ class StirlingGeneratorTest(unittest.TestCase):
         conduit = (7, 64, 8)
         self.engine.bundles.add((0, conduit))
         self.engine.block_entities[0, conduit] = BlockEntityData()
-        self.engine.sided_item_ports[0, POSITION] = {"west": self.generator.fuel_port(0, POSITION, "west")}
+        self.engine.sided_item_ports[0, POSITION] = {"west": self.generator.item_port(0, POSITION, "west")}
         self.server.events["ServerPlaceBlockEntityEvent"](dict(chunk_entry(conduit), dimension=0))
         self.assertEqual(self.server.block_at(0, conduit), BLOCK_ID)
         use = self.server.events["ServerBlockUseEvent"]

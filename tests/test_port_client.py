@@ -341,6 +341,11 @@ class PortClientTest(unittest.TestCase):
 
         touch("/options/redstone")
         self.assertEqual(client.sent[-1], ("ConduitPortAction", {
+            "session": 2, "option": "extract_redstone_control", "value": "always_active",
+        }))
+        screen.set_state(dict(state, extract_redstone_control="always_active"))
+        touch("/redstone_picker/cycle")
+        self.assertEqual(client.sent[-1], ("ConduitPortAction", {
             "session": 2, "option": "extract_redstone_control", "value": "active_with_signal",
         }))
         screen.controls["/panel/redstone_picker"].SetVisible.assert_called_with(True)
@@ -486,7 +491,7 @@ class PortClientTest(unittest.TestCase):
                     self.assertEqual(client.sent, sent)
                     screen.control("/redstone_picker").SetVisible.assert_called_with(False)
                     screen.control("/touch_redstone_picker").SetVisible.assert_called_with(True)
-                    screen.control("/touch_redstone_picker/always_active/selected").SetVisible.assert_called_once_with(True)
+                    screen.control("/touch_redstone_picker/never_active/selected").SetVisible.assert_called_once_with(True)
                     tap("/touch_redstone_picker/active_with_signal")
                     self.assertEqual(client.sent[-1], ("ConduitPortAction", {
                         "session": 2, "option": "extract_redstone_control", "value": "active_with_signal", "request_id": 2}))
@@ -528,7 +533,7 @@ class PortClientTest(unittest.TestCase):
                     tap("/options/priority_up")
                     second_step = last_request()
                     tap("/options/redstone")
-                    screen.control("/touch_redstone_picker/always_active/selected").SetVisible.assert_called_with(False)
+                    screen.control("/touch_redstone_picker/never_active/selected").SetVisible.assert_called_with(False)
                     screen.control("/touch_redstone_picker/active_with_signal/selected").SetVisible.assert_called_once_with(True)
                     caption.reset_mock()
                     screen.set_state(dict(state, priority=-10, request_id=first_step))
@@ -550,6 +555,7 @@ class PortClientTest(unittest.TestCase):
     def test_camera_hit_sends_port_open_and_reply_binds_to_native_screen(self):
         game = SimpleNamespace(GetCurrentDimension=lambda: 0)
         player = SimpleNamespace(held=None, sneaking=False)
+        item_data_events = set()
         camera = SimpleNamespace(
             GetPosition=lambda: (6.5, 64.75, 5.5),
             GetForward=lambda: (0.2, 0, 1),
@@ -564,7 +570,8 @@ class PortClientTest(unittest.TestCase):
         factory = SimpleNamespace(
             CreateRecipe=lambda _: Mock(),
             CreateCamera=lambda _: camera, CreateGame=lambda _: game, CreateBlockInfo=lambda _: blocks,
-            CreateItem=lambda _: SimpleNamespace(GetCarriedItem=lambda: player.held),
+            CreateItem=lambda _: SimpleNamespace(GetCarriedItem=lambda: player.held,
+                GetUserDataInEvent=lambda event: item_data_events.add(event) or True),
             CreatePlayer=lambda _: SimpleNamespace(isSneaking=lambda: player.sneaking),
             CreateQueryVariable=lambda _: SimpleNamespace(Register=lambda *_: False),
             CreateBlockUseEventWhiteList=lambda _: SimpleNamespace(AddBlockItemListenForUseEvent=lambda _: True),
@@ -590,7 +597,19 @@ class PortClientTest(unittest.TestCase):
             client = client_module.EnderIOClient("enderio", "client")
 
         client.events["UiInitFinished"]({})
+        self.assertIn("PlayerTryPutCustomContainerItemClientEvent", item_data_events)
+        self.assertIn("PlayerTryAddCustomContainerItemClientEvent", item_data_events)
         self.assertIn("TapBeforeClientEvent", client.events)
+        with patch.object(client_module, "request_capture", return_value=True) as use:
+            client.events["HoldBeforeClientEvent"]({})
+            repeated = {}
+            client.events["TapBeforeClientEvent"](repeated)
+            self.assertTrue(repeated["cancel"])
+            use.assert_called_once()
+            client.events["TapOrHoldReleaseClientEvent"]({})
+            client.events["TapBeforeClientEvent"]({})
+            self.assertEqual(use.call_count, 2)
+            client.events["TapOrHoldReleaseClientEvent"]({})
         model_event = {"blockName": BLOCK_ID, "dimensionId": 0, "posX": 7, "posY": 64, "posZ": 8}
         client.events["ModBlockEntityLoadedClientEvent"](model_event)
         client.events["OnScriptTickClient"]()

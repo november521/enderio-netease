@@ -58,7 +58,7 @@ class AlloyIntegrationTests(unittest.TestCase):
             chest.inventory[0] = slots[generator][0]
             slots[generator][0] = None
             engine.containers[0, supply] = chest
-            engine.sided_item_ports[0, generator] = {"east": server.stirling.fuel_port(0, generator, "east")}
+            engine.sided_item_ports[0, generator] = {"east": server.stirling.item_port(0, generator, "east")}
             engine.block_entities[0, pipe] = BlockEntityData({BLOCK_ID: {
                 "version": 1, "parts": {"enderio:energy": {"sides": {}}, "enderio:item": {
                     "sides": {"west": {"insert": True, "extract": False}}}}}})

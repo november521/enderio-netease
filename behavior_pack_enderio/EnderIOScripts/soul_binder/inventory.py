@@ -1,7 +1,7 @@
 from EnderIOScripts.item_stack import stack_count
 from EnderIOScripts.machines.inventory import NativeInventory, count_change, stack_identity
 from EnderIOScripts.soul_binder import INPUTS, MATERIAL, OUTPUTS, VIAL
-from EnderIOScripts.soul_binder.recipes import EMPTY
+from EnderIOScripts.tools.soul_vial import empty_vial
 
 
 class BinderInventory(NativeInventory):
@@ -13,9 +13,14 @@ class BinderInventory(NativeInventory):
             stack = self.read(slot)
             if not stack:
                 return None
-            steps.append(count_change(slot, stack["count"], stack["count"] - 1, stack))
+            step = count_change(slot, stack["count"], stack["count"] - 1, stack)
+            # All captured individuals share aux 1. A queued delivery must
+            # never consume a replacement animal or a different bound spawner.
+            if stack.get("userData") or stack.get("extraId"):
+                step["source"] = stack
+            steps.append(step)
         contents = {slot: self.read(slot) for slot in OUTPUTS}
-        for stack in (product, dict(newItemName=EMPTY, newAuxValue=0, count=1)):
+        for stack in (product, empty_vial()):
             for slot in OUTPUTS:
                 current = contents[slot]
                 if self.space(stack, current) >= stack["count"]:

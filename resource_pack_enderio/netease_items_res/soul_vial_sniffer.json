@@ -5,7 +5,7 @@
       "identifier": "enderio:soul_vial_sniffer"
     },
     "components": {
-      "minecraft:icon": "enderio_soul_vial_sniffer"
+      "minecraft:icon": "enderio_soul_vial_filled"
     }
   }
 }

@@ -1,0 +1,37 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_soul_engine"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "IGI",
+      "BCB",
+      "IZI"
+    ],
+    "key": {
+      "B": {
+        "item": "minecraft:bucket"
+      },
+      "C": {
+        "item": "enderio:ensouled_chassis"
+      },
+      "G": {
+        "tag": "c:glass_blocks/fused_quartz"
+      },
+      "I": {
+        "tag": "c:ingots/soularium"
+      },
+      "Z": {
+        "item": "enderio:zombie_electrode"
+      }
+    },
+    "result": {
+      "item": "enderio:soul_engine",
+      "count": 1
+    }
+  }
+}

@@ -7,6 +7,20 @@ from pack_paths import RESOURCES
 
 
 class ItemTextureTests(unittest.TestCase):
+    def test_vial_fill_under_glass_preserves_the_silhouette_and_contents(self):
+        icons = RESOURCES / "textures/items"
+        with Image.open(icons / "soul_vial.png") as empty, Image.open(icons / "soul_vial_filled.png") as full:
+            base, layer = empty.convert("RGBA"), full.convert("RGBA")
+            self.assertNotEqual(base.tobytes(), layer.tobytes())
+            result = Image.alpha_composite(layer, base)
+            self.assertEqual(result.getchannel("A").tobytes(), layer.getchannel("A").tobytes())
+            for xy in ((x, y) for x in range(base.width) for y in range(base.height)):
+                glass = base.getpixel(xy)
+                if glass[3] == 0:
+                    self.assertEqual(result.getpixel(xy), layer.getpixel(xy))
+                elif glass[3] == 255:
+                    self.assertEqual(result.getpixel(xy), glass)
+
     def test_soul_binding_tokens_have_no_stray_pixels(self):
         atlas = json.loads((RESOURCES / "textures/item_texture.json").read_bytes())["texture_data"]
         for token in ("animal_token", "monster_token", "player_token"):

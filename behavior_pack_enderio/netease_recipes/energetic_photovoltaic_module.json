@@ -1,0 +1,37 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_energetic_photovoltaic_module"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "EFE",
+      "PPP",
+      "CDC"
+    ],
+    "key": {
+      "C": {
+        "item": "enderio:basic_capacitor"
+      },
+      "D": {
+        "item": "minecraft:redstone"
+      },
+      "E": {
+        "tag": "c:ingots/gold"
+      },
+      "F": {
+        "tag": "c:glass_blocks"
+      },
+      "P": {
+        "item": "enderio:photovoltaic_plate"
+      }
+    },
+    "result": {
+      "item": "enderio:energetic_photovoltaic_module",
+      "count": 1
+    }
+  }
+}

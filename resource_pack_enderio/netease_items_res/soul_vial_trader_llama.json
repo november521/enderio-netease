@@ -2,7 +2,7 @@
   "format_version": "1.10",
   "minecraft:item": {
     "description": {
-      "identifier": "enderio:filled_soul_vial"
+      "identifier": "enderio:soul_vial_trader_llama"
     },
     "components": {
       "minecraft:icon": "enderio_soul_vial_filled"

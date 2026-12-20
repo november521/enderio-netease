@@ -291,7 +291,7 @@ class ConduitConnectionsTest(unittest.TestCase):
                                       if positive else -origin_delta)
                         self.assertAlmostEqual(separation, 0.04, delta=0.001)
 
-    def setup_route(self, source_block="minecraft:chest", target_block="minecraft:chest"):
+    def setup_route(self, source_block="minecraft:chest", target_block="minecraft:chest", enabled=True):
         self.server.events["LoadServerAddonScriptsAfter"]({})
         self.route = [(x, 64, 8) for x in (7, 8, 9)]
         self.source_pos, self.target_pos = (6, 64, 8), (10, 64, 8)
@@ -302,6 +302,29 @@ class ConduitConnectionsTest(unittest.TestCase):
         for position in self.route:
             self.place(0, position)
         self.server.Update()
+        if enabled:
+            self.server.conduits.set_item_port_field(0, self.route[0], 4, "extract_redstone_control", "always_active")
+
+    def test_new_extraction_is_off_but_existing_item_lines_keep_their_modes(self):
+        self.setup_route(enabled=False)
+        self.assertTrue(self.click(self.source_pos, 5))
+        self.assertEqual(self.server.messages[-1][2]["extract_redstone_control"], "never_active")
+        self.assertTrue(self.click(self.target_pos, 4))
+        self.change("extract", False)
+        self.change("insert", True)
+        self.engine.timer()
+        self.assertEqual((self.source.total(), self.target.total()), (10, 60))
+        for version in (1, 2):
+            data = self.engine.block_entities[0, self.route[0]]
+            sides = {"east": {"extract_redstone_control": "active_with_signal"}, "west": {"priority": 3}}
+            data[BLOCK_ID] = {"version": version, "parts": {"enderio:item": {"sides": sides}}}
+            self.server.conduits.get_or_create_bundle(0, self.route[0])
+            saved = data[BLOCK_ID]["parts"]["enderio:item"]["sides"]
+            self.assertEqual(saved["west"], {"priority": 3, "extract_redstone_control": "always_active"})
+            self.assertEqual(saved["east"]["extract_redstone_control"], "active_with_signal")
+            self.assertEqual(data[BLOCK_ID]["version"], 3)
+        self.engine.timer()
+        self.assertEqual((self.source.total(), self.target.total()), (0, 70))
 
     def click(self, position, face, block="minecraft:chest", point=(0.5, 0.5, 0.5), item=None):
         x, y, z = position
@@ -401,12 +424,12 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.change("extract", False)
         self.change("insert", True)
         position = self.route[0]
-        del self.engine.block_entities[0, position]
+        saved = self.engine.block_entities.pop((0, position))
         self.server.events["ChunkLoadedServerEvent"](chunk_event(0, position, [position]))
         self.server.Update()
         self.engine.timer()
         self.assertEqual((self.source.total(), self.target.total()), (10, 60))
-        self.engine.block_entities[0, position] = BlockEntityData()
+        self.engine.block_entities[0, position] = saved
         self.engine.timer()
         self.assertEqual(self.server.conduits.views.get_mode(0, position, 4), 2)
         self.assertEqual((self.source.total(), self.target.total()), (0, 70))
@@ -421,6 +444,7 @@ class ConduitConnectionsTest(unittest.TestCase):
         for position in route:
             self.place(0, position)
         self.server.Update()
+        self.server.conduits.set_item_port_field(0, route[0], 4, "extract_redstone_control", "always_active")
         self.engine.player_feet = target_pos
         self.assertTrue(self.click(target_pos, 4))
         self.change("extract", False)
@@ -442,6 +466,7 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.engine.containers[0, west_pos] = west
         self.place(0, (5, 64, 8))
         self.server.Update()
+        self.server.conduits.set_item_port_field(0, (5, 64, 8), 5, "extract_redstone_control", "always_active")
         self.assertTrue(self.click(west_pos, 5))
         self.change("insert", True)
         self.change("extract", False)
@@ -500,13 +525,16 @@ class ConduitConnectionsTest(unittest.TestCase):
         self.engine.timer()
         self.assertEqual((self.source.total(), near.total(), self.target.total(), blue.total()), (0, 10, 60, 0))
 
-        # The more distant green target wins at a higher priority. Fill all but two slots' worth
-        # of space in its final slot, so the surplus must go to the other green target.
+        # The higher priority path accepts two. The same source slot tries
+        # the second green path on the following cycle, as in ItemConduitTicker.
         self.assertTrue(self.click(self.target_pos, 4))
         self.change("priority_step", 1)
         self.target.inventory = {slot: dict(newItemName="minecraft:apple", count=64) for slot in range(27)}
         self.target.inventory[26]["count"] = 62
         self.source.inventory[0]["count"] = 10
+        self.engine.timer()
+        self.assertEqual((self.source.total(), near.total(), self.target.total(), blue.total()),
+                         (8, 10, 27 * 64, 0))
         self.engine.timer()
         self.assertEqual((self.source.total(), near.total(), self.target.total(), blue.total()),
                          (0, 18, 27 * 64, 0))
@@ -673,6 +701,7 @@ class ConduitConnectionsTest(unittest.TestCase):
         for position in (west_pipe, (7, 64, 7), north_pipe):
             self.place(0, position)
         self.server.Update()
+        self.server.conduits.set_item_port_field(0, west_pipe, 4, "extract_redstone_control", "always_active")
         self.assertNotIn(machine_id + ":*", self.engine.use_whitelist)
         self.assertEqual(self.server.conduits.views.get_mode(0, west_pipe, 5), 2)
         self.assertEqual(self.server.conduits.views.get_mode(0, north_pipe, 3), 0)

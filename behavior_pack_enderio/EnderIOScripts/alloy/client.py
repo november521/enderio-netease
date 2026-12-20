@@ -3,16 +3,17 @@ import random
 
 import mod.client.extraClientApi as clientApi
 
-from EnderIOScripts.alloy import CAPACITOR_SLOT, COLLECTION, INPUT_SLOTS, SCREEN, TITLE
+from EnderIOScripts.alloy import CAPACITOR_SLOT, INPUT_SLOTS, SCREEN, TITLE
 from EnderIOScripts.alloy.native_recipes import NativeRecipes
 from EnderIOScripts.alloy.recipes import can_accept
 from EnderIOScripts.alloy.screen import AlloyPanel
-from EnderIOScripts.item_stack import item_name, stack_count
 from EnderIOScripts.machines.capacitors import capacitor_level
 from EnderIOScripts.machines.client.view import MachineView
 
 
 class AlloyView(MachineView):
+    title = TITLE
+
     def __init__(self, system, root):
         panel = partial(AlloyPanel, conduit_at=system.display.preview_conduit)
         super(AlloyView, self).__init__(system, root, SCREEN, "/panel/alloy_marker", panel)
@@ -22,27 +23,13 @@ class AlloyView(MachineView):
         level = clientApi.GetLevelId()
         self.recipes = NativeRecipes(factory.CreateRecipe(level), factory.CreateItem(level))
 
-    def on_put(self, args, capacitor_installed=False):
-        if not (self.pushed and args.get("collectionType") == COLLECTION and args.get("collectionName") == TITLE):
-            return
-        stack = args.get("itemDict")
-        if not stack_count(stack) or item_name(stack) == "minecraft:air":
-            return  # An empty cursor can take from any slot, including the output.
-        slot = args.get("collectionIndex")
+    def accepts(self, slot, stack, adding):
+        state = self.state or {}
         if slot == CAPACITOR_SLOT:
-            if capacitor_installed or not capacitor_level(stack):
-                args["cancel"] = True
-        elif slot in INPUT_SLOTS:
-            state = self.state or {}
-            slots = state.get("inputs")
-            if slots is None or not can_accept(slots, slot, stack, state["mode"],
-                                                self.recipes.tags_for, self.recipes.furnace):
-                args["cancel"] = True
-        else:
-            args["cancel"] = True
-
-    def on_add(self, args):
-        self.on_put(args, (self.state or {}).get("installed", False))
+            return capacitor_level(stack) and not (adding and state.get("installed"))
+        inputs = state.get("inputs")
+        return (slot in INPUT_SLOTS and inputs is not None
+                and can_accept(inputs, slot, stack, state["mode"], self.recipes.tags_for, self.recipes.furnace))
 
     def update(self):
         panel = super(AlloyView, self).update()

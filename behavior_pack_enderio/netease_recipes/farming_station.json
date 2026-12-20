@@ -1,0 +1,40 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "enderio:craft_farming_station"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "EGE",
+      "SCS",
+      "DZD"
+    ],
+    "key": {
+      "C": {
+        "item": "enderio:ensouled_chassis"
+      },
+      "D": {
+        "tag": "c:ingots/dark_steel"
+      },
+      "E": {
+        "tag": "c:gears/energized"
+      },
+      "G": {
+        "tag": "c:gems/pulsating_crystal"
+      },
+      "S": {
+        "tag": "c:ingots/soularium"
+      },
+      "Z": {
+        "item": "enderio:z_logic_controller"
+      }
+    },
+    "result": {
+      "item": "enderio:farming_station",
+      "count": 1
+    }
+  }
+}

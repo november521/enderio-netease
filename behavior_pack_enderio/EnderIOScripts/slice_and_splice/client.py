@@ -4,13 +4,12 @@ import mod.client.extraClientApi as clientApi
 
 from EnderIOScripts.item_stack import stack_count
 from EnderIOScripts.machines.client.view import ProcessingMachineView
-from EnderIOScripts.slice_and_splice import COLLECTION, SCREEN, TITLE
+from EnderIOScripts.slice_and_splice import SCREEN, TITLE
 from EnderIOScripts.slice_and_splice.recipes import accepts_slot
 from EnderIOScripts.slice_and_splice.screen import SlicerPanel
 
 
 class SlicerView(ProcessingMachineView):
-    collection = COLLECTION
     title = TITLE
     sound = "enderio.slice_and_splice.slice"
     effect_particles = ("enderio:machine_soul_flame",)

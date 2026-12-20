@@ -5,7 +5,7 @@ from EnderIOScripts.machines.capacitors import capacitor_level
 from EnderIOScripts.machines.energy import push_energy
 from EnderIOScripts.machines.io_config import IOConfig, can_connect, can_input, can_pull, mode_at
 from EnderIOScripts.machines.native import NativeMachine
-from EnderIOScripts.stirling import BLOCK, CAPACITOR_SLOT, COLLECTION, EFFECT, FUEL_SLOT, SCREEN
+from EnderIOScripts.stirling import BLOCK, CAPACITOR_SLOT, EFFECT, FUEL_SLOT, SCREEN
 from EnderIOScripts.stirling.inventory import FuelPort, Inventory, accepts
 from EnderIOScripts.stirling.machine import (
     ACTIVE_KEY, DATA_KEY, ENERGY_KEY, energy_capacity, fuel_efficiency,
@@ -30,22 +30,13 @@ class OutputBalance(object):
 
 class StirlingGenerator(NativeMachine):
     quick_slots = (CAPACITOR_SLOT, FUEL_SLOT)
+    inventory_type = Inventory
     accepts = staticmethod(accepts)
     block = BLOCK
-    collection = COLLECTION
     screen = SCREEN
     effect = EFFECT
     particle_height = (0.0, 6.0 / 16)
     io_config = IOConfig(DATA_KEY)
-
-    def register(self):
-        self.items = self.server.factory.CreateItem(self.server.level_id)
-        self.block_states = self.server.factory.CreateBlockState(self.server.level_id)
-        self.server.iml.register_block(BLOCK, self.energy_port)
-        self.server.iml.register_block_capability(BLOCK, "item", self.fuel_port)
-
-    def inventory(self, dimension, position):
-        return Inventory(self.items, dimension, position)
 
     @staticmethod
     def stored(data):
@@ -62,7 +53,7 @@ class StirlingGenerator(NativeMachine):
         level = capacitor_level(self.inventory(dimension, position).read(CAPACITOR_SLOT))
         return self.output(data, level)
 
-    def fuel_port(self, dimension, position, face):
+    def item_port(self, dimension, position, face):
         data = self.data_at(dimension, position)
         if data is None or not can_input(self.io_config.get_mode(data, face)):
             return None
@@ -93,7 +84,7 @@ class StirlingGenerator(NativeMachine):
         if produced != energy:
             data[ENERGY_KEY] = produced
 
-        phase = (self.clock + position[0] + position[1] + position[2]) % 20
+        phase = (self.server.machine_clock + sum(position)) % 20
         if enabled and not phase:
             self.pull_fuel(dimension, position, state["faces"], inventory)
         if level and produced:
@@ -141,15 +132,6 @@ class StirlingGenerator(NativeMachine):
                     if rejected:
                         recovery.stash(location, source, face ^ 1, slot, rejected)
                     break
-
-    def on_put(self, args):
-        location = self.container_location(args)
-        if location is None:
-            return
-        slot = args.get("collectionIndex")
-        occupied = slot == CAPACITOR_SLOT and self.inventory(*location).read(slot) is not None
-        if not accepts(slot, args.get("itemDict"), occupied):
-            args["cancel"] = True
 
     @staticmethod
     def on_menu_action(data, option, value):

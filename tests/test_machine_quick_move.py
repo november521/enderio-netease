@@ -1,12 +1,13 @@
 import importlib
 import json
+import sys
 import unittest
 from copy import deepcopy
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from client_fixture import client_modules, make_client_screen
-from pack_paths import RESOURCES
+from pack_paths import BEHAVIOR, RESOURCES
 from server_fixture import BlockEntityData, Engine
 
 
@@ -176,12 +177,106 @@ class QuickMoveTests(unittest.TestCase):
 
     def test_binder_preserves_captured_entity_and_rejects_empty_vials(self):
         self.open_machine("soul_binder")
-        vial = stack("enderio:filled_soul_vial", userData={"soul": {"value": "Steve"}}, extraId="soul")
+        with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
+            from EnderIOScripts.api.soul import Soul
+            from EnderIOScripts.tools.soul_vial.inventory import filled_stack
+        soul = Soul.of({"identifier":"minecraft:zombie", "CustomName":"Steve"}, "monster", "僵尸")
+        vial = filled_stack(soul, 12, 20, "Steve")
+        vial["extraId"] = "soul"
+        invalid = stack("enderio:soul_vial", newAuxValue=1, userData={"soul": {"value": "Steve"}}, extraId="soul")
+        self.move(invalid, 7)
+        self.assertEqual(self.player.pop(7), invalid)
+        self.assertFalse(self.slots)
         self.move(stack("enderio:soul_vial"), 6)
         self.move(vial, 8)
         self.move(stack("enderio:z_logic_controller", 20), 35)
         self.assertEqual(self.slots, {0: vial, 1: stack("enderio:z_logic_controller")})
+        self.assertEqual(self.server.souls.get_vial_soul(self.slots[0]).entity_tag, soul.entity_tag)
         self.assertEqual(self.player, {6: stack("enderio:soul_vial"), 35: stack("enderio:z_logic_controller", 19)})
+
+    def test_quick_move_does_not_accept_a_container_write_that_loses_the_soul(self):
+        self.open_machine("soul_binder")
+        from EnderIOScripts.api.soul import Soul
+        from EnderIOScripts.tools.soul_vial.inventory import filled_stack
+        source = filled_stack(Soul.of({"identifier": "minecraft:pig", "Variant": 4}), 8, 10, None)
+        def strip_metadata(value, slot, pos, dim):
+            damaged = deepcopy(value)
+            damaged.pop("userData", None)
+            return self.write(damaged, slot, pos, dim)
+        self.machine.items.SpawnItemToContainer = strip_metadata
+        self.move(source)
+        self.assertFalse(self.slots.get(0, {}).get("count"))
+        self.assertEqual(self.player, {9: source})
+
+    def test_native_debit_returning_success_without_changing_count_cannot_duplicate_items(self):
+        self.open_machine("sag_mill")
+        self.SetInvItemNum = Mock(return_value=True)
+        self.move(stack("minecraft:flint", 6))
+        self.assertFalse(self.slots)
+        self.assertEqual(self.player, {9: stack("minecraft:flint", 6)})
+
+    def test_partial_player_debit_is_refunded_before_insertion(self):
+        self.open_machine("sag_mill")
+        def debit_one(slot, count):
+            self.player[slot]["count"] -= 1
+            return accepted
+        self.SetInvItemNum = debit_one
+        for accepted in (True, False):
+            with self.subTest(accepted=accepted):
+                self.move(stack("minecraft:flint", 6))
+                self.assertFalse(self.slots)
+                self.assertEqual(self.player, {9: stack("minecraft:flint", 6)})
+
+    def test_native_readback_preserves_utf8_names_and_enchantment_pairs(self):
+        self.open_machine("sag_mill")
+        original = stack("minecraft:flint", 6, customTips="磨珠", customName="燧石",
+                         enchantData=[(22, 1)], modEnchantData=[("test:example", 2)])
+        def native_strings(value, slot, pos, dim):
+            if not value:
+                return self.write(value, slot, pos, dim)
+            stored = dict(value, customTips=value["customTips"].encode("utf8"),
+                          customName=value["customName"].encode("utf8"),
+                          enchantData=[[22, 1]], modEnchantData=[["test:example", 2]])
+            return self.write(stored, slot, pos, dim)
+        self.machine.items.SpawnItemToContainer = native_strings
+        self.move(original)
+        self.assertEqual(self.slots[5]["count"], 6)
+        self.assertFalse(self.player)
+
+    def test_failed_or_partial_native_extraction_only_offers_the_actual_debit(self):
+        self.open_machine("sag_mill")
+        self.slots[1] = stack("minecraft:iron_ingot", 7)
+        inv = self.machine.inventory(0, self.engine.player_feet)
+        port = self.machine.port(inv, "push")
+        self.machine.items.SpawnItemToContainer = Mock(return_value=True)
+        self.assertIsNone(port.extract(1, 6))
+        def partial(value, slot, pos, dim):
+            self.slots[slot] = dict(value, count=5)
+            return False
+        self.machine.items.SpawnItemToContainer = partial
+        self.assertEqual(port.extract(1, 6), stack("minecraft:iron_ingot", 2))
+        self.assertEqual(self.slots[1]["count"], 5)
+
+    def test_large_pending_returns_round_trip_and_read_old_unsegmented_data(self):
+        self.open_machine("soul_binder")
+        inv = self.machine.inventory(0, self.engine.player_feet)
+        self.server.CreateEngineItemEntity = Mock(return_value=None)
+        key = self.machine.returns_key
+        pending = [[0, stack("enderio:soul_vial", userData={"test:label": "村民" * 9000})]]
+        self.machine.return_at(inv, 0, pending[0][1])
+        self.assertTrue(isinstance(self.data[key], dict))
+        self.assertTrue(all(len(s) <= 32000 for s in self.data[key].values()))
+        self.machine.retry_returns(self.data, inv)
+        self.assertEqual(self.slots.pop(0), pending[0][1])
+        self.data[key] = json.dumps(pending)
+        self.machine.retry_returns(self.data, inv)
+        self.assertEqual(self.slots.pop(0), pending[0][1])
+
+    def test_different_mod_enchantments_do_not_merge(self):
+        self.open_machine("stirling_generator")
+        self.slots[0] = stack("minecraft:coal", 3, modEnchantData=[("test:heat", 1)])
+        self.move(stack("minecraft:coal", 7, modEnchantData=[("test:heat", 2)]))
+        self.assertEqual((self.slots[0]["count"], self.player[9]["count"]), (3, 7))
 
     def test_rejected_write_only_restores_untransferred_items(self):
         self.furnace()
@@ -220,8 +315,8 @@ class QuickMoveTests(unittest.TestCase):
 
     def test_stale_locked_and_out_of_bounds_requests(self):
         self.open_machine("soul_binder")
-        self.player[0] = stack("enderio:soul_vial_zombie")
-        request = dict(slot=0, count=1, item="enderio:soul_vial_zombie", aux=0)
+        self.player[0] = stack("enderio:soul_vial", newAuxValue=75)
+        request = dict(slot=0, count=1, item="enderio:soul_vial", aux=75)
         for change in (dict(slot=-1), dict(slot=36), dict(slot=False), dict(session=0), dict(__id__="other"),
                        dict(count=2), dict(aux=1), dict(item="minecraft:stone")):
             self.action(**dict(request, **change))
@@ -233,7 +328,7 @@ class QuickMoveTests(unittest.TestCase):
         self.assertFalse(self.slots)
         self.data.clear()
         self.action(**request)
-        self.assertEqual(self.slots[0], stack("enderio:soul_vial_zombie"))
+        self.assertEqual(self.slots[0], stack("enderio:soul_vial", newAuxValue=75))
 
     def test_desktop_bindings_map_all_source_slots_to_menu(self):
         class Binder:

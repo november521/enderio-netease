@@ -1,11 +1,13 @@
 import mod.client.extraClientApi as clientApi
 
 from EnderIOScripts.item_stack import item_name, stack_count
-from EnderIOScripts.machines import MENU_ACTION
+from EnderIOScripts.machines import COLLECTION, MENU_ACTION
 
 
 class MachineView(object):
     """Attach a controller after NetEase opens the native block container."""
+
+    collection = COLLECTION
 
     def __init__(self, system, root, screen, marker, create_panel):
         self.system = system
@@ -49,10 +51,31 @@ class MachineView(object):
             if preview is not None:
                 preview.drag.leave()
 
+    def is_machine_container(self, args):
+        return (self.pushed and args.get("collectionType") == self.collection
+                and args.get("collectionName") == self.title)
+
+    def on_remove(self, args):
+        if self.is_machine_container(args) and (self.state or {}).get("delivering"):
+            args["cancel"] = True
+
+    def on_put(self, args, adding=False):
+        if not self.is_machine_container(args):
+            return
+        if (self.state or {}).get("delivering"):
+            args["cancel"] = True
+            return
+        stack = args.get("itemDict")
+        if not stack_count(stack) or item_name(stack) == "minecraft:air":
+            return
+        if not self.accepts(args.get("collectionIndex"), stack, adding):
+            args["cancel"] = True
+
+    def on_add(self, args):
+        self.on_put(args, adding=True)
+
     def on_pop(self, args):
         if self.is_screen(args):
-            overlay = self.panel.io if self.panel else None
-            print("[EnderIO][IOPreview] screen.pop io_open={}".format(bool(overlay and overlay.visible)))
             self.detach_panel()
             self.request("close")
             self.pushed = False
@@ -96,7 +119,6 @@ class MachineView(object):
             return
         if self.state.get("closed"):
             self.closing = True
-            print("[EnderIO][IOPreview] server requested screen.pop")
             clientApi.PopTopUI()
             return
         if self.panel is None:
@@ -158,31 +180,9 @@ class LoopingMachineView(MachineView):
                 self.audio.StopCustomMusicById(sound, 0)
         self.sounds.clear()
 
+
 class ProcessingMachineView(LoopingMachineView):
     """Common native container events for machines that lock slots during delivery."""
-
-    def is_machine_container(self, args):
-        return (self.pushed and args.get("collectionType") == self.collection
-                and args.get("collectionName") == self.title)
-
-    def on_remove(self, args):
-        if self.is_machine_container(args) and (self.state or {}).get("delivering"):
-            args["cancel"] = True
-
-    def on_put(self, args, adding=False):
-        if not self.is_machine_container(args):
-            return
-        if (self.state or {}).get("delivering"):
-            args["cancel"] = True
-            return
-        stack = args.get("itemDict")
-        if not stack_count(stack) or item_name(stack) == "minecraft:air":
-            return
-        if not self.accepts(args.get("collectionIndex"), stack, adding):
-            args["cancel"] = True
-
-    def on_add(self, args):
-        self.on_put(args, adding=True)
 
     def update(self):
         panel = super(ProcessingMachineView, self).update()

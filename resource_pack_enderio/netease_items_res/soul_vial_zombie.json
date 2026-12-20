@@ -5,7 +5,7 @@
       "identifier": "enderio:soul_vial_zombie"
     },
     "components": {
-      "minecraft:icon": "enderio_soul_vial_zombie"
+      "minecraft:icon": "enderio_soul_vial_filled"
     }
   }
 }

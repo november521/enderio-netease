@@ -60,13 +60,15 @@ def quick_move_stack(player, session, data, args):
         if amount <= 0:
             continue
         remaining = stack["count"] - amount
-        if not items.SetInvItemNum(source, remaining):
+        accepted = items.SetInvItemNum(source, remaining)
+        rest = items.GetPlayerItem(area, source, True)
+        if stack_count(rest) and stack_identity(rest) != stack_identity(stack):
             return
-        before = stack_count(current)
-        inventory.write(slot, dict(current or stack, count=before + amount))
-        # Use the observed change, including short writes, for the refund.
-        stored = inventory.read(slot)
-        moved = max(0, stack_count(stored) - before) if item_name(stored) == item_name(stack) else 0
+        if not accepted or stack_count(rest) != remaining:
+            if stack_count(rest) < stack["count"]:
+                restore_source(player, session, items, area, source, stack, stack_count(rest))
+            return
+        moved = inventory.commit_insert(slot, stack, current, amount)
         if moved < amount:
             restore_source(player, session, items, area, source, dict(stack, count=stack["count"] - moved), remaining)
             return

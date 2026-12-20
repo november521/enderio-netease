@@ -1,5 +1,3 @@
-import time
-
 from EnderIOScripts.machines.client.ioconfig.camera import PreviewCamera
 from EnderIOScripts.machines.client.ioconfig.drag import PreviewDrag
 from EnderIOScripts.machines.client.ioconfig.neighbors import PreviewNeighbors
@@ -21,7 +19,6 @@ class MachinePreview(object):
         self.show_neighbors = True
         self.appearance = None
         self.drag = PreviewDrag(control, api, screen_size, self.rotate, self.pick)
-        self.frame_count = 0
         self.close()
 
     def close(self):
@@ -32,13 +29,6 @@ class MachinePreview(object):
                 self.neighbors = None
         self.drag.leave()
         self.machine.hide()
-        if self.frame_count:
-            print("[EnderIO][IOPreview] drag frames={} submit_ms_avg={:.1f} max={:.1f} "
-                  "consecutive_frame_ms_max={:.1f}".format(self.frame_count, 1000 * self.submit_time / self.frame_count,
-                                                          1000 * self.max_submit, 1000 * self.max_interval))
-        self.frame_count = 0
-        self.submit_time = self.max_submit = self.max_interval = 0.0
-        self.last_drag_frame = None
         self.pose_dirty = False
         self.ready = False
         self.attempts_left = 0
@@ -54,11 +44,6 @@ class MachinePreview(object):
         self.refresh_neighbors()
         self.attempts_left = self.MAX_ATTEMPTS
         self.draw_machine()
-        print("[EnderIO][IOPreview] open pos={} model={} pitch={:.1f} yaw={:.1f} "
-              "machine_submit={} show_neighbors={} terrain={} terrain_submit={} conduits={} conduit_submit={}".format(
-                  position, self.appearance["entity_identifier"], self.camera.pitch, self.camera.yaw, self.ready,
-                  self.show_neighbors, len(self.neighbors.terrain_source), self.neighbors.terrain.visible,
-                  len(self.neighbors.conduit_source), self.neighbors.conduits.visible))
 
     def refresh_neighbors(self):
         if self.show_neighbors:
@@ -84,20 +69,10 @@ class MachinePreview(object):
             return
         self.drag.poll()
         if self.pose_dirty:
-            start = time.time()
-            if self.last_drag_frame is not None:
-                self.max_interval = max(self.max_interval, start - self.last_drag_frame)
-            self.last_drag_frame = start
             self.pose_dirty = False
             self.draw_machine()
             if self.show_neighbors:
                 self.neighbors.draw(self.camera)
-            elapsed = time.time() - start
-            self.frame_count += 1
-            self.submit_time += elapsed
-            self.max_submit = max(self.max_submit, elapsed)
-        else:
-            self.last_drag_frame = None
 
     def set_appearance(self, appearance):
         if self.appearance != appearance:

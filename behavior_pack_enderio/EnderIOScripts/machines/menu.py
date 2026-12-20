@@ -14,13 +14,12 @@ class MachineMenus(object):
         self.server = server
         self.sessions = {}
         self.serial = 0
-        self.clock = 0
 
     def open(self, machine, player, dimension, position):
         if machine.data_at(dimension, position) is None or not self.can_use(player, dimension, position):
             return
         self.serial += 1
-        session = _Session(self.serial, machine, dimension, position, self.clock + 100)
+        session = _Session(self.serial, machine, dimension, position, self.server.machine_clock + 100)
         self.sessions[player] = session
         opening_state = getattr(machine, "opening_state", None)
         self.send_state(player, session, opening_state() if opening_state else {"open": True})
@@ -44,7 +43,7 @@ class MachineMenus(object):
             return
         data = session.machine.data_at(session.dimension, session.position)
         if (data is None or not self.can_use(player, session.dimension, session.position)
-                or (session.deadline and self.clock >= session.deadline)):
+                or (session.deadline and self.server.machine_clock >= session.deadline)):
             self.close(player)
             return
         if session.deadline:
@@ -74,7 +73,7 @@ class MachineMenus(object):
         for player, session in list(self.sessions.items()):
             if (session.machine, session.dimension, session.position) != (machine, dimension, position):
                 continue
-            if not self.can_use(player, dimension, position) or (session.deadline and self.clock >= session.deadline):
+            if not self.can_use(player, dimension, position) or (session.deadline and self.server.machine_clock >= session.deadline):
                 self.close(player)
                 continue
             if not session.deadline:
@@ -82,12 +81,9 @@ class MachineMenus(object):
                     state = snapshot()
                 self.send_state(player, session, state)
 
-    def update(self):
-        self.clock += 1
-        if self.clock % 20:
-            return
+    def check_sessions(self):
         for player, session in list(self.sessions.items()):
-            if ((session.deadline and self.clock >= session.deadline)
+            if ((session.deadline and self.server.machine_clock >= session.deadline)
                     or session.machine.data_at(session.dimension, session.position) is None):
                 self.close(player)
 

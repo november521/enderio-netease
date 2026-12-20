@@ -47,7 +47,6 @@ class PortViews(object):
         self.chunks = defaultdict(dict)
         self.watchers = defaultdict(set)
         self.subscriptions = defaultdict(set)
-        self.reported_port = False
 
     def publish(self, dimension, position, mask, insert_colors=0, extract_colors=0, arms=0,
                 energy_ports=0, energy_arms=0, tier=0, has_item=0, *extra):
@@ -60,9 +59,6 @@ class PortViews(object):
             return
         if mask or arms or tier or extra:
             self.chunks[chunk][position] = appearance
-            if mask and not self.reported_port:
-                self.reported_port = True
-                print("[EnderIO] item port found: {} {} mask={}".format(chunk, position, mask))
         else:
             del self.chunks[chunk][position]
             if not self.chunks[chunk]:

@@ -1,5 +1,5 @@
 from EnderIOScripts import redstone_control
-from EnderIOScripts.alloy import BLOCK, CAPACITOR_SLOT, COLLECTION, EFFECT, INPUT_SLOTS, OUTPUT_SLOT, SCREEN
+from EnderIOScripts.alloy import BLOCK, CAPACITOR_SLOT, EFFECT, INPUT_SLOTS, OUTPUT_SLOT, SCREEN
 from EnderIOScripts.alloy.inventory import SmelterInventory
 from EnderIOScripts.alloy.machine import ACTIVE_KEY, CAPACITY, DATA_KEY, ENERGY_KEY, MODES, advance, read_state, snapshot
 from EnderIOScripts.alloy.native_recipes import NativeRecipes
@@ -23,30 +23,17 @@ def save_state(data, state):
 
 class AlloySmelter(ProcessingMachine):
     quick_slots = (CAPACITOR_SLOT,) + INPUT_SLOTS
+    inventory_type = SmelterInventory
     returns_key = RETURNS_KEY
     block = BLOCK
-    collection = COLLECTION
     screen = SCREEN
     effect = EFFECT
     particle_height = (10.0 / 16, 13.0 / 16)
     io_config = IOConfig(DATA_KEY)
 
-    def register(self):
-        factory = self.server.factory
-        self.items = factory.CreateItem(self.server.level_id)
-        self.block_states = factory.CreateBlockState(self.server.level_id)
-        recipe_factory = getattr(factory, "CreateRecipe", None)
+    def load_recipes(self):
+        recipe_factory = getattr(self.server.factory, "CreateRecipe", None)
         self.native_recipes = NativeRecipes(recipe_factory(self.server.level_id) if recipe_factory else None, self.items)
-        self.server.iml.register_block(BLOCK, self.energy_port)
-        self.server.iml.register_block_capability(BLOCK, "item", self.item_port)
-
-    def update(self):
-        super(AlloySmelter, self).update()
-        if self.items is not None and self.clock % 200 == 0:
-            self.native_recipes.refresh()
-
-    def inventory(self, dimension, position):
-        return SmelterInventory(self.items, dimension, position)
 
     def find(self, inputs, mode):
         return find_recipe(inputs, mode, self.native_recipes.tags_for, self.native_recipes.furnace)
@@ -54,7 +41,7 @@ class AlloySmelter(ProcessingMachine):
     def accepts(self, inputs, slot, stack, mode):
         return can_accept(inputs, slot, stack, mode, self.native_recipes.tags_for, self.native_recipes.furnace)
 
-    def can_insert(self, data, inventory, slot, stack):
+    def can_insert(self, data, inventory, slot, stack, adding=False):
         if slot == CAPACITOR_SLOT:
             return capacitor_level(stack) > 0 and not inventory.read(slot)
         return slot in INPUT_SLOTS and self.accepts(inventory.inputs(), slot, stack, read_state(data)["mode"])
@@ -79,17 +66,6 @@ class AlloySmelter(ProcessingMachine):
     def port(self, inventory, mode, face_mode):
         return ProcessingPort(inventory, face_mode, INPUT_SLOTS, (OUTPUT_SLOT,),
                               lambda slot, stack: self.accepts(inventory.inputs(), slot, stack, mode))
-
-    def on_put(self, args):
-        location = self.container_location(args)
-        stack = args.get("itemDict")
-        if location is None or not (stack or {}).get("count") or item_name(stack) == "minecraft:air":
-            return
-        inventory = self.inventory(*location)
-        slot = args.get("collectionIndex")
-        data = self.data_at(*location)
-        if data is None or not self.can_insert(data, inventory, slot, stack):
-            args["cancel"] = True
 
     @staticmethod
     def on_menu_action(data, option, value):
@@ -131,7 +107,7 @@ class AlloySmelter(ProcessingMachine):
         level = capacitor_level(inventory.read(CAPACITOR_SLOT))
         signal = redstone_control.is_signal_sensitive(state["redstone"]) and self.server.has_redstone_signal(dim, pos)
         enabled = redstone_control.is_active(state["redstone"], signal)
-        phase = (self.clock + sum(pos)) % 20
+        phase = (self.server.machine_clock + sum(pos)) % 20
         if enabled and not phase:
             transfer(self, dim, pos, state["faces"], inventory,
                      lambda mode: self.port(inventory, state["mode"], mode), INPUT_SLOTS, (OUTPUT_SLOT,))
