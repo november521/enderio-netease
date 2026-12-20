@@ -7,7 +7,7 @@ import sys
 import unittest
 
 from client_fixture import client_modules, make_client_screen
-from pack_paths import BEHAVIOR, RESOURCES, ROOT, creative_panel
+from pack_paths import BEHAVIOR, RESOURCES
 from server_fixture import Engine
 
 with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
@@ -508,26 +508,11 @@ class SoulVialTests(unittest.TestCase):
         self.capture()
         self.assertEqual(book.find(self.slots[3], item("enderio:soularium_grinding_ball")), "enderio:soulbinding/animal_token")
 
-    def test_vial_registration_creative_order_and_icons(self):
-        order = json.loads((ROOT/"docs/java-creative-order.json").read_bytes())
-        self.assertEqual([n for n in order if "soul_vial" in n], [VIAL])
-        ids = []
+    def test_vial_registration_and_icons(self):
         for root, folder in ((BEHAVIOR, "netease_items_beh"), (RESOURCES, "netease_items_res")):
             names = [json.loads(file.read_bytes())["minecraft:item"]["description"]["identifier"]
                      for file in (root/folder).glob("*.json")]
             self.assertCountEqual([n for n in names if "soul_vial" in n], [VIAL] + list(TEMPLATE_AUX))
-        for folder, kind in (("netease_items_beh", "item"), ("netease_blocks", "block")):
-            for path in (BEHAVIOR/folder).glob("*.json"):
-                desc = json.loads(path.read_bytes())["minecraft:"+kind]["description"]
-                if desc.get("category") == "enderio":
-                    ids.append(desc["identifier"])
-        ids = sorted(set(ids) - set(TEMPLATE_AUX))
-        self.assertCountEqual(order, ids)
-        panels = json.loads((RESOURCES/"ui/enderio_creative.json").read_bytes())
-        for mode in ("classic", "pocket"):
-            slots = creative_panel(panels, mode)["controls"]
-            from_indices = [next(iter(s.values()))["collection_index"] for s in slots]
-            self.assertEqual(from_indices, list(range(len(order) + 1 + len(TEMPLATE_AUX))))
         behavior = json.loads((BEHAVIOR/"netease_items_beh/soul_vial.json").read_bytes())["minecraft:item"]
         self.assertTrue(behavior["components"]["minecraft:stacked_by_data"])
         self.assertTrue(behavior["components"]["netease:liquid_clipped"])

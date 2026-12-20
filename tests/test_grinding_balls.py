@@ -3,7 +3,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from pack_paths import BEHAVIOR, RESOURCES, creative_panel
+from pack_paths import BEHAVIOR, RESOURCES
 
 with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
     from EnderIOScripts.sag_mill import grinding_balls as balls
@@ -40,6 +40,7 @@ class GrindingBallTests(unittest.TestCase):
                     "OutputMultiplier": output, "BonusMultiplier": bonus, "PowerUse": power, "Durability": durability})
                 item = read_json(BEHAVIOR / "netease_items_beh" / (name + ".json"))["minecraft:item"]
                 self.assertEqual(item["description"]["identifier"], identifier)
+                self.assertEqual(item["description"]["category"], "enderio")
                 components = item["components"]
                 self.assertEqual(components["minecraft:max_stack_size"], 64)
                 self.assertNotIn("minecraft:max_damage", components)
@@ -71,25 +72,6 @@ class GrindingBallTests(unittest.TestCase):
                     frame = alpha.crop((0, top, 16, top + 16))
                     self.assertEqual(sorted(frame.getcolors()), [(112, 255), (144, 0)])
                     self.assertEqual(frame.getbbox(), (2, 2, 14, 14))
-
-    def test_native_creative_slots_follow_java_after_the_last_nugget(self):
-        visible = []
-        for folder, kind in (("netease_items_beh", "item"), ("netease_blocks", "block")):
-            for path in (BEHAVIOR / folder).glob("*.json"):
-                desc = read_json(path)["minecraft:" + kind]["description"]
-                if desc.get("category") == "enderio":
-                    visible.append(desc["identifier"])
-        group, = read_json(BEHAVIOR / "netease_group/soul_vials.json")["groups"]
-        visible = sorted(set(visible) - set(group["list"]))
-        expected = ["enderio:" + row[0] + "_grinding_ball" for row in ALLOYS]
-        layout = read_json(RESOURCES / "ui/enderio_creative.json")
-        for mode in ("classic", "pocket"):
-            panel = creative_panel(layout, mode)
-            cells = [next(iter(row.values())) for row in panel["controls"][:len(visible)]]
-            cells.sort(key=lambda row: tuple(reversed(row["offset"])))
-            ids = [visible[row["collection_index"]] for row in cells]
-            start = ids.index("enderio:end_steel_nugget") + 1
-            self.assertEqual(ids[start:start + 9], expected + ["enderio:silicon"])
 
     def test_claim_only_on_eligible_output_and_apply_wear_only_to_the_active_ball(self):
         spare = {"newItemName": "enderio:vibrant_alloy_grinding_ball", "count": 2, "extraId": "reserve"}

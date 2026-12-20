@@ -5,7 +5,6 @@ from EnderIOScripts.alloy import BLOCK as ALLOY_BLOCK, EFFECT as ALLOY_EFFECT
 from EnderIOScripts.alloy.client import AlloyView
 from EnderIOScripts.tools.soul_vial import RESULT_EVENT
 from EnderIOScripts.tools.soul_vial.client import filter_release, liquid_release, request_capture, show_result
-from EnderIOScripts.creative_layout import CreativeLayout
 from EnderIOScripts.item_stack import include_item_data
 from EnderIOScripts.conduits import PORT_SCREEN
 from EnderIOScripts.conduits.client.display import PortDisplay
@@ -40,7 +39,6 @@ class EnderIOClient(ClientSystem):
         self.vial_touch_active = False
         include_item_data(clientApi.GetEngineCompFactory().CreateItem(clientApi.GetLevelId()),
                           ("PlayerTryPutCustomContainerItemClientEvent", "PlayerTryAddCustomContainerItemClientEvent"))
-        self.creative_layout = CreativeLayout()
         self.port_state = None
         self.port_pushed = False
         self.port_closing = False
@@ -170,14 +168,12 @@ class EnderIOClient(ClientSystem):
 
     def on_screen_pushed(self, args):
         self.on_touch_end(args)
-        self.creative_layout.screen_changed(args, True)
         for view in self.machine_views.values():
             view.on_push(args)
         if self.is_port_screen(args):
             self.port_pushed = True
 
     def on_screen_popped(self, args):
-        self.creative_layout.screen_changed(args, False)
         for view in self.machine_views.values():
             view.on_pop(args)
         if not self.is_port_screen(args):
@@ -208,8 +204,6 @@ class EnderIOClient(ClientSystem):
             view.on_state(args)
 
     def on_tick(self):
-        if self.creative_layout.open:
-            self.creative_layout.update(clientApi.GetTopUINode(), NATIVE_ROOT)
         self.display.on_tick()
         self.machine_models.tick()
         self.update_port()
