@@ -102,23 +102,29 @@ class FluidNetwork(object):
         return sorted(destinations, key=lambda entry: entry[0])
 
     def transfer(self, dimension, origin, source, routes, budget):
-        for _, endpoint, path_rate in routes:
-            target = self.server.fluid_port(dimension, endpoint.position, endpoint.face)
-            if target is None:
+        # FluidConduitTicker iterates tanks first. All tanks drawing on the
+        # same path share one allowance for the entire transfer cycle.
+        remaining = [rate for _, _, rate in routes]
+        for index in range(source.get_tanks()):
+            stack = source.get_fluid_in_tank(index)
+            if not stack.amount:
                 continue
-            path_budget = min(budget, path_rate)
-            for index in range(source.get_tanks()):
-                stack = source.get_fluid_in_tank(index)
-                if not stack.amount:
+            available = min(stack.amount, budget)
+            for path, (_, endpoint, _) in enumerate(routes):
+                if not remaining[path]:
                     continue
-                request = stack.copy_with_amount(min(stack.amount, path_budget))
+                target = self.server.fluid_port(dimension, endpoint.position, endpoint.face)
+                if target is None:
+                    continue
+                request = stack.copy_with_amount(min(available, remaining[path]))
                 result = self.server.iml.try_fluid_transfer(source, target, request)
                 if result.remainder.amount:
                     self.returns.stash(dimension, origin, endpoint, result.remainder)
                     return
                 budget -= result.moved.amount
-                path_budget -= result.moved.amount
+                remaining[path] -= result.moved.amount
+                available -= result.moved.amount
                 if not budget:
                     return
-                if not path_budget:
+                if not available:
                     break

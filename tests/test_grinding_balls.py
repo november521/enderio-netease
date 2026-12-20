@@ -3,7 +3,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from pack_paths import BEHAVIOR, RESOURCES
+from pack_paths import BEHAVIOR, RESOURCES, creative_panel
 
 with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
     from EnderIOScripts.sag_mill import grinding_balls as balls
@@ -79,12 +79,15 @@ class GrindingBallTests(unittest.TestCase):
                 desc = read_json(path)["minecraft:" + kind]["description"]
                 if desc.get("category") == "enderio":
                     visible.append(desc["identifier"])
-        visible.sort()
+        group, = read_json(BEHAVIOR / "netease_group/soul_vials.json")["groups"]
+        visible = sorted(set(visible) - set(group["list"]))
         expected = ["enderio:" + row[0] + "_grinding_ball" for row in ALLOYS]
         layout = read_json(RESOURCES / "ui/enderio_creative.json")
         for mode in ("classic", "pocket"):
-            panel = next(row["enderio_ordered_slots"] for row in layout[mode]["controls"] if "enderio_ordered_slots" in row)
-            ids = [visible[next(iter(row.values()))["collection_index"]] for row in panel["controls"]]
+            panel = creative_panel(layout, mode)
+            cells = [next(iter(row.values())) for row in panel["controls"][:len(visible)]]
+            cells.sort(key=lambda row: tuple(reversed(row["offset"])))
+            ids = [visible[row["collection_index"]] for row in cells]
             start = ids.index("enderio:end_steel_nugget") + 1
             self.assertEqual(ids[start:start + 9], expected + ["enderio:silicon"])
 

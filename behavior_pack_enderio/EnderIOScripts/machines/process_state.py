@@ -1,6 +1,21 @@
 import json
 
 from EnderIOScripts import redstone_control
+from EnderIOScripts.item_stack import native_json
+
+
+def encode_record(record):
+    # Trades and other native components may exceed one NBT string.
+    value = json.dumps(record, separators=(",", ":"))
+    if len(value) <= 32000:
+        return value
+    return {str(i // 32000): value[i:i + 32000] for i in range(0, len(value), 32000)}
+
+
+def decode_record(value):
+    if isinstance(value, dict):
+        value = "".join(value[str(i)] for i in range(len(value)))
+    return native_json(value)
 
 
 class ProcessState(object):
@@ -16,21 +31,14 @@ class ProcessState(object):
         state.setdefault("energy", 0)
         for key in self.json_fields:
             if key in state:
-                value = state[key]
-                if isinstance(value, dict):
-                    value = "".join(value[str(i)] for i in range(len(value)))
-                state[key] = json.loads(value)
+                state[key] = decode_record(state[key])
         return state
 
     def save(self, data, state):
         stored = dict(state)
         for key in self.json_fields:
             if key in stored:
-                value = json.dumps(stored[key], separators=(",", ":"))
-                # Bound spawners can include a villager's entire trade list. NBT strings have a byte limit.
-                if len(value) > 32000:
-                    value = {str(i // 32000): value[i:i + 32000] for i in range(0, len(value), 32000)}
-                stored[key] = value
+                stored[key] = encode_record(stored[key])
         data[self.key] = stored
         return data[self.key] == stored
 

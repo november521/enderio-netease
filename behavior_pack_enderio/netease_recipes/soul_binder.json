@@ -18,7 +18,8 @@
         "tag": "c:ingots/soularium"
       },
       "V": {
-        "item": "enderio:soul_vial"
+        "item": "enderio:soul_vial",
+        "data": 0
       },
       "Z": {
         "item": "enderio:z_logic_controller"

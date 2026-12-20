@@ -3,22 +3,30 @@ import random
 import mod.server.extraServerApi as serverApi
 
 from EnderIOScripts.block_faces import FACES, OFFSETS
+from EnderIOScripts.item_stack import stack_count
+from EnderIOScripts.machines import COLLECTION
 
 
 class NativeMachine(object):
     """Resolve native block inventories and open authenticated machine menus."""
+    collection = COLLECTION
     particle_spread = 0.3
     quick_slots = ()
-
-    def can_insert(self, data, inventory, slot, stack):
-        return self.accepts(slot, stack)
 
     def __init__(self, server):
         self.server = server
         self.items = None
         self.block_states = None
-        self.clock = 0
-        self.audience = []
+
+    def register(self):
+        self.items = self.server.factory.CreateItem(self.server.level_id)
+        self.block_states = self.server.factory.CreateBlockState(self.server.level_id)
+        self.load_recipes()
+        self.server.iml.register_block(self.block, self.energy_port)
+        self.server.iml.register_block_capability(self.block, "item", self.item_port)
+
+    def load_recipes(self):
+        """Machines with recipes load them before exposing their ports."""
 
     def data_at(self, dimension, position):
         if self.server.block_at(dimension, position) == self.block:
@@ -36,27 +44,21 @@ class NativeMachine(object):
             return
         self.server.machine_menus.open(self, player, dimension, position)
 
-    def container_location(self, args):
-        if self.items is None or args.get("collectionType") != self.collection:
-            return None
-        player = args.get("playerId")
-        position = (args.get("x"), args.get("y"), args.get("z"))
-        if player is None or None in position:
-            return None
-        dimension = self.server.factory.CreateDimension(player).GetPlayerDimensionId()
-        if self.server.block_at(dimension, position) == self.block:
-            return dimension, position
-        return None
+    def inventory(self, dimension, position):
+        return self.inventory_type(self.items, dimension, position)
 
-    def update(self):
-        self.clock += 1
-        if self.clock % 20 == 0 and self.items is not None:
-            factory = self.server.factory
-            self.audience = [(player, factory.CreateDimension(player).GetPlayerDimensionId(),
-                              factory.CreatePos(player).GetFootPos()) for player in serverApi.GetPlayerList()]
+    def can_insert(self, data, inventory, slot, stack, adding=False):
+        if slot in inventory.single_slots and (stack_count(stack) != 1 or inventory.read(slot)):
+            return False
+        return self.accepts(slot, stack)
 
     def emit(self, dimension, position, states):
-        audience = [player for player, dim, feet in self.audience if dim == dimension and feet
+        # One shared sample per second, taken only when a machine needs it.
+        if self.server.machine_audience is None:
+            factory = self.server.factory
+            self.server.machine_audience = [(player, factory.CreateDimension(player).GetPlayerDimensionId(),
+                                             factory.CreatePos(player).GetFootPos()) for player in serverApi.GetPlayerList()]
+        audience = [player for player, dim, feet in self.server.machine_audience if dim == dimension and feet
                     and sum((value - block - 0.5) ** 2 for value, block in zip(feet, position)) < 256]
         if not audience:
             return

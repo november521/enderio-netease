@@ -1,5 +1,17 @@
 """Wrap the Java-ordered native creative slots to the scroll area's measured width."""
 
+from EnderIOScripts.creative_order import GROUP_SIZE, ORDER, SORTED_HEAD
+from EnderIOScripts.tools.soul_vial.templates import TEMPLATE_AUX
+
+
+def slot_order(count, head):
+    # Sort only the ungrouped items. Keep the group button and its members
+    # consecutive, with their native collection indices and input handlers.
+    indices = list(range(count))
+    group = indices[head:head + count - len(ORDER)]
+    del indices[head:head + len(group)]
+    return [indices[i] for i in ORDER] + group
+
 
 class CreativeLayout(object):
     def __init__(self):
@@ -7,7 +19,6 @@ class CreativeLayout(object):
         self.path = None
         self.geometry = None
         self.retry = 0
-        self.reported_grid = False
 
     def screen_changed(self, event, pushed):
         names = [(event.get(key) or "").split(".")[-1] for key in ("screenName", "screenDef")]
@@ -16,23 +27,29 @@ class CreativeLayout(object):
             self.open = pushed
             self.path = self.geometry = None
             self.retry = 0
-            self.reported_grid = False
 
     def find(self, node, root):
         paths = [root if node.GetBaseUIControl(root) else ""]
-        recipe_grid = None
         while paths:
             path = paths.pop()
             children = node.GetChildrenName(path or "/") or []
             if "enderio_ordered_slots" in children:
                 return path + "/enderio_ordered_slots"
-            if "grid" in children and path.endswith("/scrolling_content") and "recipe_book" in path.split("/"):
-                recipe_grid = path
             # Native grids contain many nested item renderers and never contain the scroll content.
             paths.extend(path + "/" + child for child in children if child not in ("grid", "native"))
-        if recipe_grid and not self.reported_grid:
-            print("[EnderIO][CreativeTab] native recipe grid present; ordered panel missing: " + recipe_grid)
-            self.reported_grid = True
+
+    def group_start(self, node):
+        # NetEase can insert a group at its sorted icon or append it.
+        # Inspect native renderers only when the layout changes.
+        for index in (0, SORTED_HEAD):
+            path = self.path + "/cell_%d/item_cell/item/common.item_renderer" % index
+            renderer = node.GetBaseUIControl(path)
+            if not renderer:
+                continue
+            control = renderer.asItemRenderer()
+            if control and (control.GetUiItem() or {}).get("itemName") in TEMPLATE_AUX:
+                return index
+        return len(ORDER)
 
     def update(self, node, root):
         if node is None:
@@ -49,6 +66,9 @@ class CreativeLayout(object):
         if not panel:
             self.path = self.geometry = None
             return
+        if not panel.GetVisible():
+            self.geometry = None
+            return
         width = panel.GetSize()[0]
         first = node.GetBaseUIControl(self.path + "/cell_0")
         if not first or width <= 0:
@@ -57,19 +77,18 @@ class CreativeLayout(object):
         if cell <= 0 or height <= 0:
             return
         columns = max(1, int(width // cell))
-        key = columns, cell, height
+        last = node.GetBaseUIControl(self.path + "/cell_%d" % (len(ORDER) + 1))
+        if not last:
+            return
+        count = len(ORDER) + 1 + (GROUP_SIZE if last.GetVisible() else 0)
+        key = columns, cell, height, count
         if key == self.geometry:
             return
-        count = len(node.GetChildrenName(self.path))
-        if not count:
-            return
-        for index in range(count):
-            slot = node.GetBaseUIControl(self.path + "/cell_" + str(index))
+        for index, native in enumerate(slot_order(count, self.group_start(node))):
+            slot = node.GetBaseUIControl(self.path + "/cell_" + str(native))
             if not slot:
                 return
             row, column = divmod(index, columns)
             slot.SetPosition((column * cell, row * height))
         panel.SetFullSize("y", {"absoluteValue": ((count + columns - 1) // columns) * height})
-        if self.geometry is None:
-            print("[EnderIO][CreativeTab] ordered panel found: slots={} columns={}".format(count, columns))
         self.geometry = key

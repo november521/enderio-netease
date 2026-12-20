@@ -36,14 +36,37 @@ class NativeInventory(object):
             return 1 if stack_count(stack) and not current else 0
         return min(stack_count(stack), self.space(stack, current))
 
+    def commit_insert(self, slot, stack, current, amount):
+        """Return the count actually stored, including native short writes."""
+        before = stack_count(current)
+        self.write(slot, dict(current or stack, count=before + amount))
+        stored = self.read(slot)
+        if item_name(stored) != item_name(stack):
+            return 0
+        moved = max(0, stack_count(stored) - before)
+        if moved and stack_identity(stored) != stack_identity(stack):
+            # An accepted container write can drop NBT or change aux. Undo
+            # the broken stack before refunding it to the source.
+            self.write(slot, current)
+            actual = self.read(slot)
+            moved = max(0, stack_count(actual) - before) if item_name(actual) == item_name(stack) else 0
+        return min(moved, amount)
+
     def insert(self, slot, stack, simulate=False):
         current = self.read(slot)
         count = self.insertion_count(slot, stack, current)
         if count <= 0:
             return stack
-        if not simulate and not self.write(slot, dict(current or stack, count=stack_count(current) + count)):
-            return stack
+        if not simulate:
+            count = self.commit_insert(slot, stack, current, count)
         return dict(stack, count=stack["count"] - count) if count < stack["count"] else None
+
+    def commit_extract(self, slot, current, count):
+        self.write(slot, dict(current, count=current["count"] - count))
+        rest = self.read(slot)
+        if rest and stack_identity(rest) != stack_identity(current):
+            return 0
+        return min(count, max(0, current["count"] - stack_count(rest)))
 
     def apply_step(self, step):
         """An acknowledged slot write survives a rejected cursor save and can be replayed."""
@@ -57,16 +80,26 @@ class NativeInventory(object):
             return True
         if count != step["before"]:
             return False
+        if "source" in step and stack_identity(current) != stack_identity(step["source"]):
+            return False
         base = current or {"newItemName": step["name"], "newAuxValue": step["aux"]}
         if not self.write(slot, dict(base, count=step["after"])):
             return False
         return stack_count(self.read(slot)) == step["after"]
 
 
+def _text_bytes(value):
+    # ModSDK may return a UTF-8 str for a unicode display name we wrote.
+    return value.encode("utf-8") if isinstance(value, type(u"")) else value or b""
+
+
 def stack_identity(stack):
+    # Native enchantments are tuples. A persisted delivery reads back lists.
     return (item_name(stack), stack.get("newAuxValue", stack.get("auxValue", 0)),
             stack.get("userData") or {}, stack.get("extraId") or "",
-            stack.get("customTips") or "", stack.get("enchantData") or [])
+            _text_bytes(stack.get("customTips")), tuple(map(tuple, stack.get("enchantData") or ())),
+            tuple(map(tuple, stack.get("modEnchantData") or ())), stack.get("durability") or 0,
+            _text_bytes(stack.get("customName")))
 
 
 class ProcessingPort(object):
@@ -104,6 +137,6 @@ class ProcessingPort(object):
             return None
         current = self.inventory.read(slot)
         count = min(count, stack_count(current))
-        if not count or (not simulate and not self.inventory.write(slot, dict(current, count=current["count"] - count))):
-            return None
-        return dict(current, count=count)
+        if count and not simulate:
+            count = self.inventory.commit_extract(slot, current, count)
+        return dict(current, count=count) if count else None

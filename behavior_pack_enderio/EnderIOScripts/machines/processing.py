@@ -1,6 +1,5 @@
-import json
-
 from EnderIOScripts.machines.native import NativeMachine
+from EnderIOScripts.machines.process_state import decode_record, encode_record
 
 
 def read_returns(data, key):
@@ -8,12 +7,12 @@ def read_returns(data, key):
     if not value:
         return []
     # The old queue stored [slot, stack] pairs directly in the block entity.
-    return value if isinstance(value, list) else json.loads(value)
+    return value if isinstance(value, list) else decode_record(value)
 
 
 def write_returns(data, key, pending):
     # Arbitrary native item metadata can itself contain mixed lists or None.
-    encoded = json.dumps(pending, separators=(",", ":"))
+    encoded = encode_record(pending)
     data[key] = encoded
     return data[key] == encoded
 

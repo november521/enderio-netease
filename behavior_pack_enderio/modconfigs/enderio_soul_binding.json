@@ -304,390 +304,395 @@
     ]
   },
   "vials": {
-    "enderio:soul_vial_allay": {
+    "2": {
       "entity": "minecraft:allay",
       "category": "creature",
       "name": "悦灵"
     },
-    "enderio:soul_vial_armadillo": {
+    "3": {
       "entity": "minecraft:armadillo",
       "category": "creature",
       "name": "犰狳"
     },
-    "enderio:soul_vial_armor_stand": {
+    "4": {
       "entity": "minecraft:armor_stand",
       "category": "misc",
       "name": "盔甲架"
     },
-    "enderio:soul_vial_axolotl": {
+    "5": {
       "entity": "minecraft:axolotl",
       "category": "misc",
       "name": "美西螈"
     },
-    "enderio:soul_vial_bat": {
+    "6": {
       "entity": "minecraft:bat",
       "category": "misc",
       "name": "蝙蝠"
     },
-    "enderio:soul_vial_bee": {
+    "7": {
       "entity": "minecraft:bee",
       "category": "creature",
       "name": "蜜蜂"
     },
-    "enderio:soul_vial_blaze": {
+    "8": {
       "entity": "minecraft:blaze",
       "category": "monster",
       "name": "烈焰人"
     },
-    "enderio:soul_vial_bogged": {
+    "9": {
       "entity": "minecraft:bogged",
       "category": "monster",
       "name": "沼骸"
     },
-    "enderio:soul_vial_breeze": {
+    "10": {
       "entity": "minecraft:breeze",
       "category": "monster",
       "name": "旋风人"
     },
-    "enderio:soul_vial_camel": {
+    "11": {
       "entity": "minecraft:camel",
       "category": "creature",
       "name": "骆驼"
     },
-    "enderio:soul_vial_cat": {
+    "12": {
       "entity": "minecraft:cat",
       "category": "creature",
       "name": "猫"
     },
-    "enderio:soul_vial_cave_spider": {
+    "13": {
       "entity": "minecraft:cave_spider",
       "category": "monster",
       "name": "洞穴蜘蛛"
     },
-    "enderio:soul_vial_chicken": {
+    "14": {
       "entity": "minecraft:chicken",
       "category": "creature",
       "name": "鸡"
     },
-    "enderio:soul_vial_cod": {
+    "15": {
       "entity": "minecraft:cod",
       "category": "misc",
       "name": "鳕鱼"
     },
-    "enderio:soul_vial_cow": {
+    "16": {
       "entity": "minecraft:cow",
       "category": "creature",
       "name": "奶牛"
     },
-    "enderio:soul_vial_creeper": {
+    "17": {
       "entity": "minecraft:creeper",
       "category": "monster",
       "name": "苦力怕"
     },
-    "enderio:soul_vial_dolphin": {
+    "18": {
       "entity": "minecraft:dolphin",
       "category": "misc",
       "name": "海豚"
     },
-    "enderio:soul_vial_donkey": {
+    "19": {
       "entity": "minecraft:donkey",
       "category": "creature",
       "name": "驴"
     },
-    "enderio:soul_vial_drowned": {
+    "20": {
       "entity": "minecraft:drowned",
       "category": "monster",
       "name": "溺尸"
     },
-    "enderio:soul_vial_elder_guardian": {
+    "21": {
       "entity": "minecraft:elder_guardian",
       "category": "monster",
       "name": "远古守卫者"
     },
-    "enderio:soul_vial_enderman": {
+    "22": {
       "entity": "minecraft:enderman",
       "category": "monster",
       "name": "末影人"
     },
-    "enderio:soul_vial_endermite": {
+    "23": {
       "entity": "minecraft:endermite",
       "category": "monster",
       "name": "末影螨"
     },
-    "enderio:soul_vial_evoker": {
+    "24": {
       "entity": "minecraft:evoker",
       "category": "monster",
       "name": "唤魔者"
     },
-    "enderio:soul_vial_fox": {
+    "25": {
       "entity": "minecraft:fox",
       "category": "creature",
       "name": "狐狸"
     },
-    "enderio:soul_vial_frog": {
+    "26": {
       "entity": "minecraft:frog",
       "category": "creature",
       "name": "青蛙"
     },
-    "enderio:soul_vial_ghast": {
+    "27": {
       "entity": "minecraft:ghast",
       "category": "monster",
       "name": "恶魂"
     },
-    "enderio:soul_vial_glow_squid": {
+    "28": {
       "entity": "minecraft:glow_squid",
       "category": "misc",
       "name": "发光鱿鱼"
     },
-    "enderio:soul_vial_goat": {
+    "29": {
       "entity": "minecraft:goat",
       "category": "creature",
       "name": "山羊"
     },
-    "enderio:soul_vial_guardian": {
+    "30": {
       "entity": "minecraft:guardian",
       "category": "monster",
       "name": "守卫者"
     },
-    "enderio:soul_vial_hoglin": {
+    "31": {
       "entity": "minecraft:hoglin",
       "category": "monster",
       "name": "疣猪兽"
     },
-    "enderio:soul_vial_horse": {
+    "32": {
       "entity": "minecraft:horse",
       "category": "creature",
       "name": "马"
     },
-    "enderio:soul_vial_husk": {
+    "33": {
       "entity": "minecraft:husk",
       "category": "monster",
       "name": "尸壳"
     },
-    "enderio:soul_vial_iron_golem": {
+    "34": {
       "entity": "minecraft:iron_golem",
       "category": "misc",
       "name": "铁傀儡"
     },
-    "enderio:soul_vial_llama": {
+    "35": {
       "entity": "minecraft:llama",
       "category": "creature",
       "name": "羊驼"
     },
-    "enderio:soul_vial_magma_cube": {
+    "36": {
       "entity": "minecraft:magma_cube",
       "category": "monster",
       "name": "岩浆怪"
     },
-    "enderio:soul_vial_mooshroom": {
+    "37": {
       "entity": "minecraft:mooshroom",
       "category": "creature",
       "name": "哞菇"
     },
-    "enderio:soul_vial_mule": {
+    "38": {
       "entity": "minecraft:mule",
       "category": "creature",
       "name": "骡"
     },
-    "enderio:soul_vial_ocelot": {
+    "39": {
       "entity": "minecraft:ocelot",
       "category": "creature",
       "name": "豹猫"
     },
-    "enderio:soul_vial_panda": {
+    "40": {
       "entity": "minecraft:panda",
       "category": "creature",
       "name": "熊猫"
     },
-    "enderio:soul_vial_parrot": {
+    "41": {
       "entity": "minecraft:parrot",
       "category": "creature",
       "name": "鹦鹉"
     },
-    "enderio:soul_vial_phantom": {
+    "42": {
       "entity": "minecraft:phantom",
       "category": "monster",
       "name": "幻翼"
     },
-    "enderio:soul_vial_pig": {
+    "43": {
       "entity": "minecraft:pig",
       "category": "creature",
       "name": "猪"
     },
-    "enderio:soul_vial_piglin": {
+    "44": {
       "entity": "minecraft:piglin",
       "category": "monster",
       "name": "猪灵"
     },
-    "enderio:soul_vial_piglin_brute": {
+    "45": {
       "entity": "minecraft:piglin_brute",
       "category": "monster",
       "name": "猪灵蛮兵"
     },
-    "enderio:soul_vial_pillager": {
+    "46": {
       "entity": "minecraft:pillager",
       "category": "monster",
       "name": "掠夺者"
     },
-    "enderio:soul_vial_polar_bear": {
+    "47": {
       "entity": "minecraft:polar_bear",
       "category": "creature",
       "name": "北极熊"
     },
-    "enderio:soul_vial_pufferfish": {
+    "48": {
       "entity": "minecraft:pufferfish",
       "category": "misc",
       "name": "河豚"
     },
-    "enderio:soul_vial_rabbit": {
+    "49": {
       "entity": "minecraft:rabbit",
       "category": "creature",
       "name": "兔子"
     },
-    "enderio:soul_vial_ravager": {
+    "50": {
       "entity": "minecraft:ravager",
       "category": "monster",
       "name": "劫掠兽"
     },
-    "enderio:soul_vial_salmon": {
+    "51": {
       "entity": "minecraft:salmon",
       "category": "misc",
       "name": "鲑鱼"
     },
-    "enderio:soul_vial_sheep": {
+    "52": {
       "entity": "minecraft:sheep",
       "category": "creature",
       "name": "绵羊"
     },
-    "enderio:soul_vial_shulker": {
+    "53": {
       "entity": "minecraft:shulker",
       "category": "monster",
       "name": "潜影贝"
     },
-    "enderio:soul_vial_silverfish": {
+    "54": {
       "entity": "minecraft:silverfish",
       "category": "monster",
       "name": "蠹虫"
     },
-    "enderio:soul_vial_skeleton": {
+    "55": {
       "entity": "minecraft:skeleton",
       "category": "monster",
       "name": "骷髅"
     },
-    "enderio:soul_vial_skeleton_horse": {
+    "56": {
       "entity": "minecraft:skeleton_horse",
       "category": "creature",
       "name": "骷髅马"
     },
-    "enderio:soul_vial_slime": {
+    "57": {
       "entity": "minecraft:slime",
       "category": "monster",
       "name": "史莱姆"
     },
-    "enderio:soul_vial_sniffer": {
+    "58": {
       "entity": "minecraft:sniffer",
       "category": "creature",
       "name": "嗅探兽"
     },
-    "enderio:soul_vial_snow_golem": {
+    "59": {
       "entity": "minecraft:snow_golem",
       "category": "misc",
       "name": "雪傀儡"
     },
-    "enderio:soul_vial_spider": {
+    "60": {
       "entity": "minecraft:spider",
       "category": "monster",
       "name": "蜘蛛"
     },
-    "enderio:soul_vial_squid": {
+    "61": {
       "entity": "minecraft:squid",
       "category": "misc",
       "name": "鱿鱼"
     },
-    "enderio:soul_vial_stray": {
+    "62": {
       "entity": "minecraft:stray",
       "category": "monster",
       "name": "流浪者"
     },
-    "enderio:soul_vial_strider": {
+    "63": {
       "entity": "minecraft:strider",
       "category": "creature",
       "name": "炽足兽"
     },
-    "enderio:soul_vial_tadpole": {
+    "64": {
       "entity": "minecraft:tadpole",
       "category": "misc",
       "name": "蝌蚪"
     },
-    "enderio:soul_vial_tropical_fish": {
+    "65": {
       "entity": "minecraft:tropical_fish",
       "category": "misc",
       "name": "热带鱼"
     },
-    "enderio:soul_vial_turtle": {
+    "66": {
       "entity": "minecraft:turtle",
       "category": "creature",
       "name": "海龟"
     },
-    "enderio:soul_vial_vex": {
+    "67": {
       "entity": "minecraft:vex",
       "category": "monster",
       "name": "恼鬼"
     },
-    "enderio:soul_vial_villager": {
+    "68": {
       "entity": "minecraft:villager",
       "category": "misc",
       "name": "村民"
     },
-    "enderio:soul_vial_vindicator": {
+    "69": {
       "entity": "minecraft:vindicator",
       "category": "monster",
       "name": "卫道士"
     },
-    "enderio:soul_vial_wandering_trader": {
+    "70": {
       "entity": "minecraft:wandering_trader",
       "category": "misc",
       "name": "流浪商人"
     },
-    "enderio:soul_vial_witch": {
+    "71": {
       "entity": "minecraft:witch",
       "category": "monster",
       "name": "女巫"
     },
-    "enderio:soul_vial_wither_skeleton": {
+    "72": {
       "entity": "minecraft:wither_skeleton",
       "category": "monster",
       "name": "凋灵骷髅"
     },
-    "enderio:soul_vial_wolf": {
+    "73": {
       "entity": "minecraft:wolf",
       "category": "creature",
       "name": "狼"
     },
-    "enderio:soul_vial_zoglin": {
+    "74": {
       "entity": "minecraft:zoglin",
       "category": "monster",
       "name": "僵尸疣猪兽"
     },
-    "enderio:soul_vial_zombie": {
+    "75": {
       "entity": "minecraft:zombie",
       "category": "monster",
       "name": "僵尸"
     },
-    "enderio:soul_vial_zombie_horse": {
+    "76": {
       "entity": "minecraft:zombie_horse",
       "category": "creature",
       "name": "僵尸马"
     },
-    "enderio:soul_vial_zombie_villager": {
+    "77": {
       "entity": "minecraft:zombie_villager",
       "category": "monster",
       "name": "僵尸村民"
     },
-    "enderio:soul_vial_zombified_piglin": {
+    "78": {
       "entity": "minecraft:zombified_piglin",
       "category": "monster",
       "name": "僵尸猪灵"
+    },
+    "79": {
+      "entity": "minecraft:trader_llama",
+      "category": "creature",
+      "name": "行商羊驼"
     }
   }
 }

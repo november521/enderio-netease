@@ -10,7 +10,7 @@ class Inventory(NativeInventory):
     single_slots = (CAPACITOR_SLOT,)
 
     def consume_fuel(self, stack):
-        return self.write(FUEL_SLOT, dict(stack, count=stack["count"] - 1))
+        return self.commit_extract(FUEL_SLOT, stack, 1) == 1
 
 
 class FuelPort(ProcessingPort):

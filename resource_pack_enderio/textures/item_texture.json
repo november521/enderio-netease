@@ -254,48 +254,6 @@
     "enderio_soul_vial": {
       "textures": "textures/items/soul_vial"
     },
-    "enderio_soul_vial_bee": {
-      "textures": "textures/items/soul_vial_filled"
-    },
-    "enderio_soul_vial_blaze": {
-      "textures": "textures/items/soul_vial_filled"
-    },
-    "enderio_soul_vial_cow": {
-      "textures": "textures/items/soul_vial_filled"
-    },
-    "enderio_soul_vial_creeper": {
-      "textures": "textures/items/soul_vial_filled"
-    },
-    "enderio_soul_vial_enderman": {
-      "textures": "textures/items/soul_vial_filled"
-    },
-    "enderio_soul_vial_husk": {
-      "textures": "textures/items/soul_vial_filled"
-    },
-    "enderio_soul_vial_phantom": {
-      "textures": "textures/items/soul_vial_filled"
-    },
-    "enderio_soul_vial_shulker": {
-      "textures": "textures/items/soul_vial_filled"
-    },
-    "enderio_soul_vial_silverfish": {
-      "textures": "textures/items/soul_vial_filled"
-    },
-    "enderio_soul_vial_sniffer": {
-      "textures": "textures/items/soul_vial_filled"
-    },
-    "enderio_soul_vial_villager": {
-      "textures": "textures/items/soul_vial_filled"
-    },
-    "enderio_soul_vial_witch": {
-      "textures": "textures/items/soul_vial_filled"
-    },
-    "enderio_soul_vial_zombie": {
-      "textures": "textures/items/soul_vial_filled"
-    },
-    "enderio_soul_vial_zombie_villager": {
-      "textures": "textures/items/soul_vial_filled"
-    },
     "enderio_vibrant_photovoltaic_module": {
       "textures": "textures/items/vibrant_top"
     },

@@ -181,7 +181,9 @@ class Engine:
             return SimpleNamespace(GetExtraData=data.get, SetExtraData=write)
 
         api.CreateExtraData = extra_data
+        self.item_data_events = set()
         api.CreateItem = lambda _: SimpleNamespace(
+            GetUserDataInEvent=lambda event: self.item_data_events.add(event) or True,
             GetPlayerUIItem=lambda *args: None,
             GetItemTags=lambda name, aux=0: ["c:ender_pearls"] if name == "minecraft:ender_pearl" else [],
             LookupItemsByItemTag=lambda tag: [])

@@ -42,7 +42,8 @@ class BundleMenuTests(unittest.TestCase):
         reopened = server.messages[-1][2]
         self.assertEqual((reopened["strong_output"], reopened["extract_channel"]), (True, "blue"))
         self.assertEqual(server.conduits.read_part_sides(0, pipe, "fluid")["east"]["extract_channel"], "red")
-        self.assertEqual(server.conduits.read_item_sides(0, pipe)["east"], {"extract_redstone_channel": "cyan"})
+        self.assertEqual(server.conduits.read_item_sides(0, pipe)["east"],
+                         {"extract_redstone_channel": "cyan", "extract_redstone_control": "always_active"})
 
     def test_fluid_port_can_be_reopened_from_the_bundle_after_disabling_both_modes(self):
         engine = Engine()

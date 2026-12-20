@@ -15,15 +15,17 @@ from server_fixture import BlockEntityData, Engine
 with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
     from EnderIOScripts.soul_binder import BLOCK
     from EnderIOScripts.soul_binder.machine import experience_cost, STATE
-    from EnderIOScripts.soul_binder.recipes import CONFIG, EMPTY, SoulBindingRecipes
+    from EnderIOScripts.api.soul import CONFIG
+    from EnderIOScripts.tools.soul_vial import CAPTURED, TEMPLATE_AUX, VIAL
+    from EnderIOScripts.soul_binder.recipes import SoulBindingRecipes
 
 CONFIG_DATA = json.loads((BEHAVIOR / CONFIG).read_bytes())
 IML_PACK = Path(os.environ.get("IML_BEHAVIOR_PACK", ROOT.parent / "Industrial Mod Lib" /
                                "behavior_packs/industrial_mod_lib"))
 
 
-def item(name, count=1, **kwargs):
-    return dict(newItemName=name, newAuxValue=0, count=count, **kwargs)
+def item(name, count=1, aux=0, **kwargs):
+    return dict(newItemName=name, newAuxValue=aux, count=count, **kwargs)
 
 
 class BinderTests(unittest.TestCase):
@@ -36,14 +38,30 @@ class BinderTests(unittest.TestCase):
             with self.subTest(key=key):
                 name = recipe["input"].get("item") or next(n for n, tag in tags.items() if tag == recipe["input"]["tag"])
                 material = item(name)
-                matches = [item(v) for v in book.vials if book.find(item(v), material) == key]
+                matches = [item(VIAL, aux=aux) for aux in book.souls.templates
+                           if book.find(item(VIAL, aux=aux), material) == key]
                 self.assertTrue(matches)
-                self.assertIsNone(book.find(item(EMPTY), material))
+                self.assertIsNone(book.find(item(VIAL), material))
                 self.assertEqual(book.product(recipe, matches[0], material)["newItemName"], recipe["output"]["id"])
-        self.assertIsNone(book.find(item("enderio:soul_vial_cow"), item("enderio:z_logic_controller")))
-        self.assertIsNone(book.find(item("enderio:soul_vial_cow"), item("enderio:farming_station")))
+        self.assertIsNone(book.find(item(VIAL, aux=16), item("enderio:z_logic_controller")))
+        self.assertIsNone(book.find(item(VIAL, aux=16), item("enderio:farming_station")))
         self.assertEqual(experience_cost(4), 800)
         self.assertEqual(experience_cost(14), 5600)
+
+    def test_all_native_vials_match_the_saved_template_in_every_recipe(self):
+        tags = {"minecraft:emerald": "c:gems/emerald", "enderio:vibrant_crystal": "c:gems/vibrant_crystal"}
+        items = SimpleNamespace(GetItemTags=lambda name, aux: [tags[name]] if name in tags else [])
+        book = SoulBindingRecipes(CONFIG_DATA, items)
+        for key, recipe in book.records.items():
+            material = item(recipe["input"].get("item") or next(n for n in tags if tags[n] == recipe["input"]["tag"]))
+            for name, aux in TEMPLATE_AUX.items():
+                with self.subTest(recipe=key, vial=name):
+                    native, saved = item(name), item(VIAL, aux=aux)
+                    self.assertTrue(book.accepts(0, native))
+                    found = book.find(native, material)
+                    self.assertEqual(found, book.find(saved, material))
+                    if found == key:
+                        self.assertEqual(book.product(recipe, native, material), book.product(recipe, saved, material))
 
     def test_soul_binder_classic_widgets_and_hud_regions(self):
         common = json.loads((RESOURCES / "ui/enderio_machine.json").read_bytes())
@@ -85,8 +103,9 @@ class BinderTests(unittest.TestCase):
             view.on_push({"screenDef": view.screen})
             view.update()
             view.items.GetItemTags = lambda *args: []
-            self.assertTrue(view.accepts(0, item("enderio:soul_vial_zombie"), False))
-            self.assertFalse(view.accepts(0, item(EMPTY), False))
+            self.assertTrue(view.accepts(0, item(VIAL, aux=75), False))
+            self.assertFalse(view.accepts(0, item(VIAL, aux=CAPTURED), False))
+            self.assertFalse(view.accepts(0, item(VIAL), False))
             self.assertFalse(view.accepts(2, item("enderio:frank_n_zombie"), False))
             view.on_state(dict(session=7, installed=True, energy=100, capacity=128000, progress=0.2,
                                progress_input="zombie", completed=False, status="active", reasons=["active"],
@@ -137,8 +156,8 @@ class BinderTests(unittest.TestCase):
         items = Items()
         book = SoulBindingRecipes(CONFIG_DATA, items)
         material = item("enderio:powered_spawner", userData={"upgrades": {"__type__": 3, "__value__": 17}})
-        vial = item("enderio:soul_vial_enderman")
-        items.slots = [vial, material, item(EMPTY, 3), None, item("enderio:basic_capacitor")]
+        vial = item(VIAL, aux=22)
+        items.slots = [vial, material, item(VIAL, 3), None, item("enderio:basic_capacitor")]
         recipe = book.records[book.find(vial, material)]
         inv = BinderInventory(items, 0, (0, 64, 0))
         output = book.product(recipe, vial, material)
@@ -146,9 +165,41 @@ class BinderTests(unittest.TestCase):
         for step in journal["steps"]:
             self.assertTrue(inv.apply_step(step))
             self.assertTrue(inv.apply_step(step))
-        self.assertEqual(items.slots[:3], [None, None, item(EMPTY, 4)])
+        self.assertEqual(items.slots[:3], [None, None, item(VIAL, 4)])
         self.assertEqual(items.slots[3]["userData"]["upgrades"], material["userData"]["upgrades"])
-        self.assertEqual(items.slots[3]["userData"]["enderio:bound_soul"]["__value__"], "minecraft:enderman")
+        self.assertEqual(book.souls.get_bound_soul(items.slots[3]).entity_type, "minecraft:enderman")
+
+    def test_journal_replay_recognizes_native_enchantment_pairs_after_json_conversion(self):
+        from test_slicing import Items
+        from EnderIOScripts.soul_binder.inventory import BinderInventory
+        items = Items()
+        inv = BinderInventory(items, 0, (0, 64, 0))
+        items.slots[:2] = [item(VIAL, aux=22), item("enderio:powered_spawner")]
+        product = item("enderio:powered_spawner", enchantData=[(17, 2)], modEnchantData=[("example:hot", 1)])
+        journal = inv.delivery(product, 2240)
+        data = BlockEntityData()
+        self.assertTrue(STATE.save(data, {"delivery": journal}))
+        self.assertTrue(inv.apply_step(journal["steps"][2]))
+        self.assertTrue(inv.apply_step(STATE.read(data)["delivery"]["steps"][2]))
+        self.assertEqual(items.slots[2], product)
+
+    def test_pending_delivery_checks_captured_individual_before_spending_its_bottle(self):
+        from test_slicing import Items
+        from EnderIOScripts.soul_binder.inventory import BinderInventory
+        from EnderIOScripts.tools.soul_vial.inventory import filled_stack
+        from EnderIOScripts.api.soul import Soul
+        first, second = [filled_stack(Soul.of({"identifier": "minecraft:pig", "Variant": n}), 10, 10, None)
+                         for n in (1, 2)]
+        items = Items()
+        inv = BinderInventory(items, 0, (0, 64, 0))
+        items.slots[:2] = [first, item("enderio:broken_spawner")]
+        journal = inv.delivery(item("enderio:broken_spawner"), 2240)
+        items.slots[0] = second
+        self.assertFalse(inv.apply_step(journal["steps"][0]))
+        self.assertEqual(items.slots[0], second)
+        items.slots[0] = first
+        self.assertTrue(inv.apply_step(journal["steps"][0]))
+        self.assertTrue(inv.apply_step(journal["steps"][0]))
 
     def test_real_ports_and_authenticated_xp_payment_finish_blocked_batch_once(self):
         if not IML_PACK.is_dir():
@@ -170,8 +221,29 @@ class BinderTests(unittest.TestCase):
         machine.items.GetItemTags = lambda *args: []
         machine.items.SpawnItemToContainer = write
         port = server.iml.get_block_capability(0, pos, "up", "item")
-        for slot, name in ((0, "soul_vial_zombie"), (1, "z_logic_controller"), (4, "basic_capacitor")):
-            self.assertEqual(port.insert(slot, item("enderio:" + name, 2))["count"], 1)
+        bad = item(VIAL, aux=CAPTURED, userData={"enderio:soul": {"__value__": "{}"}})
+        self.assertEqual(port.insert(0, bad), bad)
+        self.assertIsNone(slots[0])
+        for stack, rejected in ((bad, True), (item(VIAL, aux=75), False)):
+            event = dict(collectionType=machine.collection, collectionIndex=0, playerId="player",
+                         x=8, y=64, z=8, itemDict=stack)
+            server.events["PlayerTryPutCustomContainerItemServerEvent"](event)
+            self.assertEqual(bool(event.get("cancel")), rejected)
+        for slot, stack in ((0, item("enderio:soul_vial_zombie", 2)), (1, item("enderio:z_logic_controller", 2)),
+                            (4, item("enderio:basic_capacitor", 2))):
+            self.assertEqual(port.insert(slot, stack)["count"], 1)
+        # A native swap is legal, merging two vials is not. Pending delivery freezes all slots.
+        for action, blocked in (("Put", False), ("Add", True), ("Remove", False)):
+            attempt = dict(event)
+            server.events["PlayerTry%sCustomContainerItemServerEvent" % action](attempt)
+            self.assertEqual(bool(attempt.get("cancel")), blocked)
+        saved = data[BLOCK]
+        data[BLOCK] = {"delivery": {"next": 0}}
+        for action in ("Put", "Add", "Remove"):
+            attempt = dict(event)
+            server.events["PlayerTry%sCustomContainerItemServerEvent" % action](attempt)
+            self.assertTrue(attempt.get("cancel"))
+        data[BLOCK] = saved
         energy = server.iml.get_block_energy(0, pos, "east")
         self.assertEqual(energy.receive_energy(51200), 51200)
         tick = dict(blockName=BLOCK, dimension=0, posX=8, posY=64, posZ=8)
@@ -218,5 +290,5 @@ class BinderTests(unittest.TestCase):
         machine.on_tick(tick)
         self.assertEqual(STATE.read(data)["xp"], 0)
         self.assertEqual(slots[:2], [None, None])
-        self.assertEqual([s["newItemName"] for s in slots[2:]], ["enderio:frank_n_zombie", EMPTY, "enderio:basic_capacitor"])
+        self.assertEqual([s["newItemName"] for s in slots[2:]], ["enderio:frank_n_zombie", VIAL, "enderio:basic_capacitor"])
         self.assertEqual(port.extract(2, 64)["count"], 1)

@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "enderio:erase_sag_mill"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "enderio:sag_mill"
+      }
+    ],
+    "result": {
+      "item": "enderio:sag_mill",
+      "count": 1
+    }
+  }
+}

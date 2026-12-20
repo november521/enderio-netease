@@ -1,4 +1,4 @@
-from EnderIOScripts.item_stack import item_name, stack_count
+from EnderIOScripts.item_stack import stack_count
 from EnderIOScripts import redstone_control
 from EnderIOScripts.machines.automation import transfer
 from EnderIOScripts.machines.inventory import ProcessingPort
@@ -10,16 +10,6 @@ from EnderIOScripts.machines.processing import ProcessingMachine
 
 class PoweredProcessor(ProcessingMachine):
     """Tick, store power and complete replayable native slot writes for one paid batch."""
-
-    def register(self):
-        self.items = self.server.factory.CreateItem(self.server.level_id)
-        self.block_states = self.server.factory.CreateBlockState(self.server.level_id)
-        self.load_recipes()
-        self.server.iml.register_block(self.block, self.energy_port)
-        self.server.iml.register_block_capability(self.block, "item", self.item_port)
-
-    def inventory(self, dimension, position):
-        return self.inventory_type(self.items, dimension, position)
 
     def port(self, inventory, mode):
         return ProcessingPort(inventory, mode, self.inputs, self.outputs, self.accepts)
@@ -38,13 +28,6 @@ class PoweredProcessor(ProcessingMachine):
         level = capacitor_level(self.inventory(dimension, position).read(self.capacitor_slot))
         capacity = self.capacity * level * level
         return ProcessEnergyPort(self.server.iml, capacity, data, self.state_store.key)
-
-    def on_remove(self, args):
-        location = self.container_location(args)
-        if location is not None:
-            data = self.data_at(*location)
-            if data is not None and (data[self.state_store.key] or {}).get("delivery"):
-                args["cancel"] = True
 
     def on_menu_action(self, data, option, value):
         if option == "redstone" and value in redstone_control.MODES:
@@ -90,7 +73,7 @@ class PoweredProcessor(ProcessingMachine):
             return
         state = self.state_store.read(data)
         inv = self.inventory(dim, pos)
-        phase = (self.clock + sum(pos)) % 20
+        phase = (self.server.machine_clock + sum(pos)) % 20
         level = capacitor_level(inv.read(self.capacitor_slot))
         if "delivery" in state:
             state, reason = self.deliver(data, state, inv)
@@ -123,21 +106,7 @@ class PoweredProcessor(ProcessingMachine):
 
 
 class SingleInputProcessor(PoweredProcessor):
-    def on_put(self, args, adding=False):
-        location = self.container_location(args)
-        if location is None:
-            return
-        data = self.data_at(*location)
-        if data is None or (data[self.block] or {}).get("delivery"):
-            args["cancel"] = True
-            return
-        stack = args.get("itemDict")
-        if not stack_count(stack) or item_name(stack) == "minecraft:air":
-            return
-        slot = args.get("collectionIndex")
-        if (stack["count"] != 1 or not self.accepts(slot, stack)
-                or adding and self.inventory(*location).read(slot)):
-            args["cancel"] = True
-
-    def on_add(self, args):
-        self.on_put(args, adding=True)
+    def can_insert(self, data, inventory, slot, stack, adding=False):
+        # TryPut allows a one-for-one swap. TryAdd must never merge two tools or inputs.
+        return (stack_count(stack) == 1 and self.accepts(slot, stack)
+                and not (adding and inventory.read(slot)))

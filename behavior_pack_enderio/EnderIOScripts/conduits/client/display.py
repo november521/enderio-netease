@@ -114,7 +114,6 @@ class PortDisplay(object):
             if self.actors.update(entry, values):
                 self.rendered.add(entry)
                 self.pending.pop(entry, None)
-                self.report("client actor ready", chunk, position, mask)
                 return
             if retries:
                 self.pending[entry] = (appearance, retries)
@@ -145,7 +144,6 @@ class PortDisplay(object):
                 self.extended_fallback.discard(entry)
             if visible:
                 self.rendered.add(entry)
-                self.report("block renderer ready", chunk, position, mask)
             else:
                 self.fallback.discard(entry)
         self.pending.pop(entry, None)

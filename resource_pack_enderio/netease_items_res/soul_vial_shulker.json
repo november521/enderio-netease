@@ -5,7 +5,7 @@
       "identifier": "enderio:soul_vial_shulker"
     },
     "components": {
-      "minecraft:icon": "enderio_soul_vial_shulker"
+      "minecraft:icon": "enderio_soul_vial_filled"
     }
   }
 }

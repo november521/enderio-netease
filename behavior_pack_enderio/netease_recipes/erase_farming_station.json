@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "enderio:erase_farming_station"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "enderio:farming_station"
+      }
+    ],
+    "result": {
+      "item": "enderio:farming_station",
+      "count": 1
+    }
+  }
+}

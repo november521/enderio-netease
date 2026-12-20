@@ -3,5 +3,7 @@
     "minecraft:warden",
     "minecraft:wither"
   ],
-  "whitelist": []
+  "whitelist": [],
+  "allowSpawners": false,
+  "enableDispensers": true
 }

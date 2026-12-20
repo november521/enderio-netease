@@ -72,13 +72,14 @@ def send_items(source, routes, stash, limit, source_slots, cursor, fed_slots, so
             moved, abort = move_to_target(source, source_slot, source_key, limited,
                                           (target, endpoint_slots(target, slot_cache)), stash, fed_slots, source_keys)
             budgets[target_index] -= moved
-            offered["count"] -= moved
             remaining -= moved
             if round_robin and moved:
                 cursor = (target_index + 1) % len(routes)
             if abort or not remaining:
                 return limit - remaining, cursor
-            if not offered["count"] or (round_robin and moved):
+            # ItemConduitTicker continues to the next source slot after
+            # any successful insert, even without round-robin enabled.
+            if moved:
                 break
     return limit - remaining, cursor
 

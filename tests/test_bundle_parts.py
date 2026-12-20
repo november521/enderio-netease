@@ -118,7 +118,8 @@ class BundleInteractionTests(unittest.TestCase):
         self.network.set_energy_port_field(0, POS, 3, "priority", 10)
         self.assertTrue(self.use(ENDER))
         self.assertEqual(self.network.read_energy_sides(0, POS), {"south": {"priority": 10}})
-        self.assertEqual(self.network.read_item_sides(0, POS), {"west": {"insert_channel": "red"}})
+        self.assertEqual(self.network.read_item_sides(0, POS)["west"],
+                         {"insert_channel": "red", "extract_redstone_control": "always_active"})
         self.assertEqual(self.network.energy_tier(0, POS), 3)
         self.assertEqual(self.items.SetInvItemNum.call_count, 2)
         self.items.SpawnItemToPlayerInv.assert_called_once_with({"newItemName": BASIC, "newAuxValue": 0, "count": 1}, "p")

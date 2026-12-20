@@ -1,9 +1,14 @@
 from copy import deepcopy
 from itertools import product
 
+from EnderIOScripts import redstone_control
+from EnderIOScripts.block_faces import FACES
+from EnderIOScripts.conduits.item_config import EXTRACT_REDSTONE_CONTROL
+
 
 BUNDLE_BLOCK_ID = "enderio:conduit_bundle"
 BUNDLE_DATA_KEY = "enderio:conduit_bundle"
+BUNDLE_VERSION = 3
 ITEM_PART = "enderio:item"
 ENERGY_PARTS = ("enderio:energy", "enderio:enhanced_energy", "enderio:ender_energy")
 ITEM_TIERS = (ITEM_PART, "enderio:enhanced_item", "enderio:ender_item")
@@ -36,7 +41,7 @@ REDSTONE_CODES = dict((frozenset(parts), i) for i, parts in enumerate(REDSTONE_C
 def new_bundle(block=BUNDLE_BLOCK_ID, content=0):
     compositions = REDSTONE_COMPOSITIONS if block == REDSTONE_HOST else COMPOSITIONS
     parts = compositions[content] if 0 < content < len(compositions) else (ITEM_PARTS[block],)
-    return {"version": 2, "parts": {part: {"sides": {}} for part in parts}}
+    return {"version": BUNDLE_VERSION, "parts": {part: {"sides": {}} for part in parts}}
 
 
 def family_part(bundle, family):
@@ -49,6 +54,19 @@ def energy_part(bundle):
 
 def item_part(bundle):
     return family_part(bundle, "item")
+
+
+def upgrade_item_defaults(bundle):
+    # Old ports implicitly extracted without a redstone signal. Materialize
+    # that setting once, without changing any explicitly configured mode.
+    if bundle.get("version", 1) >= BUNDLE_VERSION or not item_part(bundle):
+        return bundle
+    updated = deepcopy(bundle)
+    sides = updated["parts"][item_part(updated)]["sides"]
+    for face in FACES:
+        sides.setdefault(face, {}).setdefault(EXTRACT_REDSTONE_CONTROL, redstone_control.ALWAYS_ACTIVE)
+    updated["version"] = BUNDLE_VERSION
+    return updated
 
 
 def fluid_part(bundle):
@@ -75,7 +93,7 @@ def install_part(bundle, part):
     if replaced and group.index(replaced) >= group.index(part):
         return None, None
     updated = deepcopy(bundle)
-    updated["version"] = 2
+    updated["version"] = BUNDLE_VERSION
     parts = updated["parts"]
     parts[part] = parts.pop(replaced) if replaced else {"sides": {}}
     return updated, replaced

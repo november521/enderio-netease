@@ -203,6 +203,21 @@ class FluidTests(unittest.TestCase):
                           water_a.get_fluid_in_tank(0).amount, water_b.get_fluid_in_tank(0).amount),
                          (200, 500, 0, 100))
 
+    def test_first_tank_gets_to_try_all_paths_before_second_tank(self):
+        data = {}
+        water = FluidTank(lambda: data, "water", 1000)
+        lava = FluidTank(lambda: data, "lava", 1000)
+        water.fill(FluidStack(WATER, 1000))
+        lava.fill(FluidStack(LAVA, 200))
+        start = self.world.add(0, 1)
+        self.world.attach(start, 4, MultiTankHandler([water, lava]), self.extract)
+        hot = FluidTank(lambda: data, "hot", 1000, allowed_fluids=[LAVA])
+        self.world.attach(start, 1, hot, dict(self.insert, priority=10))
+        targets = [self.world.attach(self.world.add(i, 1), 1, Tank(), self.insert) for i in range(1, 6)]
+        self.network.tick()
+        self.assertEqual([t.amount for t in targets], [200] * 5)
+        self.assertEqual((water.get_fluid_in_tank(0).amount, lava.get_fluid_in_tank(0).amount), (0, 200))
+
     def test_restart_preserves_components_after_a_short_write(self):
         pos = self.world.add(0, 1)
         data = {}

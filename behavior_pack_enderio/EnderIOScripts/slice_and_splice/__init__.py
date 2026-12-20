@@ -1,6 +1,5 @@
 BLOCK = "enderio:slice_and_splice"
 SCREEN = "enderio_slice_and_splice.slice_and_splice_screen"
-COLLECTION = "netease_container"
 TITLE = "EnderIO Slice and Splice"
 EFFECT = "SliceAndSpliceEffect"
 MENU_SYNC_TICKS = 4

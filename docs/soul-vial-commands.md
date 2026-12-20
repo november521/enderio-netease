@@ -1,0 +1,85 @@
+# 灵魂瓶预装生物指令表
+
+空瓶用 `/give @s enderio:soul_vial 1`。实抓瓶仍使用数据值 1 和实体存档，不能仅凭指令生成。
+新预装瓶使用独立物品 ID。旧版 `enderio:soul_vial` 的数据值 2–79 仍可用。更早的 `enderio:filled_soul_vial` 无法自动迁移，升级前请备份世界并在旧版放生。
+
+| 旧数据值 | 生物 | 类型 | 获取一瓶 |
+| ---: | --- | --- | --- |
+| 2 | 悦灵 | `minecraft:allay` | `/give @s enderio:soul_vial_allay 1` |
+| 3 | 犰狳 | `minecraft:armadillo` | `/give @s enderio:soul_vial_armadillo 1` |
+| 4 | 盔甲架 | `minecraft:armor_stand` | `/give @s enderio:soul_vial_armor_stand 1` |
+| 5 | 美西螈 | `minecraft:axolotl` | `/give @s enderio:soul_vial_axolotl 1` |
+| 6 | 蝙蝠 | `minecraft:bat` | `/give @s enderio:soul_vial_bat 1` |
+| 7 | 蜜蜂 | `minecraft:bee` | `/give @s enderio:soul_vial_bee 1` |
+| 8 | 烈焰人 | `minecraft:blaze` | `/give @s enderio:soul_vial_blaze 1` |
+| 9 | 沼骸 | `minecraft:bogged` | `/give @s enderio:soul_vial_bogged 1` |
+| 10 | 旋风人 | `minecraft:breeze` | `/give @s enderio:soul_vial_breeze 1` |
+| 11 | 骆驼 | `minecraft:camel` | `/give @s enderio:soul_vial_camel 1` |
+| 12 | 猫 | `minecraft:cat` | `/give @s enderio:soul_vial_cat 1` |
+| 13 | 洞穴蜘蛛 | `minecraft:cave_spider` | `/give @s enderio:soul_vial_cave_spider 1` |
+| 14 | 鸡 | `minecraft:chicken` | `/give @s enderio:soul_vial_chicken 1` |
+| 15 | 鳕鱼 | `minecraft:cod` | `/give @s enderio:soul_vial_cod 1` |
+| 16 | 奶牛 | `minecraft:cow` | `/give @s enderio:soul_vial_cow 1` |
+| 17 | 苦力怕 | `minecraft:creeper` | `/give @s enderio:soul_vial_creeper 1` |
+| 18 | 海豚 | `minecraft:dolphin` | `/give @s enderio:soul_vial_dolphin 1` |
+| 19 | 驴 | `minecraft:donkey` | `/give @s enderio:soul_vial_donkey 1` |
+| 20 | 溺尸 | `minecraft:drowned` | `/give @s enderio:soul_vial_drowned 1` |
+| 21 | 远古守卫者 | `minecraft:elder_guardian` | `/give @s enderio:soul_vial_elder_guardian 1` |
+| 22 | 末影人 | `minecraft:enderman` | `/give @s enderio:soul_vial_enderman 1` |
+| 23 | 末影螨 | `minecraft:endermite` | `/give @s enderio:soul_vial_endermite 1` |
+| 24 | 唤魔者 | `minecraft:evoker` | `/give @s enderio:soul_vial_evoker 1` |
+| 25 | 狐狸 | `minecraft:fox` | `/give @s enderio:soul_vial_fox 1` |
+| 26 | 青蛙 | `minecraft:frog` | `/give @s enderio:soul_vial_frog 1` |
+| 27 | 恶魂 | `minecraft:ghast` | `/give @s enderio:soul_vial_ghast 1` |
+| 28 | 发光鱿鱼 | `minecraft:glow_squid` | `/give @s enderio:soul_vial_glow_squid 1` |
+| 29 | 山羊 | `minecraft:goat` | `/give @s enderio:soul_vial_goat 1` |
+| 30 | 守卫者 | `minecraft:guardian` | `/give @s enderio:soul_vial_guardian 1` |
+| 31 | 疣猪兽 | `minecraft:hoglin` | `/give @s enderio:soul_vial_hoglin 1` |
+| 32 | 马 | `minecraft:horse` | `/give @s enderio:soul_vial_horse 1` |
+| 33 | 尸壳 | `minecraft:husk` | `/give @s enderio:soul_vial_husk 1` |
+| 34 | 铁傀儡 | `minecraft:iron_golem` | `/give @s enderio:soul_vial_iron_golem 1` |
+| 35 | 羊驼 | `minecraft:llama` | `/give @s enderio:soul_vial_llama 1` |
+| 36 | 岩浆怪 | `minecraft:magma_cube` | `/give @s enderio:soul_vial_magma_cube 1` |
+| 37 | 哞菇 | `minecraft:mooshroom` | `/give @s enderio:soul_vial_mooshroom 1` |
+| 38 | 骡 | `minecraft:mule` | `/give @s enderio:soul_vial_mule 1` |
+| 39 | 豹猫 | `minecraft:ocelot` | `/give @s enderio:soul_vial_ocelot 1` |
+| 40 | 熊猫 | `minecraft:panda` | `/give @s enderio:soul_vial_panda 1` |
+| 41 | 鹦鹉 | `minecraft:parrot` | `/give @s enderio:soul_vial_parrot 1` |
+| 42 | 幻翼 | `minecraft:phantom` | `/give @s enderio:soul_vial_phantom 1` |
+| 43 | 猪 | `minecraft:pig` | `/give @s enderio:soul_vial_pig 1` |
+| 44 | 猪灵 | `minecraft:piglin` | `/give @s enderio:soul_vial_piglin 1` |
+| 45 | 猪灵蛮兵 | `minecraft:piglin_brute` | `/give @s enderio:soul_vial_piglin_brute 1` |
+| 46 | 掠夺者 | `minecraft:pillager` | `/give @s enderio:soul_vial_pillager 1` |
+| 47 | 北极熊 | `minecraft:polar_bear` | `/give @s enderio:soul_vial_polar_bear 1` |
+| 48 | 河豚 | `minecraft:pufferfish` | `/give @s enderio:soul_vial_pufferfish 1` |
+| 49 | 兔子 | `minecraft:rabbit` | `/give @s enderio:soul_vial_rabbit 1` |
+| 50 | 劫掠兽 | `minecraft:ravager` | `/give @s enderio:soul_vial_ravager 1` |
+| 51 | 鲑鱼 | `minecraft:salmon` | `/give @s enderio:soul_vial_salmon 1` |
+| 52 | 绵羊 | `minecraft:sheep` | `/give @s enderio:soul_vial_sheep 1` |
+| 53 | 潜影贝 | `minecraft:shulker` | `/give @s enderio:soul_vial_shulker 1` |
+| 54 | 蠹虫 | `minecraft:silverfish` | `/give @s enderio:soul_vial_silverfish 1` |
+| 55 | 骷髅 | `minecraft:skeleton` | `/give @s enderio:soul_vial_skeleton 1` |
+| 56 | 骷髅马 | `minecraft:skeleton_horse` | `/give @s enderio:soul_vial_skeleton_horse 1` |
+| 57 | 史莱姆 | `minecraft:slime` | `/give @s enderio:soul_vial_slime 1` |
+| 58 | 嗅探兽 | `minecraft:sniffer` | `/give @s enderio:soul_vial_sniffer 1` |
+| 59 | 雪傀儡 | `minecraft:snow_golem` | `/give @s enderio:soul_vial_snow_golem 1` |
+| 60 | 蜘蛛 | `minecraft:spider` | `/give @s enderio:soul_vial_spider 1` |
+| 61 | 鱿鱼 | `minecraft:squid` | `/give @s enderio:soul_vial_squid 1` |
+| 62 | 流浪者 | `minecraft:stray` | `/give @s enderio:soul_vial_stray 1` |
+| 63 | 炽足兽 | `minecraft:strider` | `/give @s enderio:soul_vial_strider 1` |
+| 64 | 蝌蚪 | `minecraft:tadpole` | `/give @s enderio:soul_vial_tadpole 1` |
+| 65 | 热带鱼 | `minecraft:tropical_fish` | `/give @s enderio:soul_vial_tropical_fish 1` |
+| 66 | 海龟 | `minecraft:turtle` | `/give @s enderio:soul_vial_turtle 1` |
+| 67 | 恼鬼 | `minecraft:vex` | `/give @s enderio:soul_vial_vex 1` |
+| 68 | 村民 | `minecraft:villager` | `/give @s enderio:soul_vial_villager 1` |
+| 69 | 卫道士 | `minecraft:vindicator` | `/give @s enderio:soul_vial_vindicator 1` |
+| 70 | 流浪商人 | `minecraft:wandering_trader` | `/give @s enderio:soul_vial_wandering_trader 1` |
+| 71 | 女巫 | `minecraft:witch` | `/give @s enderio:soul_vial_witch 1` |
+| 72 | 凋灵骷髅 | `minecraft:wither_skeleton` | `/give @s enderio:soul_vial_wither_skeleton 1` |
+| 73 | 狼 | `minecraft:wolf` | `/give @s enderio:soul_vial_wolf 1` |
+| 74 | 僵尸疣猪兽 | `minecraft:zoglin` | `/give @s enderio:soul_vial_zoglin 1` |
+| 75 | 僵尸 | `minecraft:zombie` | `/give @s enderio:soul_vial_zombie 1` |
+| 76 | 僵尸马 | `minecraft:zombie_horse` | `/give @s enderio:soul_vial_zombie_horse 1` |
+| 77 | 僵尸村民 | `minecraft:zombie_villager` | `/give @s enderio:soul_vial_zombie_villager 1` |
+| 78 | 僵尸猪灵 | `minecraft:zombified_piglin` | `/give @s enderio:soul_vial_zombified_piglin 1` |
+| 79 | 行商羊驼 | `minecraft:trader_llama` | `/give @s enderio:soul_vial_trader_llama 1` |

@@ -3,8 +3,10 @@ import mod.client.extraClientApi as clientApi
 
 from EnderIOScripts.alloy import BLOCK as ALLOY_BLOCK, EFFECT as ALLOY_EFFECT
 from EnderIOScripts.alloy.client import AlloyView
-from EnderIOScripts.tools.soul_vial.client import request_capture
+from EnderIOScripts.tools.soul_vial import RESULT_EVENT
+from EnderIOScripts.tools.soul_vial.client import filter_release, liquid_release, request_capture, show_result
 from EnderIOScripts.creative_layout import CreativeLayout
+from EnderIOScripts.item_stack import include_item_data
 from EnderIOScripts.conduits import PORT_SCREEN
 from EnderIOScripts.conduits.client.display import PortDisplay
 from EnderIOScripts.conduits.client.screen import ConduitPortScreen
@@ -33,11 +35,16 @@ class EnderIOClient(ClientSystem):
         ClientSystem.__init__(self, namespace, name)
         self.panel = None
         self.ready = False
+        self.vial_to_release = None
+        self.vial_sequence = 0
+        self.vial_touch_active = False
+        include_item_data(clientApi.GetEngineCompFactory().CreateItem(clientApi.GetLevelId()),
+                          ("PlayerTryPutCustomContainerItemClientEvent", "PlayerTryAddCustomContainerItemClientEvent"))
         self.creative_layout = CreativeLayout()
         self.port_state = None
         self.port_pushed = False
         self.port_closing = False
-        self.engine = (clientApi.GetEngineNamespace(), clientApi.GetEngineSystemName())
+        engine = (clientApi.GetEngineNamespace(), clientApi.GetEngineSystemName())
         self.display = PortDisplay(self, clientApi.GetEngineCompFactory(), clientApi.GetLevelId())
         self.stirling = StirlingView(self, NATIVE_ROOT)
         self.alloy = AlloyView(self, NATIVE_ROOT)
@@ -55,7 +62,7 @@ class EnderIOClient(ClientSystem):
                     self.proxy_screens.append(screen)
                 else:
                     print("[EnderIO] could not register machine mouse bindings for " + screen)
-        self.listeners = (
+        engine_events = (
             ("UiInitFinished", self, self.register),
             ("OnLocalPlayerStopLoading", self.display, self.display.on_world_ready),
             ("ModBlockEntityLoadedClientEvent", self, self.on_block_model_loaded),
@@ -71,33 +78,61 @@ class EnderIOClient(ClientSystem):
             ("RightClickBeforeClientEvent", self, self.on_right_click),
             ("TapBeforeClientEvent", self, self.on_tap),
             ("HoldBeforeClientEvent", self, self.on_hold),
+            ("TapOrHoldReleaseClientEvent", self, self.on_touch_end),
+            ("ClientItemUseOnEvent", self, self.on_item_use),
+            ("LiquidClippedClientEvent", self, self.on_liquid_use),
             ("StartDestroyBlockClientEvent", self.display, self.display.on_touch_mine),
             ("PlayerTryDestroyBlockClientEvent", self.display, self.display.on_touch_mine),
         )
         # The SDK looks up the handler by name on its registered receiver.
-        for event, receiver, handler in self.listeners:
-            self.ListenForEvent(self.engine[0], self.engine[1], event, receiver, handler)
-        self.ListenForEvent("enderio", "server", "ConduitPortState", self, self.show_port)
-        self.ListenForEvent("enderio", "server", APPEARANCE_EVENT, self.display, self.display.on_appearance)
-        self.ListenForEvent("enderio", "server", MENU_STATE, self, self.on_machine_state)
-        self.ListenForEvent("enderio", "server", MODEL_STATE, self.machine_models, self.machine_models.on_state)
-        self.ListenForEvent("enderio", "server", STIRLING_EFFECT, self.stirling, self.stirling.on_effect)
-        self.ListenForEvent("enderio", "server", ALLOY_EFFECT, self.alloy, self.alloy.on_effect)
-        self.ListenForEvent("enderio", "server", SAG_EFFECT, self.sag_mill, self.sag_mill.on_effect)
-        self.ListenForEvent("enderio", "server", SLICER_EFFECT, self.slicer, self.slicer.on_effect)
-        self.ListenForEvent("enderio", "server", BINDER_EFFECT, self.soul_binder, self.soul_binder.on_effect)
+        self.listeners = tuple(engine + event for event in engine_events) + (
+            ("enderio", "server", "ConduitPortState", self, self.show_port),
+            ("enderio", "server", APPEARANCE_EVENT, self.display, self.display.on_appearance),
+            ("enderio", "server", MENU_STATE, self, self.on_machine_state),
+            ("enderio", "server", MODEL_STATE, self.machine_models, self.machine_models.on_state),
+            ("enderio", "server", STIRLING_EFFECT, self.stirling, self.stirling.on_effect),
+            ("enderio", "server", ALLOY_EFFECT, self.alloy, self.alloy.on_effect),
+            ("enderio", "server", SAG_EFFECT, self.sag_mill, self.sag_mill.on_effect),
+            ("enderio", "server", SLICER_EFFECT, self.slicer, self.slicer.on_effect),
+            ("enderio", "server", BINDER_EFFECT, self.soul_binder, self.soul_binder.on_effect),
+            ("enderio", "server", RESULT_EVENT, self, self.on_vial_result),
+        )
+        for listener in self.listeners:
+            self.ListenForEvent(*listener)
+
+    def on_vial_result(self, args):
+        show_result(args)
 
     def on_right_click(self, args):
         if not self.ready or not request_capture(self, args, False):
             self.display.on_right_click(args)
 
     def on_tap(self, args):
-        if not self.ready or not request_capture(self, args, True):
+        if not self.use_vial_touch(args):
             self.display.on_tap(args)
 
     def on_hold(self, args):
-        if self.ready:
-            request_capture(self, args, True)
+        self.use_vial_touch(args)
+
+    def use_vial_touch(self, args):
+        if not self.ready or args.get("cancel"):
+            return False
+        if self.vial_touch_active:
+            args["cancel"] = True
+            return True
+        handled = request_capture(self, args, True)
+        self.vial_touch_active = handled or self.vial_to_release is not None
+        return self.vial_touch_active
+
+    def on_touch_end(self, args):
+        self.vial_touch_active = False
+        self.vial_to_release = None
+
+    def on_item_use(self, args):
+        filter_release(self, args)
+
+    def on_liquid_use(self, args):
+        liquid_release(self, args)
 
     def on_block_model_loaded(self, args):
         self.display.on_model_loaded(args)
@@ -134,6 +169,7 @@ class EnderIOClient(ClientSystem):
         return args.get("screenDef") == PORT_SCREEN or args.get("screenName") in (PORT_SCREEN, NATIVE_SCREEN_NAME)
 
     def on_screen_pushed(self, args):
+        self.on_touch_end(args)
         self.creative_layout.screen_changed(args, True)
         for view in self.machine_views.values():
             view.on_push(args)
@@ -213,14 +249,5 @@ class EnderIOClient(ClientSystem):
         for screen in self.proxy_screens:
             clientApi.GetNativeScreenManagerCls().instance().UnRegisterScreenProxy(screen, MACHINE_PROXY)
         self.display.actors.shutdown()
-        for event, receiver, handler in self.listeners:
-            self.UnListenForEvent(self.engine[0], self.engine[1], event, receiver, handler)
-        self.UnListenForEvent("enderio", "server", "ConduitPortState", self, self.show_port)
-        self.UnListenForEvent("enderio", "server", APPEARANCE_EVENT, self.display, self.display.on_appearance)
-        self.UnListenForEvent("enderio", "server", MENU_STATE, self, self.on_machine_state)
-        self.UnListenForEvent("enderio", "server", MODEL_STATE, self.machine_models, self.machine_models.on_state)
-        self.UnListenForEvent("enderio", "server", STIRLING_EFFECT, self.stirling, self.stirling.on_effect)
-        self.UnListenForEvent("enderio", "server", ALLOY_EFFECT, self.alloy, self.alloy.on_effect)
-        self.UnListenForEvent("enderio", "server", SAG_EFFECT, self.sag_mill, self.sag_mill.on_effect)
-        self.UnListenForEvent("enderio", "server", SLICER_EFFECT, self.slicer, self.slicer.on_effect)
-        self.UnListenForEvent("enderio", "server", BINDER_EFFECT, self.soul_binder, self.soul_binder.on_effect)
+        for listener in self.listeners:
+            self.UnListenForEvent(*listener)
