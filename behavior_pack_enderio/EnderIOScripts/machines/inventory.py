@@ -1,5 +1,5 @@
 from EnderIOScripts.item_stack import item_name, stack_count
-from EnderIOScripts.machines.io_config import BOTH, NONE, PUSH, can_input
+from EnderIOScripts.machines.io_config import can_input, can_output
 
 
 def count_change(slot, before, after, stack):
@@ -25,6 +25,43 @@ class NativeInventory(object):
     def limit(self, stack):
         info = self.items.GetItemBasicInfo(item_name(stack), stack.get("newAuxValue", stack.get("auxValue", 0))) or {}
         return info.get("maxStackSize", 64)
+
+    def max_durability(self, stack):
+        info = self.items.GetItemBasicInfo(item_name(stack), stack.get("newAuxValue", 0)) or {}
+        return info.get("maxDurability", 0)
+
+    def durability(self, stack, maximum=None):
+        remaining = stack.get("durability")
+        if remaining is not None and remaining > 0:
+            return remaining
+        if maximum is None:
+            maximum = self.max_durability(stack)
+        if not maximum:
+            return None
+        damage = (stack.get("userData") or {}).get("Damage")
+        if damage is None:
+            return maximum if remaining is None else remaining
+        if isinstance(damage, dict):
+            damage = damage.get("__value__", damage.get("value", 0))
+        return max(0, maximum - damage)
+
+    @staticmethod
+    def adjust_durability(stack, life, delta):
+        replacement = dict(stack, durability=life + delta)
+        # A native tool can expose its wear both in itemDict and in the NBT payload.
+        tags = stack.get("userData") or {}
+        if "Damage" in tags:
+            damage = tags["Damage"]
+            tags = dict(tags)
+            if isinstance(damage, dict):
+                key = "__value__" if "__value__" in damage else "value"
+                if key in damage:
+                    tags["Damage"] = dict(damage)
+                    tags["Damage"][key] = max(0, damage[key] - delta)
+            else:
+                tags["Damage"] = max(0, damage - delta)
+            replacement["userData"] = tags
+        return replacement
 
     def space(self, stack, current):
         if current and stack_identity(stack) != stack_identity(current):
@@ -73,19 +110,28 @@ class NativeInventory(object):
         slot = step["slot"]
         current = self.read(slot)
         count = stack_count(current)
-        if current and (item_name(current) != step["name"] or
-                        current.get("newAuxValue", current.get("auxValue", 0)) != step["aux"]):
-            return False
+        expected = step.get("product") or step.get("source")
+        if current:
+            if item_name(current) != step["name"] or current.get("newAuxValue", current.get("auxValue", 0)) != step["aux"]:
+                return False
+            if expected and stack_identity(current) != stack_identity(expected):
+                return False
         if count == step["after"]:
             return True
         if count != step["before"]:
             return False
-        if "source" in step and stack_identity(current) != stack_identity(step["source"]):
-            return False
-        base = current or {"newItemName": step["name"], "newAuxValue": step["aux"]}
+        base = current or expected or {"newItemName": step["name"], "newAuxValue": step["aux"]}
         if not self.write(slot, dict(base, count=step["after"])):
             return False
-        return stack_count(self.read(slot)) == step["after"]
+        result = self.read(slot)
+        if stack_count(result) != step["after"]:
+            return False
+        if result and stack_identity(result) != stack_identity(base):
+            # A container may accept the count but drop NBT. Restore the
+            # previous contents now so the saved step can be retried.
+            self.write(slot, current)
+            return False
+        return True
 
 
 def _text_bytes(value):
@@ -111,8 +157,9 @@ class ProcessingPort(object):
         self.accepts = accepts
 
     def get_slots(self):
-        inputs = self.inputs if can_input(self.face_mode) else ()
-        outputs = self.outputs if self.face_mode in (NONE, PUSH, BOTH) else ()
+        mode = self.face_mode() if callable(self.face_mode) else self.face_mode
+        inputs = self.inputs if can_input(mode) else ()
+        outputs = self.outputs if can_output(mode) else ()
         return inputs + outputs
 
     def get_slot_key(self, slot):
@@ -127,7 +174,7 @@ class ProcessingPort(object):
         return self.inventory.read(slot) if slot in self.get_slots() else None
 
     def insert(self, slot, stack, simulate=False):
-        if (not stack_count(stack) or not can_input(self.face_mode) or slot not in self.inputs
+        if (not stack_count(stack) or slot not in self.inputs or slot not in self.get_slots()
                 or not self.accepts(slot, stack)):
             return stack
         return self.inventory.insert(slot, stack, simulate)

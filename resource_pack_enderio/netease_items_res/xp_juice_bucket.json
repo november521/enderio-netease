@@ -1,0 +1,12 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:xp_juice_bucket",
+      "category": "enderio"
+    },
+    "components": {
+      "minecraft:icon": "enderio_xp_juice_bucket"
+    }
+  }
+}

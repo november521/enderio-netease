@@ -5,10 +5,12 @@ from EnderIOScripts.alloy.machine import ACTIVE_KEY, CAPACITY, DATA_KEY, ENERGY_
 from EnderIOScripts.alloy.native_recipes import NativeRecipes
 from EnderIOScripts.alloy.recipes import can_accept, find_recipe
 from EnderIOScripts.item_stack import item_name
+from EnderIOScripts.machines import CRAFT_SYNC_TICKS
 from EnderIOScripts.machines.automation import transfer
 from EnderIOScripts.machines.capacitors import capacitor_level
 from EnderIOScripts.machines.inventory import ProcessingPort
 from EnderIOScripts.machines.io_config import IOConfig, can_connect
+from EnderIOScripts.machines.process_state import ProcessEnergyPort
 from EnderIOScripts.machines.processing import ProcessingMachine
 
 
@@ -52,7 +54,7 @@ class AlloySmelter(ProcessingMachine):
             return None
         level = capacitor_level(self.inventory(dimension, position).read(CAPACITOR_SLOT))
         cap = CAPACITY * level * level
-        return self.server.iml.create_storage(cap, cap, 0, data, key=ENERGY_KEY)
+        return ProcessEnergyPort(self.server.iml, cap, data, key=ENERGY_KEY)
 
     def item_port(self, dimension, position, face):
         data = self.data_at(dimension, position)
@@ -126,14 +128,18 @@ class AlloySmelter(ProcessingMachine):
         if reason == "ready":
             reason = "active" if self.deliver(data, state, inventory, inputs) else "full"
         active = reason == "active"
-        if phase % 4 == 0:
+        regular_update = phase % CRAFT_SYNC_TICKS == 0
+        completed = active and "task" not in state
+        if regular_update or completed:
             states = self.block_states.GetBlockStates(pos, dim) or {}
-            if ACTIVE_KEY in states and states[ACTIVE_KEY] != active:
+            if regular_update and ACTIVE_KEY in states and states[ACTIVE_KEY] != active:
                 states[ACTIVE_KEY] = active
                 self.block_states.SetBlockStates(pos, states, dim)
             self.server.machine_menus.sync(self, dim, pos, lambda: dict(snapshot(
-                state, remaining, level, reason, states.get("minecraft:cardinal_direction", "north")),
+                state, remaining, level, reason, states.get("minecraft:cardinal_direction", "north"), completed),
                 inputs=[{"newItemName": item_name(s), "newAuxValue": s.get("newAuxValue", s.get("auxValue", 0)),
                          "count": s["count"]} if s else {} for s in inventory.inputs()]))
             if not phase and active:
                 self.emit(dim, pos, states)
+        elif active:
+            self.server.machine_menus.sync_progress(self, dim, pos, phase, state)

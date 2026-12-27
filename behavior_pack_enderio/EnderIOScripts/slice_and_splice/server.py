@@ -3,7 +3,7 @@ import mod.server.extraServerApi as serverApi
 from EnderIOScripts.machines.io_config import IOConfig
 from EnderIOScripts.machines.powered_processor import SingleInputProcessor
 from EnderIOScripts.slice_and_splice import (
-    AXE_SLOT, BLOCK, CAPACITOR_SLOT, EFFECT, INPUT_SLOTS, MENU_SYNC_TICKS,
+    AXE_SLOT, BLOCK, CAPACITOR_SLOT, EFFECT, INPUT_SLOTS,
     OUTPUT_SLOT, SCREEN, SHEARS_SLOT, SINGLE_SLOTS,
 )
 from EnderIOScripts.slice_and_splice.inventory import SlicerInventory
@@ -23,7 +23,6 @@ class SliceAndSplice(SingleInputProcessor):
     state_store = STATE
     capacity = CAPACITY
     capacitor_slot = CAPACITOR_SLOT
-    sync_interval = MENU_SYNC_TICKS
     inputs = SINGLE_SLOTS
     outputs = (OUTPUT_SLOT,)
     inventory_type = SlicerInventory

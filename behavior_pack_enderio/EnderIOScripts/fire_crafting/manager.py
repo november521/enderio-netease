@@ -3,6 +3,7 @@ import random
 
 from EnderIOScripts.block_faces import FACES, adjacent
 from EnderIOScripts.fire_crafting.recipe import RECIPES_BY_BASE
+from EnderIOScripts.fluids import FLUIDS
 
 
 FIRE = "minecraft:fire"
@@ -11,6 +12,8 @@ AIR = "minecraft:air"
 FRAMES_PER_SECOND = 30
 MIN_AGE_FRAMES = 260 * FRAMES_PER_SECOND // 20
 MAX_FIRES = 500
+SOURCE = FLUIDS["enderio:fire_water_bucket"]
+FIRE_WATER = (SOURCE, SOURCE.replace(":", ":flowing_"))
 
 
 class FireCraftingManager(object):
@@ -40,6 +43,19 @@ class FireCraftingManager(object):
 
     def recipe_at(self, dimension, base):
         return RECIPES_BY_BASE.get((dimension, self.server.block_at(dimension, base)))
+
+    def on_fire_water(self, args):
+        name = args.get("fullName") or args.get("blockName")
+        if name not in FIRE_WATER:
+            return
+        dim = args["dimensionId"]
+        pos = (args["posX"], args["posY"], args["posZ"])
+        if self.server.block_at(dim, pos) != name:
+            return
+        base = adjacent(pos, 0)
+        recipe = self.recipe_at(dim, base)
+        if recipe:
+            self.spawn_results(dim, pos, base, recipe)
 
     def on_chunk_unloaded(self, args):
         chunk = (args["dimension"], args["chunkPosX"], args["chunkPosZ"])

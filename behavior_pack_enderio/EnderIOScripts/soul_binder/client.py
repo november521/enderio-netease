@@ -3,13 +3,13 @@ from functools import partial
 import mod.client.extraClientApi as clientApi
 
 from EnderIOScripts.item_stack import stack_count
-from EnderIOScripts.machines.client.view import ProcessingMachineView
+from EnderIOScripts.machines.client.view import LoopingMachineView
 from EnderIOScripts.soul_binder import SCREEN, TITLE
 from EnderIOScripts.soul_binder.recipes import SoulBindingRecipes
 from EnderIOScripts.soul_binder.screen import SoulBinderPanel
 
 
-class SoulBinderView(ProcessingMachineView):
+class SoulBinderView(LoopingMachineView):
     title = TITLE
     sound = "enderio.soul_binder.grind"
     effect_particles = ("enderio:machine_soul_flame",)

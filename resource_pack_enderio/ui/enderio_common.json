@@ -66,6 +66,18 @@
     "anchor_to": "top_left",
     "layer": 1
   },
+  "liquid_gauge@enderio_common.icon": {
+    "texture": "textures/blocks/hootch_still",
+    "uv": [0, 0],
+    "uv_size": [16, 16],
+    "size": [16, 47],
+    "keep_ratio": false,
+    "fill": true,
+    "tiled": "y",
+    "clip_direction": "down",
+    "clip_ratio": 1,
+    "layer": 2
+  },
   "label": {
     "type": "label",
     "color": [0.25, 0.25, 0.25],

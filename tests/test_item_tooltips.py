@@ -3,7 +3,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from pack_paths import BEHAVIOR
+from pack_paths import BEHAVIOR, ITEM_FILES
 
 with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
     from EnderIOScripts.conduits.item_filter import configure_filter, filter_settings
@@ -18,7 +18,7 @@ class ItemTooltipTests(unittest.TestCase):
                     self.assertNotIn("%name%", components["netease:customtips"]["value"])
 
     def test_filter_switches_modes_from_component_and_saved_instance_text(self):
-        path = BEHAVIOR / "netease_items_beh/basic_item_filter.json"
+        path = ITEM_FILES["basic_item_filter"]
         item = json.loads(path.read_bytes())["minecraft:item"]
         body = item["components"]["netease:customtips"]["value"]
         self.assertEqual(body.splitlines(), ["§7装入导管后，点击齿轮配置§r", "白名单"])

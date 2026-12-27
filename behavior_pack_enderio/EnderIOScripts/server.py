@@ -11,11 +11,19 @@ from EnderIOScripts.conduits.mining import MINING_EVENT
 from EnderIOScripts.conduits.port_views import INTEREST_EVENT
 from EnderIOScripts.conduits.ports import NON_ENDPOINT_BLOCKS, VANILLA_PORT_USE_BLOCKS
 from EnderIOScripts.fire_crafting.manager import FireCraftingManager
+from EnderIOScripts.fluids import CAPACITIES, prevent_container_placement
+from EnderIOScripts.fluids.storage import FluidTank
 from EnderIOScripts.item_recovery import ItemRecovery
 from EnderIOScripts.item_stack import include_item_data, item_name, stack_count
 from EnderIOScripts.machines import COLLECTION, MENU_ACTION, MODEL_REQUEST
 from EnderIOScripts.machines.menu import MachineMenus
 from EnderIOScripts.machines.model_sync import MachineModelSync
+from EnderIOScripts.power import BANKS, CONFIG as POWER_CONFIG, PANELS
+from EnderIOScripts.power.bank import CapacitorBank
+from EnderIOScripts.power.bank_network import BankNetworks
+from EnderIOScripts.power.machines import SoulEngine, Vat
+from EnderIOScripts.power.placement import BankItemPort, Placement
+from EnderIOScripts.power.solar import SolarPanels
 from EnderIOScripts.sag_mill.server import SagMill
 from EnderIOScripts.slice_and_splice.server import SliceAndSplice
 from EnderIOScripts.soul_binder.server import SoulBinder
@@ -57,27 +65,37 @@ class EnderIOServer(ServerSystem):
         self.head_drops = SwordHeadDrops(self)
         self.machine_menus = MachineMenus(self)
         self.creative_power = CreativePower()
+        self.solar = SolarPanels(self)
+        self.power_placement = Placement(self)
+        self.banks = BankNetworks(self)
+        power_config = serverApi.GetModConfigJson(POWER_CONFIG)
         self.stirling = StirlingGenerator(self)
         self.alloy = AlloySmelter(self)
         self.sag_mill = SagMill(self)
         self.slice_and_splice = SliceAndSplice(self)
         self.machines = {m.block: m for m in (self.stirling, self.alloy, self.sag_mill,
-                                              self.slice_and_splice, SoulBinder(self))}
+                                              self.slice_and_splice, SoulBinder(self),
+                                              SoulEngine(self, power_config), Vat(self, power_config))}
+        self.machines.update({block: CapacitorBank(self, block) for block in BANKS})
+        self.tanks = {block: FluidTank(self, block) for block in CAPACITIES}
+        self.machines.update(self.tanks)
         self.machine_models = MachineModelSync(self, self.machines, serverApi.GetPlayerList)
         engine_events = (
             ("MobDieEvent", self.head_drops, self.head_drops.on_mob_death),
             ("PlayerDieEvent", self.head_drops, self.head_drops.on_player_death),
-            ("ServerEntityTryPlaceBlockEvent", self.conduits.parts, self.conduits.parts.on_place),
-            ("ServerItemUseOnEvent", self.conduits.parts, self.conduits.parts.on_item_use),
+            ("ServerEntityTryPlaceBlockEvent", self, self.try_place),
+            ("ServerItemUseOnEvent", self, self.on_item_use),
             ("InventoryItemChangedServerEvent", self.soul_vials, self.soul_vials.on_inventory_change),
             ("ContainerItemChangedServerEvent", self.soul_vials.dispenser, self.soul_vials.dispenser.on_slot),
             ("AddEntityServerEvent", self.soul_vials.dispenser, self.soul_vials.dispenser.on_drop),
-            ("ServerPlayerTryDestroyBlockEvent", self.conduits.parts, self.conduits.parts.on_break),
+            ("ServerPlayerTryDestroyBlockEvent", self, self.try_break),
             ("ItemUseOnAfterServerEvent", self.fire_crafting, self.fire_crafting.on_item_used),
-            ("ServerPlaceBlockEntityEvent", self.conduits, self.conduits.on_bundle_placed),
+            ("BlockRandomTickServerEvent", self.fire_crafting, self.fire_crafting.on_fire_water),
+            ("ServerPlaceBlockEntityEvent", self, self.on_placed),
+            ("DestroyBlockEvent", self.power_placement, self.power_placement.destroyed),
             ("BlockRemoveServerEvent", self, self.on_block_removed),
             ("BlockNeighborChangedServerEvent", self.conduits, self.conduits.on_neighbor_changed),
-            ("ChunkLoadedServerEvent", self.conduits, self.conduits.on_chunk_loaded),
+            ("ChunkLoadedServerEvent", self, self.on_chunk_loaded),
             ("ChunkAcquireDiscardedServerEvent", self, self.on_chunk_unloaded),
             ("LoadServerAddonScriptsAfter", self, self.on_addons_loaded),
             ("ServerBlockUseEvent", self, self.on_block_use),
@@ -111,6 +129,15 @@ class EnderIOServer(ServerSystem):
         self.conduits.parts.mining.forget(args["id"])
         self.machine_menus.leave(args["id"])
 
+    def on_item_use(self, args):
+        # Sneaking with an item can bypass the native block-use path.
+        if (args.get("blockName") in BANKS and not args.get("ret")
+                and self.machines[args["blockName"]].interact(args["entityId"], args, "item")):
+            args["ret"] = True
+            return
+        prevent_container_placement(args, self.factory)
+        self.conduits.parts.on_item_use(args)
+
     def on_block_use(self, args):
         self.conduits.parts.on_block_use(args)
         self.conduits.menu.on_use(args)
@@ -118,7 +145,42 @@ class EnderIOServer(ServerSystem):
         if machine is not None:
             machine.on_use(args)
 
+    def try_place(self, args):
+        self.conduits.parts.on_place(args)
+        self.power_placement.before_place(args)
+
+    def on_placed(self, args):
+        self.conduits.on_bundle_placed(args)
+        self.power_placement.after_place(args)
+        if args["blockName"] in BANKS:
+            self.load_bank(args["dimension"], args)
+
+    def load_bank(self, dim, row):
+        block = row["blockName"]
+        pos = row["posX"], row["posY"], row["posZ"]
+        data = self.machines[block].data_at(dim, pos)
+        if data is not None:
+            self.banks.get(dim, pos, block, data)
+        self.conduits.queue_port_refresh(dim, pos)
+
+    def try_break(self, args):
+        self.conduits.parts.on_break(args)
+        self.power_placement.before_break(args)
+
+    def on_chunk_loaded(self, args):
+        self.conduits.on_chunk_loaded(args)
+        self.banks.check_chunks.add((args["dimension"], args["chunkPosX"], args["chunkPosZ"]))
+        for row in args.get("blockEntities") or ():
+            if row["blockName"] in PANELS:
+                self.solar.invalidate(args["dimension"], (row["posX"], row["posY"], row["posZ"]))
+            elif row["blockName"] in BANKS:
+                self.load_bank(args["dimension"], row)
+
     def on_machine_tick(self, args):
+        if args.get("blockName") in PANELS:
+            if self.iml is not None:
+                self.solar.tick(args["dimension"], (args["posX"], args["posY"], args["posZ"]))
+            return
         if args.get("blockName") == CreativePower.block and self.iml is not None:
             self.creative_power.on_tick(self, args)
             return
@@ -143,7 +205,13 @@ class EnderIOServer(ServerSystem):
             return
         dim = self.factory.CreateDimension(player).GetPlayerDimensionId()
         machine = self.machines.get(self.block_at(dim, pos))
-        if machine is None or machine.items is None:
+        if machine is None:
+            return
+        # NetEase requires a reserved slot even for a menu with no machine inventory.
+        if machine.inventory_type is None:
+            args["cancel"] = True
+            return
+        if machine.items is None:
             return
         # Resolve the live block once. A pending delivery owns every slot.
         data = self.block_entities.GetBlockEntityData(dim, pos)
@@ -166,6 +234,7 @@ class EnderIOServer(ServerSystem):
             return
         self.iml = iml
         iml.register_block(CreativePower.block, self.creative_power.energy_port)
+        self.solar.register()
         self.conduits.energy.register()
         for machine in self.machines.values():
             machine.register()
@@ -184,6 +253,14 @@ class EnderIOServer(ServerSystem):
         if self.chunks.CheckChunkState(dimension, position):
             return (self.blocks.GetBlockNew(position, dimension) or {}).get("name")
         return None
+
+    def get_item_energy(self, stack):
+        if (self.iml is not None and item_name(stack) in BANKS
+                and type(stack.get("count")) is int and stack["count"] > 0):
+            try:
+                return BankItemPort(self, stack)
+            except (KeyError, TypeError, ValueError, AttributeError):
+                return None
 
     def item_port(self, dimension, position, face, block_name=None):
         if self.iml is None:
@@ -220,11 +297,23 @@ class EnderIOServer(ServerSystem):
                 or (self.redstone.GetBlockPoweredState(position, dimension) or 0) > 0)
 
     def on_block_removed(self, args):
-        self.machine_menus.close_at(args["dimension"], (args["x"], args["y"], args["z"]))
+        dim, pos = args["dimension"], (args["x"], args["y"], args["z"])
+        self.machine_menus.close_at(dim, pos)
+        if args["fullName"] in BANKS:
+            self.banks.remove(dim, pos)
+            self.conduits.queue_port_refresh(dim, pos)
+        elif args["fullName"] in self.tanks:
+            self.tanks[args["fullName"]].removed(dim, pos)
+        elif args["fullName"] in PANELS:
+            self.solar.invalidate(dim, pos)
         self.conduits.on_block_removed(args)
 
     def on_chunk_unloaded(self, args):
+        self.banks.unload(args)
+        for tank in self.tanks.values():
+            tank.unload(args)
         self.fire_crafting.on_chunk_unloaded(args)
+        self.solar.unload(args)
         self.conduits.on_chunk_unloaded(args)
 
     def transfer_items(self):
@@ -237,6 +326,9 @@ class EnderIOServer(ServerSystem):
         self.conduits.parts.handled.clear()
         self.soul_vials.update()
         self.conduits.parts.mining.update()
+        self.power_placement.update()
+        self.banks.update()
+        self.solar.updated.clear()
         self.machine_clock += 1
         if self.machine_clock % 20 == 0:
             self.machine_menus.check_sessions()

@@ -1,0 +1,127 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:fluid_tank",
+      "base_block": "netease_container",
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ]
+        }
+      },
+      "category": "enderio",
+      "states": {
+        "enderio:light": [0, 3, 5, 10, 15]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.enderio.fluid_tank"
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "enderio:fluid_tank",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 8
+      },
+      "minecraft:loot": "loot_tables/blocks/fluid_tank.json",
+      "minecraft:item_visual": {
+        "geometry": "geometry.enderio.fluid_tank",
+        "material_instances": {
+          "*": {
+            "texture": "enderio:fluid_tank",
+            "render_method": "alpha_test"
+          }
+        }
+      },
+      "netease:block_entity": {
+        "tick": true,
+        "movable": false
+      },
+      "netease:listen_block_remove": {
+        "value": true
+      },
+      "netease:redstone": {
+        "type": "consumer"
+      },
+      "netease:block_container": {
+        "screen_name": "enderio_tank.tank_screen",
+        "custom_description": "EnderIO Fluid Tank",
+        "container_size": 4,
+        "hopper": {
+          "input": false,
+          "output": false
+        }
+      },
+      "minecraft:light_dampening": 0,
+      "netease:render_layer": {
+        "value": "alpha"
+      },
+      "netease:tier": {
+        "digger": "pickaxe"
+      },
+      "minecraft:max_stack_size": {
+        "value": 1
+      },
+      "minecraft:light_emission": 0
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 180, 0]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 90, 0]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, -90, 0]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('enderio:light') == 3",
+        "components": {
+          "minecraft:light_emission": 3
+        }
+      },
+      {
+        "condition": "query.block_state('enderio:light') == 5",
+        "components": {
+          "minecraft:light_emission": 5
+        }
+      },
+      {
+        "condition": "query.block_state('enderio:light') == 10",
+        "components": {
+          "minecraft:light_emission": 10
+        }
+      },
+      {
+        "condition": "query.block_state('enderio:light') == 15",
+        "components": {
+          "minecraft:light_emission": 15
+        }
+      }
+    ]
+  }
+}

@@ -6,6 +6,7 @@ from EnderIOScripts.alloy.client import AlloyView
 from EnderIOScripts.tools.soul_vial import RESULT_EVENT
 from EnderIOScripts.tools.soul_vial.client import filter_release, liquid_release, request_capture, show_result
 from EnderIOScripts.item_stack import include_item_data
+from EnderIOScripts.fluids import prevent_container_placement
 from EnderIOScripts.conduits import PORT_SCREEN
 from EnderIOScripts.conduits.client.display import PortDisplay
 from EnderIOScripts.conduits.client.screen import ConduitPortScreen
@@ -21,6 +22,10 @@ from EnderIOScripts.soul_binder import BLOCK as BINDER_BLOCK, EFFECT as BINDER_E
 from EnderIOScripts.soul_binder.client import SoulBinderView
 from EnderIOScripts.stirling import BLOCK as STIRLING_BLOCK, EFFECT as STIRLING_EFFECT
 from EnderIOScripts.stirling.client import StirlingView
+from EnderIOScripts.power import BANKS, ENGINE, VAT
+from EnderIOScripts.power.client import CapacitorBankView, SoulEngineView, VatView
+from EnderIOScripts.fluids import TANK, PRESSURIZED
+from EnderIOScripts.fluids.client import TankView
 
 
 ClientSystem = clientApi.GetClientSystemCls()
@@ -44,14 +49,21 @@ class EnderIOClient(ClientSystem):
         self.port_closing = False
         engine = (clientApi.GetEngineNamespace(), clientApi.GetEngineSystemName())
         self.display = PortDisplay(self, clientApi.GetEngineCompFactory(), clientApi.GetLevelId())
+        self.engine = SoulEngineView(self, NATIVE_ROOT)
+        self.bank = CapacitorBankView(self, NATIVE_ROOT)
+        self.vat = VatView(self, NATIVE_ROOT)
+        self.tank = TankView(self, NATIVE_ROOT)
         self.stirling = StirlingView(self, NATIVE_ROOT)
         self.alloy = AlloyView(self, NATIVE_ROOT)
         self.sag_mill = SagMillView(self, NATIVE_ROOT)
         self.slicer = SlicerView(self, NATIVE_ROOT)
         self.soul_binder = SoulBinderView(self, NATIVE_ROOT)
-        self.processing_views = (self.sag_mill, self.slicer, self.soul_binder)
-        self.machine_models = MachineModelDisplay(self, clientApi, (STIRLING_BLOCK, ALLOY_BLOCK, SAG_BLOCK, SLICER_BLOCK, BINDER_BLOCK))
-        self.machine_views = {view.screen: view for view in (self.stirling, self.alloy) + self.processing_views}
+        self.processing_views = (self.alloy, self.sag_mill, self.slicer, self.soul_binder, self.vat)
+        supported = (STIRLING_BLOCK, ALLOY_BLOCK, SAG_BLOCK, SLICER_BLOCK, BINDER_BLOCK,
+                     ENGINE, VAT, TANK, PRESSURIZED) + tuple(BANKS)
+        self.machine_models = MachineModelDisplay(self, clientApi, supported)
+        self.machine_views = {view.screen: view for view in (self.stirling, self.engine, self.tank, self.bank)
+                              + self.processing_views}
         self.proxy_screens = []
         if clientApi.GetPlatform() == 0:
             manager = clientApi.GetNativeScreenManagerCls().instance()
@@ -64,8 +76,8 @@ class EnderIOClient(ClientSystem):
             ("UiInitFinished", self, self.register),
             ("OnLocalPlayerStopLoading", self.display, self.display.on_world_ready),
             ("ModBlockEntityLoadedClientEvent", self, self.on_block_model_loaded),
-            ("ChunkAcquireDiscardedClientEvent", self.display, self.display.on_chunk_unloaded),
-            ("DimensionChangeClientEvent", self.display, self.display.on_dimension_changed),
+            ("ChunkAcquireDiscardedClientEvent", self, self.on_chunk_unloaded),
+            ("DimensionChangeClientEvent", self, self.on_dimension_changed),
             ("OnScriptTickClient", self, self.on_tick),
             ("GameRenderTickEvent", self, self.on_render_frame),
             ("PushScreenEvent", self, self.on_screen_pushed),
@@ -88,6 +100,7 @@ class EnderIOClient(ClientSystem):
             ("enderio", "server", APPEARANCE_EVENT, self.display, self.display.on_appearance),
             ("enderio", "server", MENU_STATE, self, self.on_machine_state),
             ("enderio", "server", MODEL_STATE, self.machine_models, self.machine_models.on_state),
+            ("enderio", "server", "SoulEngineEffect", self.engine, self.engine.on_effect),
             ("enderio", "server", STIRLING_EFFECT, self.stirling, self.stirling.on_effect),
             ("enderio", "server", ALLOY_EFFECT, self.alloy, self.alloy.on_effect),
             ("enderio", "server", SAG_EFFECT, self.sag_mill, self.sag_mill.on_effect),
@@ -127,6 +140,7 @@ class EnderIOClient(ClientSystem):
         self.vial_to_release = None
 
     def on_item_use(self, args):
+        prevent_container_placement(args, clientApi.GetEngineCompFactory())
         filter_release(self, args)
 
     def on_liquid_use(self, args):
@@ -135,6 +149,15 @@ class EnderIOClient(ClientSystem):
     def on_block_model_loaded(self, args):
         self.display.on_model_loaded(args)
         self.machine_models.on_load(args)
+
+    def on_chunk_unloaded(self, args):
+        self.display.on_chunk_unloaded(args)
+        self.machine_models.clear((args["dimension"], args["chunkPosX"], args["chunkPosZ"]))
+
+    def on_dimension_changed(self, args):
+        self.display.on_dimension_changed(args)
+        if args["playerId"] == clientApi.GetLocalPlayerId():
+            self.machine_models.clear()
 
     def register(self, args):
         factory = clientApi.GetEngineCompFactory()
@@ -195,7 +218,7 @@ class EnderIOClient(ClientSystem):
             view.on_add(args)
 
     def on_machine_remove(self, args):
-        for view in self.processing_views:
+        for view in self.processing_views + (self.tank,):
             view.on_remove(args)
 
     def on_machine_state(self, args):
@@ -238,6 +261,7 @@ class EnderIOClient(ClientSystem):
         self.panel.Update()
 
     def Destroy(self):
+        self.machine_models.clear()
         for view in self.machine_views.values():
             view.destroy()
         for screen in self.proxy_screens:

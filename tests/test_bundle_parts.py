@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import Mock, patch
 from types import SimpleNamespace
 
-from pack_paths import BEHAVIOR
+from pack_paths import BEHAVIOR, BLOCK_FILES
 from server_fixture import BlockEntityData, Container, Engine
 
 
@@ -101,7 +101,7 @@ class BundleInteractionTests(unittest.TestCase):
 
     def assert_natural_drop(self, expected):
         block = self.host.split(":")[1]
-        definition = json.loads((BEHAVIOR / "netease_blocks" / (block + ".json")).read_text())["minecraft:block"]
+        definition = json.loads(BLOCK_FILES[block].read_text())["minecraft:block"]
         loot = definition["components"]["minecraft:loot"]
         state = "query.block_state('enderio:content') == %d" % self.states[STATE]
         for variant in definition["permutations"]:

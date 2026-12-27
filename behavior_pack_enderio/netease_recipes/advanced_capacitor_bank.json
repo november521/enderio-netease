@@ -1,0 +1,17 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {"identifier": "enderio:craft_advanced_capacitor_bank"},
+    "tags": ["crafting_table"],
+    "pattern": ["ACA", "CRC", "ACA"],
+    "key": {
+      "A": {"tag": "c:ingots/conductive_alloy"},
+      "C": {"item": "enderio:double_layer_capacitor"},
+      "R": {"tag": "c:storage_blocks/redstone"}
+    },
+    "result": {
+      "item": "enderio:advanced_capacitor_bank",
+      "count": 1
+    }
+  }
+}

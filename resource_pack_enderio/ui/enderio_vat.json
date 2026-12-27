@@ -1,0 +1,299 @@
+{
+  "namespace": "enderio_vat",
+  "vat_screen@common.inventory_screen_common": {
+    "cache_screen": false,
+    "close_on_player_hurt": true,
+    "$screen_content": "enderio_vat.layout",
+    "$use_custom_pocket_toast|default": false,
+    "use_custom_pocket_toast": "$use_custom_pocket_toast",
+    "variables": [
+      {
+        "requires": "$pocket_screen",
+        "$screen_content": "enderio_vat.pocket_layout",
+        "$use_custom_pocket_toast": true
+      }
+    ]
+  },
+  "pocket_layout@enderio_vat.layout": {
+    "$port_pocket": true
+  },
+  "layout": {
+    "type": "panel",
+    "$port_pocket|default": false,
+    "controls": [
+      {
+        "container_gamepad_helpers@common.container_gamepad_helpers": {}
+      },
+      {
+        "selected_item_details_factory@common.selected_item_details_factory": {}
+      },
+      {
+        "item_lock_notification_factory@common.item_lock_notification_factory": {}
+      },
+      {
+        "gamepad_cursor_button@common.gamepad_cursor_button": {}
+      },
+      {
+        "inventory_selected_icon_button@common.inventory_selected_icon_button": {}
+      },
+      {
+        "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {}
+      },
+      {
+        "flying_item_renderer@common.flying_item_renderer": {
+          "layer": 32
+        }
+      },
+      {
+        "panel": {
+          "type": "panel",
+          "size": [
+            176,
+            166
+          ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "clips_children": false,
+          "controls": [
+            {
+              "close_tab_join@enderio_common.icon": {
+                "texture": "textures/ui/Black",
+                "size": [
+                  4,
+                  4
+                ],
+                "anchor_from": "top_right",
+                "anchor_to": "top_right",
+                "visible": false,
+                "layer": 0
+              }
+            },
+            {
+              "background@enderio_common.icon": {
+                "texture": "textures/ui/enderio/vat/background",
+                "size": [
+                  176,
+                  166
+                ],
+                "offset": [
+                  0,
+                  0
+                ],
+                "layer": 1,
+                "uv": [
+                  0,
+                  0
+                ],
+                "uv_size": [
+                  176,
+                  166
+                ]
+              }
+            },
+            {
+              "no_drop@enderio_common.container_no_drop": {}
+            },
+            {
+              "vat_marker@enderio_common.empty": {
+                "visible": false
+              }
+            },
+            {
+              "inventory@enderio_machine.player_inventory": {
+                "offset": [
+                  7,
+                  83
+                ]
+              }
+            },
+            {
+              "redstone@enderio_common.icon_button": {
+                "$icon": "textures/ui/enderio/redstone_always_active",
+                "offset": [
+                  154,
+                  25
+                ],
+                "layer": 6
+              }
+            },
+            {
+              "io@enderio_machine_io.config_button": {
+                "offset": [
+                  154,
+                  43
+                ],
+                "layer": 6
+              }
+            },
+            {
+              "status@enderio_machine.status_button": {
+                "$status_icon": "textures/ui/enderio/stirling/status_idle",
+                "offset": [
+                  151,
+                  61
+                ],
+                "size": [
+                  22,
+                  22
+                ],
+                "layer": 6
+              }
+            },
+            {
+              "input@enderio_common.liquid_gauge": {
+                "size": [
+                  15,
+                  47
+                ],
+                "offset": [
+                  30,
+                  12
+                ]
+              }
+            },
+            {
+              "input_hit@enderio_common.touch_area": {
+                "offset": [
+                  28,
+                  11
+                ],
+                "size": [
+                  19,
+                  49
+                ],
+                "layer": 6,
+                "controls": [
+                  {
+                    "idle@enderio_common.empty": {}
+                  }
+                ]
+              }
+            },
+            {
+              "output@enderio_common.liquid_gauge": {
+                "size": [
+                  15,
+                  47
+                ],
+                "offset": [
+                  132,
+                  12
+                ]
+              }
+            },
+            {
+              "output_hit@enderio_common.touch_area": {
+                "offset": [
+                  130,
+                  11
+                ],
+                "size": [
+                  19,
+                  49
+                ],
+                "layer": 6,
+                "controls": [
+                  {
+                    "idle@enderio_common.empty": {}
+                  }
+                ]
+              }
+            },
+            {
+              "progress@enderio_common.liquid_gauge": {
+                "size": [26, 28],
+                "clip_pixelperfect": false,
+                "offset": [
+                  76,
+                  34
+                ]
+              }
+            },
+            {
+              "cover@enderio_common.icon": {
+                "texture": "textures/ui/enderio/vat/background",
+                "size": [
+                  26,
+                  28
+                ],
+                "offset": [
+                  76,
+                  34
+                ],
+                "uv": [
+                  0,
+                  228
+                ],
+                "uv_size": [
+                  26,
+                  28
+                ],
+                "layer": 3
+              }
+            },
+            {
+              "flame@enderio_common.icon": {
+                "texture": "textures/ui/enderio/vat/background",
+                "offset": [82, 64],
+                "size": [14, 14],
+                "uv": [176, 0],
+                "uv_size": [14, 14],
+                "clip_direction": "down",
+                "clip_pixelperfect": false,
+                "clip_ratio": 1,
+                "layer": 2
+              }
+            },
+            {
+              "progress_hit@enderio_common.picker_input": {
+                "offset": [76, 34],
+                "size": [26, 44],
+                "layer": 6
+              }
+            },
+            {
+              "reagent0@enderio_machine.slot": {
+                "$slot": 0,
+                "offset": [
+                  55,
+                  11
+                ]
+              }
+            },
+            {
+              "reagent1@enderio_machine.slot": {
+                "$slot": 1,
+                "offset": [
+                  104,
+                  11
+                ]
+              }
+            },
+            {
+              "close_tab@enderio_machine.close_tab": {"visible": false}
+            },
+            {
+              "io_overlay@enderio_machine_io.io_overlay": {
+                "$io_size": [
+                  162,
+                  76
+                ],
+                "offset": [
+                  7,
+                  83
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {"compact_close_area@enderio_machine.compact_close_area": {"$compact_offset": [-8, 7]}},
+      {
+        "redstone_overlay@enderio_machine.redstone_overlay": {}
+      },
+      {
+        "tooltip_layer@enderio_common.tooltip_layer": {}
+      }
+    ]
+  }
+}

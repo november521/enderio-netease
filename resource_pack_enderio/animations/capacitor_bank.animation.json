@@ -1,0 +1,26 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.enderio.bank_fill": {
+      "loop": true,
+      "bones": {
+        "north_charge": {
+          "position": [0, "(variable.eio_north_style == 1 || variable.eio_north_style == 2) ? 3.0 : 0.0", 0],
+          "scale": [1, "variable.eio_north_fill", 1]
+        },
+        "south_charge": {
+          "position": [0, "(variable.eio_south_style == 1 || variable.eio_south_style == 2) ? 3.0 : 0.0", 0],
+          "scale": [1, "variable.eio_south_fill", 1]
+        },
+        "west_charge": {
+          "position": [0, "(variable.eio_west_style == 1 || variable.eio_west_style == 2) ? 3.0 : 0.0", 0],
+          "scale": [1, "variable.eio_west_fill", 1]
+        },
+        "east_charge": {
+          "position": [0, "(variable.eio_east_style == 1 || variable.eio_east_style == 2) ? 3.0 : 0.0", 0],
+          "scale": [1, "variable.eio_east_fill", 1]
+        }
+      }
+    }
+  }
+}

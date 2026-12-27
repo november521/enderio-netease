@@ -1,0 +1,17 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {"identifier": "enderio:craft_vibrant_capacitor_bank_upgrade"},
+    "tags": ["crafting_table"],
+    "pattern": ["AOA", "OCO", "AOA"],
+    "key": {
+      "A": {"tag": "c:ingots/conductive_alloy"},
+      "C": {"tag": "c:gems/vibrant_crystal"},
+      "O": {"item": "enderio:octadic_capacitor"}
+    },
+    "result": {
+      "item": "enderio:vibrant_capacitor_bank",
+      "count": 1
+    }
+  }
+}

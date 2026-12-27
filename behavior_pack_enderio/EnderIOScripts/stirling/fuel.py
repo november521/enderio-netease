@@ -1,4 +1,4 @@
-from EnderIOScripts.item_stack import item_name
+from EnderIOScripts.item_stack import COLORS, WOODS, item_name
 
 
 # Java 1.21.1 furnace burn ticks, restricted to mapped Bedrock items whose
@@ -19,9 +19,6 @@ FUELS = {
     "fishing_rod": 300, "wooden_pickaxe": 200, "wooden_axe": 200,
     "wooden_sword": 200, "wooden_shovel": 200, "wooden_hoe": 200,
 }
-WOODS = ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry")
-COLORS = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
-          "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")
 
 for wood in WOODS + ("bamboo",):
     for suffix, ticks in (

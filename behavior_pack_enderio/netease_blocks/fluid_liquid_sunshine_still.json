@@ -1,0 +1,17 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:fluid_liquid_sunshine_still",
+      "base_block": "liquid",
+      "category": "none"
+    },
+    "components": {
+      "netease:liquid": {
+        "liquid_color": [231, 240, 237, 226],
+        "bucket_name": "enderio:liquid_sunshine_bucket"
+      },
+      "minecraft:block_light_emission": 1.0
+    }
+  }
+}

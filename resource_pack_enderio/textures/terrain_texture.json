@@ -150,6 +150,137 @@
     },
     "enderio:soul_binder_front_active": {
       "textures": "textures/blocks/soul_binder_front_active"
+    },
+    "enderio:soul_engine_front": {
+      "textures": "textures/blocks/soul_engine_front"
+    },
+    "enderio:soul_engine_front_active": {
+      "textures": "textures/blocks/soul_engine_front_active"
+    },
+    "enderio:vat_front": {
+      "textures": "textures/blocks/vat_front"
+    },
+    "enderio:vat_top": {
+      "textures": "textures/blocks/vat_top"
+    },
+    "enderio:vat_back": {
+      "textures": "textures/blocks/vat_back"
+    },
+    "enderio:energetic_top": {
+      "textures": "textures/blocks/energetic_top"
+    },
+    "enderio:energetic_side": {
+      "textures": "textures/blocks/energetic_side"
+    },
+    "enderio:pulsating_top": {
+      "textures": "textures/blocks/pulsating_top"
+    },
+    "enderio:pulsating_side": {
+      "textures": "textures/blocks/pulsating_side"
+    },
+    "enderio:vibrant_top": {
+      "textures": "textures/blocks/vibrant_top"
+    },
+    "enderio:vibrant_side": {
+      "textures": "textures/blocks/vibrant_side"
+    },
+    "enderio:fluid_hootch_still": {
+      "textures": "textures/blocks/hootch_still_frames"
+    },
+    "enderio:flowing_fluid_hootch_still": {
+      "textures": "textures/blocks/hootch_flowing_frames",
+      "quad": 1
+    },
+    "enderio:fluid_rocket_fuel_still": {
+      "textures": "textures/blocks/rocket_fuel_still_frames"
+    },
+    "enderio:flowing_fluid_rocket_fuel_still": {
+      "textures": "textures/blocks/rocket_fuel_flowing_frames",
+      "quad": 1
+    },
+    "enderio:fluid_dew_of_the_void_still": {
+      "textures": "textures/blocks/dew_of_the_void_still_frames"
+    },
+    "enderio:flowing_fluid_dew_of_the_void_still": {
+      "textures": "textures/blocks/dew_of_the_void_flowing_frames",
+      "quad": 1
+    },
+    "enderio:fluid_nutrient_distillation_still": {
+      "textures": "textures/blocks/nutrient_distillation_still_frames"
+    },
+    "enderio:flowing_fluid_nutrient_distillation_still": {
+      "textures": "textures/blocks/nutrient_distillation_flowing_frames",
+      "quad": 1
+    },
+    "enderio:fluid_liquid_sunshine_still": {
+      "textures": "textures/blocks/liquid_sunshine_still_frames"
+    },
+    "enderio:flowing_fluid_liquid_sunshine_still": {
+      "textures": "textures/blocks/liquid_sunshine_flowing_frames",
+      "quad": 1
+    },
+    "enderio:fluid_liquid_darkness_still": {
+      "textures": "textures/blocks/liquid_darkness_still_frames"
+    },
+    "enderio:flowing_fluid_liquid_darkness_still": {
+      "textures": "textures/blocks/liquid_darkness_flowing_frames",
+      "quad": 1
+    },
+    "enderio:fluid_vapor_of_levity_still": {
+      "textures": "textures/blocks/vapor_of_levity_still_frames"
+    },
+    "enderio:flowing_fluid_vapor_of_levity_still": {
+      "textures": "textures/blocks/vapor_of_levity_flowing_frames",
+      "quad": 1
+    },
+    "enderio:fluid_fire_water_still": {
+      "textures": "textures/blocks/fire_water_still_frames"
+    },
+    "enderio:flowing_fluid_fire_water_still": {
+      "textures": "textures/blocks/fire_water_flowing_frames",
+      "quad": 1
+    },
+    "enderio:fluid_xp_juice_still": {
+      "textures": "textures/blocks/xp_juice_still_frames"
+    },
+    "enderio:flowing_fluid_xp_juice_still": {
+      "textures": "textures/blocks/xp_juice_flowing_frames",
+      "quad": 1
+    },
+    "enderio:fluid_cloud_seed_still": {
+      "textures": "textures/blocks/cloud_seed_still_frames"
+    },
+    "enderio:flowing_fluid_cloud_seed_still": {
+      "textures": "textures/blocks/cloud_seed_flowing_frames",
+      "quad": 1
+    },
+    "enderio:fluid_cloud_seed_concentrated_still": {
+      "textures": "textures/blocks/cloud_seed_concentrated_still_frames"
+    },
+    "enderio:flowing_fluid_cloud_seed_concentrated_still": {
+      "textures": "textures/blocks/cloud_seed_concentrated_flowing_frames",
+      "quad": 1
+    },
+    "enderio:basic_capacitor_bank": {
+      "textures": "textures/blocks/basic_capacitor_bank"
+    },
+    "enderio:advanced_capacitor_bank": {
+      "textures": "textures/blocks/advanced_capacitor_bank"
+    },
+    "enderio:vibrant_capacitor_bank": {
+      "textures": "textures/blocks/vibrant_capacitor_bank"
+    },
+    "enderio:capacitor_bank_bar_end": {
+      "textures": "textures/blocks/capacitor_bank_bar_end"
+    },
+    "enderio:fluid_tank": {
+      "textures": "textures/blocks/fluid_tank"
+    },
+    "enderio:pressurized_fluid_tank": {
+      "textures": "textures/blocks/pressurized_fluid_tank"
+    },
+    "enderio:dark_steel_bars": {
+      "textures": "textures/blocks/dark_steel_bars"
     }
   }
 }

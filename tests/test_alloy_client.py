@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import Mock, call, patch
 
 from client_fixture import client_modules, make_client_screen
-from pack_paths import BEHAVIOR, RESOURCES
+from pack_paths import BEHAVIOR, BLOCK_FILES, RESOURCES
 
 
 class AlloyClientTests(unittest.TestCase):
@@ -34,6 +34,31 @@ class AlloyClientTests(unittest.TestCase):
             view.update()
             view.update()
             refresh.assert_called_once_with()
+
+    def test_both_flames_use_one_interpolated_value_without_redrawing_the_menu(self):
+        view, node = self.make_view()
+        view.on_state(dict(open=True, session=8))
+        view.on_push({"screenDef": view.screen})
+        view.update()
+        full = dict(session=8, installed=True, energy=500, capacity=1000, progress=0.4,
+                    mode="all", status="active", reasons=["active"], redstone="always_active",
+                    position=(1, 2, 3), facing="west", faces={})
+        with patch("time.time", return_value=1.0) as clock:
+            view.on_state(full)
+            clock.return_value = 1.1
+            view.on_state(dict(session=8, progress_step=0.5))
+            view.on_state(dict(session=7, progress_step=0.9))
+            view.on_state(dict(session=8, progress_step=0.3))
+            self.assertEqual(view.panel.tip_content("progress"), ("进度 50％",))
+            view.panel.render_progress(1.25)
+            for side in ("left", "right"):
+                clip = view.panel.get("/progress_" + side).asImage().SetSpriteClipRatio
+                self.assertAlmostEqual(clip.call_args.args[0], 0.55)
+            view.panel.get("/energy").asImage().SetSpriteClipRatio.assert_called_once()
+            view.on_state(dict(full, progress=0.5, status="disabled", reasons=["redstone"]))
+            view.on_state(dict(session=8, progress_step=0.6))
+            view.panel.render_progress(2.0)
+            clip.assert_called_with(0.5)
 
     def test_native_open_mode_selection_and_server_confirmed_progress(self):
         view, node = self.make_view()
@@ -146,9 +171,10 @@ class AlloyClientTests(unittest.TestCase):
     def test_layout_matches_native_container_and_upstream_slot_positions(self):
         def load(path):
             return json.loads(path.read_text(encoding="utf8"))
-        component = load(BEHAVIOR / "netease_blocks/alloy_smelter.json")["minecraft:block"]["components"]
+        component = load(BLOCK_FILES["alloy_smelter"])["minecraft:block"]["components"]
         container = component["netease:block_container"]
         ui = load(RESOURCES / "ui/enderio_alloy.json")
+        self.assertFalse(ui["progress@enderio_common.icon"]["clip_pixelperfect"])
         namespace, name = container["screen_name"].split(".")
         self.assertEqual(ui["namespace"], namespace)
         self.assertIn(name + "@common.inventory_screen_common", ui)

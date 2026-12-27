@@ -39,6 +39,20 @@
       }}
     ]
   },
+  "compact_close_area": {
+    "type": "panel",
+    "$compact_offset|default": [-25, 7],
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "size": [176, 166],
+    "controls": [
+      {"close@enderio_machine.close_tab": {
+        "texture": "textures/ui/enderio/button_18",
+        "size": [18, 18],
+        "offset": "$compact_offset"
+      }}
+    ]
+  },
   "redstone_overlay": {
     "type": "panel",
     "anchor_from": "top_left",

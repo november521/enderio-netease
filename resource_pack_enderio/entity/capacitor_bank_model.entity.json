@@ -1,0 +1,92 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enderio:capacitor_bank_model",
+      "materials": {"default": "entity_alphatest"},
+      "textures": {
+        "push": "textures/ui/enderio/machine_io/face_mode_push",
+        "pull": "textures/ui/enderio/machine_io/face_mode_pull",
+        "both": "textures/ui/enderio/machine_io/face_mode_both",
+        "disable": "textures/ui/enderio/machine_io/face_mode_disable",
+        "default": "textures/ui/enderio/machine_io/face_mode_push",
+        "fill": "textures/blocks/capacitor_bank_bar_energy",
+        "frame": "textures/blocks/capacitor_bank_bar_end",
+        "middle": "textures/blocks/capacitor_bank/capacitor_bank_bar_full",
+        "tile_1x1_full": "textures/blocks/capacitor_bank/1x1_full",
+        "tile_small_l": "textures/blocks/capacitor_bank/small_l",
+        "tile_small_r": "textures/blocks/capacitor_bank/small_r",
+        "tile_small_lr": "textures/blocks/capacitor_bank/small_lr",
+        "tile_small_u": "textures/blocks/capacitor_bank/small_u",
+        "tile_small_d": "textures/blocks/capacitor_bank/small_d",
+        "tile_small_ud": "textures/blocks/capacitor_bank/small_ud",
+        "tile_corner_tl": "textures/blocks/capacitor_bank/corner_tl",
+        "tile_corner_tr": "textures/blocks/capacitor_bank/corner_tr",
+        "tile_corner_bl": "textures/blocks/capacitor_bank/corner_bl",
+        "tile_corner_br": "textures/blocks/capacitor_bank/corner_br",
+        "tile_side_t": "textures/blocks/capacitor_bank/side_t",
+        "tile_side_b": "textures/blocks/capacitor_bank/side_b",
+        "tile_side_l": "textures/blocks/capacitor_bank/side_l",
+        "tile_side_r": "textures/blocks/capacitor_bank/side_r",
+        "tile_full": "textures/blocks/capacitor_bank/full"
+      },
+      "geometry": {
+        "default": "geometry.enderio.io_decals",
+        "decal": "geometry.enderio.io_decals",
+        "north_screen": "geometry.enderio.bank_north_screen",
+        "south_screen": "geometry.enderio.bank_south_screen",
+        "west_screen": "geometry.enderio.bank_west_screen",
+        "east_screen": "geometry.enderio.bank_east_screen",
+        "frame": "geometry.enderio.bank_frame",
+        "fill": "geometry.enderio.bank_fill"
+      },
+      "scripts": {
+        "initialize": [
+          "variable.eio_down = 0.0;",
+          "variable.eio_up = 0.0;",
+          "variable.eio_north = 0.0;",
+          "variable.eio_south = 0.0;",
+          "variable.eio_west = 0.0;",
+          "variable.eio_east = 0.0;",
+          "variable.eio_north_style = 0.0;",
+          "variable.eio_north_fill = 0.0;",
+          "variable.eio_south_style = 0.0;",
+          "variable.eio_south_fill = 0.0;",
+          "variable.eio_west_style = 0.0;",
+          "variable.eio_west_fill = 0.0;",
+          "variable.eio_east_style = 0.0;",
+          "variable.eio_east_fill = 0.0;"
+        ],
+        "animate": ["charge"]
+      },
+      "render_controllers": [
+        {
+          "controller.render.enderio.bank_frame": "(variable.eio_north_style >= 1 && variable.eio_north_style <= 3) || (variable.eio_south_style >= 1 && variable.eio_south_style <= 3) || (variable.eio_west_style >= 1 && variable.eio_west_style <= 3) || (variable.eio_east_style >= 1 && variable.eio_east_style <= 3)"
+        },
+        {
+          "controller.render.enderio.bank_middle": "(variable.eio_north_style >= 2 && variable.eio_north_style <= 4) || (variable.eio_south_style >= 2 && variable.eio_south_style <= 4) || (variable.eio_west_style >= 2 && variable.eio_west_style <= 4) || (variable.eio_east_style >= 2 && variable.eio_east_style <= 4)"
+        },
+        {
+          "controller.render.enderio.bank_fill": "variable.eio_north_fill > 0.0 || variable.eio_south_fill > 0.0 || variable.eio_west_fill > 0.0 || variable.eio_east_fill > 0.0"
+        },
+        {"controller.render.enderio.bank_north_screen": "variable.eio_north_style >= 5"},
+        {"controller.render.enderio.bank_south_screen": "variable.eio_south_style >= 5"},
+        {"controller.render.enderio.bank_west_screen": "variable.eio_west_style >= 5"},
+        {"controller.render.enderio.bank_east_screen": "variable.eio_east_style >= 5"},
+        {
+          "controller.render.enderio.io_push": "variable.eio_down == 1 || variable.eio_up == 1 || variable.eio_north == 1 || variable.eio_south == 1 || variable.eio_west == 1 || variable.eio_east == 1"
+        },
+        {
+          "controller.render.enderio.io_pull": "variable.eio_down == 2 || variable.eio_up == 2 || variable.eio_north == 2 || variable.eio_south == 2 || variable.eio_west == 2 || variable.eio_east == 2"
+        },
+        {
+          "controller.render.enderio.io_both": "variable.eio_down == 3 || variable.eio_up == 3 || variable.eio_north == 3 || variable.eio_south == 3 || variable.eio_west == 3 || variable.eio_east == 3"
+        },
+        {
+          "controller.render.enderio.io_disable": "variable.eio_down == 4 || variable.eio_up == 4 || variable.eio_north == 4 || variable.eio_south == 4 || variable.eio_west == 4 || variable.eio_east == 4"
+        }
+      ],
+      "animations": {"charge": "animation.enderio.bank_fill"}
+    }
+  }
+}

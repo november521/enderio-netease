@@ -7,7 +7,7 @@ import sys
 import unittest
 
 from client_fixture import client_modules, make_client_screen
-from pack_paths import BEHAVIOR, RESOURCES
+from pack_paths import BEHAVIOR, ITEM_FILES, RESOURCES
 from server_fixture import Engine
 
 with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
@@ -513,7 +513,7 @@ class SoulVialTests(unittest.TestCase):
             names = [json.loads(file.read_bytes())["minecraft:item"]["description"]["identifier"]
                      for file in (root/folder).glob("*.json")]
             self.assertCountEqual([n for n in names if "soul_vial" in n], [VIAL] + list(TEMPLATE_AUX))
-        behavior = json.loads((BEHAVIOR/"netease_items_beh/soul_vial.json").read_bytes())["minecraft:item"]
+        behavior = json.loads(ITEM_FILES["soul_vial"].read_bytes())["minecraft:item"]
         self.assertTrue(behavior["components"]["minecraft:stacked_by_data"])
         self.assertTrue(behavior["components"]["netease:liquid_clipped"])
         self.assertNotIn("minecraft:foil", behavior["components"])

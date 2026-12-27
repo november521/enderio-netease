@@ -489,6 +489,15 @@ class StirlingClientTest(unittest.TestCase):
                 view.panel.get("/close_tab").SetVisible.assert_not_called()
                 view.panel.get("/close_tab/close").asButton.assert_not_called()
 
+    def test_output_label_does_not_claim_generation_when_stopped(self):
+        _, view = self.make_view(0)
+        panel = view.panel
+        label = panel.get("/generation").asLabel().SetText
+        label.assert_called_with("发电功率 40 µI/t")
+        for status in ("idle", "disabled", "error"):
+            panel.draw(dict(panel.state, status=status))
+            label.assert_called_with("发电功率 0 µI/t")
+
     def test_desktop_energy_tooltip_uses_the_native_hover_renderer(self):
         _, view = self.make_view(0)
         panel = view.panel

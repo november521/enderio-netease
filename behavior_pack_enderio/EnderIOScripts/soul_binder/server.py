@@ -19,7 +19,6 @@ class SoulBinder(SingleInputProcessor):
     state_store = STATE
     capacity = CAPACITY
     capacitor_slot = CAPACITOR
-    sync_interval = 4
     inputs = INPUTS
     outputs = OUTPUTS
     inventory_type = BinderInventory

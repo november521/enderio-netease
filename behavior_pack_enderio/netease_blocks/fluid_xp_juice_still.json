@@ -1,0 +1,17 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:fluid_xp_juice_still",
+      "base_block": "liquid",
+      "category": "none"
+    },
+    "components": {
+      "netease:liquid": {
+        "liquid_color": [244, 255, 201, 255],
+        "bucket_name": "enderio:xp_juice_bucket"
+      },
+      "minecraft:block_light_emission": 0.6666666666666666
+    }
+  }
+}

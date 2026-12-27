@@ -1,0 +1,38 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:vibrant_capacitor_bank",
+      "category": "enderio",
+      "base_block": "netease_container",
+      "traits": {
+        "minecraft:placement_direction": {"enabled_states": ["minecraft:cardinal_direction"]}
+      }
+    },
+    "components": {
+      "minecraft:geometry": {"identifier": "geometry.enderio.alloy_storage_block"},
+      "minecraft:material_instances": {
+        "*": {"texture": "enderio:vibrant_capacitor_bank", "render_method": "alpha_test"}
+      },
+      "minecraft:item_visual": {
+        "geometry": "geometry.enderio.capacitor_bank",
+        "material_instances": {
+          "*": {"texture": "enderio:vibrant_capacitor_bank", "render_method": "alpha_test"},
+          "meter": {"texture": "enderio:capacitor_bank_bar_end", "render_method": "alpha_test"}
+        }
+      },
+      "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.5},
+      "minecraft:destructible_by_explosion": {"explosion_resistance": 8},
+      "minecraft:loot": "loot_tables/blocks/vibrant_capacitor_bank.json",
+      "netease:block_entity": {"tick": true, "movable": false},
+      "netease:listen_block_remove": {"value": true},
+      "netease:redstone": {"type": "consumer"},
+      "netease:block_container": {
+        "screen_name": "enderio_capacitor_bank.capacitor_bank_screen",
+        "custom_description": "EnderIO Capacitor Bank",
+        "container_size": 1,
+        "hopper": {"input": false, "output": false}
+      }
+    }
+  }
+}

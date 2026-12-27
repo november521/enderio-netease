@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from pack_paths import BEHAVIOR, RESOURCES
+from pack_paths import BEHAVIOR, BLOCK_FILES, RESOURCES
 from server_fixture import BLOCK_ID, BlockEntityData, Engine, Storage, chunk_entry
 
 
@@ -368,7 +368,7 @@ class StirlingGeneratorTest(unittest.TestCase):
         self.assertEqual(self.server.messages[-1][1], "MachineMenuState")
 
     def test_block_and_recipe_cross_references(self):
-        block = json.loads((BEHAVIOR / "netease_blocks/stirling_generator.json").read_text())["minecraft:block"]
+        block = json.loads(BLOCK_FILES["stirling_generator"].read_text())["minecraft:block"]
         components = block["components"]
         self.assertEqual(components["minecraft:geometry"]["identifier"], components["minecraft:item_visual"]["geometry"])
         self.assertEqual(components["netease:block_container"]["container_size"], 2)
@@ -445,7 +445,11 @@ class StirlingGeneratorTest(unittest.TestCase):
         self.assertIn({"requires": "$pocket_screen", "$screen_content": "enderio_stirling.pocket_layout",
                        "$use_custom_pocket_toast": True}, screen["variables"])
         self.assertEqual(ui["pocket_layout@enderio_stirling.layout"], {"$port_pocket": True})
-        self.assertEqual(panel["close_tab@enderio_machine.close_tab"], {})
+        self.assertEqual(panel["close_tab@enderio_machine.close_tab"], {"visible": False})
+        self.assertIn("compact_close_area@enderio_machine.compact_close_area", layout)
+        compact = machine_ui["compact_close_area"]
+        self.assertEqual(compact["size"], layout["panel"]["size"])
+        self.assertIn("close@enderio_machine.close_tab", compact["controls"][0])
         tab = machine_ui["close_tab@enderio_common.icon"]
         self.assertEqual(tab["texture"], "textures/ui/toolbar_background")
         self.assertEqual(tab["anchor_from"], "top_right")

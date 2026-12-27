@@ -1,4 +1,4 @@
-from EnderIOScripts.machines.process_state import ProcessState
+from EnderIOScripts.machines.process_state import ProcessState, crafting_progress
 from EnderIOScripts.slice_and_splice import BLOCK
 
 
@@ -37,10 +37,9 @@ def advance(state, level, enabled, recipe, tools_ready):
 def snapshot(state, level, reason, facing, completed):
     task = state.get("task")
     capacity = CAPACITY * level * level
-    progress = float(task["spent"]) / task["energy"] if task else float(completed)
     status = {"active": "active", "redstone": "disabled", "empty": "idle"}.get(reason, "error")
     return dict(redstone=state["redstone"], faces=state["faces"], installed=bool(level),
                 energy=min(state["energy"], capacity), capacity=capacity, usage=USAGE * level * level,
-                progress=progress, progress_input=task["recipe"] if task else "", completed=completed,
+                progress=crafting_progress(state, completed), progress_input=task["recipe"] if task else "", completed=completed,
                 delivering="delivery" in state, status=status, reasons=[reason], active=reason == "active",
                 facing=facing)

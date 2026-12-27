@@ -139,6 +139,9 @@ class Engine:
         self.world_data[key] = value
         return True
 
+    def CleanExtraData(self, key):
+        return self.world_data.pop(key, None) is not None
+
     def get_block_capability(self, dimension, position, face, capability):
         self.port_queries.append((dimension, position, face, capability))
         sided_ports = self.sided_item_ports.get((dimension, position))

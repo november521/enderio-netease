@@ -2,6 +2,7 @@
 from copy import deepcopy
 
 from EnderIOScripts.api.soul.soul_bound_utils import soul_fields, soul_tags
+from EnderIOScripts.item_exchange import HeldExchange
 from EnderIOScripts.item_stack import item_name
 from EnderIOScripts.tools.soul_vial import CAPTURED, VIAL, vial_aux
 from EnderIOScripts.machines.inventory import NativeInventory, stack_identity
@@ -97,93 +98,13 @@ def update_vial_icon(items, area, slot, souls):
         items.SetPlayerAllItems({(area, slot): original})
 
 
-class BottleExchange(object):
-    """Exchange one held bottle and retain the exact slot or drop for rollback."""
-    size = 36
+class BottleExchange(HeldExchange):
+    stack_limit = 64
+    matches = staticmethod(matches)
+    verify = staticmethod(verify_write)
 
-    def __init__(self, server, player, pos_type, pressed_slot):
-        self.server = server
-        self.player = player
-        self.items = server.factory.CreateItem(player)
-        self.pos_type = pos_type
-        self.slot = self.items.GetSelectSlotId()
-        # Every captured individual uses the same aux. A delayed click must
-        # not operate on a different bottle after a hotbar selection change.
-        selected = type(pressed_slot) is int and 0 <= pressed_slot < 9 and pressed_slot == self.slot
-        self.original = self.read(self.slot) if selected else None
-        self.reset()
-
-    def reset(self):
-        self.other = None
-        self.previous = None
-        self.drop = None
-
-    def read(self, slot):
-        return self.items.GetPlayerItem(self.pos_type, slot, True)
-
-    def write(self, slot, stack):
-        if not stack or not stack.get("count"):
-            return self.items.SetInvItemNum(slot, 0)
-        key = (self.pos_type, slot)
-        self.items.SetPlayerAllItems({key: stack})
-        return verify_write(self.read(slot), stack, slot)
-
-    def drop_position(self):
-        return self.server.factory.CreatePos(self.player).GetFootPos()
-
-    def debit(self, remainder):
-        return (self.items.SetInvItemNum(self.slot, remainder["count"])
-                and matches(self.read(self.slot), remainder))
-
-    def reserve(self, result, dimension):
-        count = self.original["count"]
-        if count == 1:
-            if self.write(self.slot, result):
-                return True
-            self.write(self.slot, self.original)
-            return False
-
-        # Keep the rest in hand. Only ordinary empty bottles can merge.
-        free = None
-        for slot in range(self.size):
-            if slot == self.slot:
-                continue
-            current = self.read(slot)
-            if not current or item_name(current) == "minecraft:air" or not current.get("count"):
-                if free is None:
-                    free = slot
-            elif (vial_aux(result) == 0 and stack_identity(current) == stack_identity(result)
-                  and current["count"] < 64):
-                self.other, self.previous = slot, current
-                break
-        if self.other is None:
-            self.other = free
-        if self.other is not None:
-            stack = dict(result, count=1 + (self.previous or {}).get("count", 0))
-            if not self.write(self.other, stack):
-                self.write(self.other, self.previous)
-                return False
-        else:
-            pos = self.drop_position()
-            if pos is None:
-                return False
-            self.drop = self.server.CreateEngineItemEntity(result, dimension, pos)
-            if not self.drop or self.drop in ("-1", -1):
-                return False
-            if not verify_write(self.items.GetDroppedItem(self.drop, True), result, "drop"):
-                self.server.DestroyEntity(self.drop)
-                return False
-        if self.debit(dict(self.original, count=count - 1)):
-            return True
-        self.rollback()
-        return False
-
-    def rollback(self):
-        if self.drop:
-            self.server.DestroyEntity(self.drop)
-        elif self.other is not None:
-            self.write(self.other, self.previous)
-        self.write(self.slot, self.original)
+    def can_merge(self, result):
+        return vial_aux(result) == 0
 
 
 class DispenserExchange(BottleExchange):

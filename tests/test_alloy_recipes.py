@@ -4,7 +4,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from pack_paths import BEHAVIOR, RESOURCES
+from pack_paths import BEHAVIOR, BLOCK_FILES, ITEM_FILES, RESOURCES
 
 with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
     from EnderIOScripts.alloy import recipes
@@ -35,9 +35,8 @@ class AlloyRecipeTests(unittest.TestCase):
                     self.assertEqual(match["energy"], energy)
                     self.assertEqual(match["consume"], [s["count"] if s else 0 for s in slots])
                 if product.startswith("enderio:"):
-                    file_name = product.split(":")[1] + ".json"
-                    self.assertTrue(any((BEHAVIOR / folder / file_name).exists()
-                                        for folder in ("netease_items_beh", "netease_blocks")))
+                    short = product.split(":")[1]
+                    self.assertTrue(short in ITEM_FILES or short in BLOCK_FILES)
 
     def test_partial_alloy_accepts_incremental_counts_and_requires_distinct_slots(self):
         quartz = stack("minecraft:quartz", 3)
@@ -84,8 +83,7 @@ class AlloyRecipeTests(unittest.TestCase):
         atlas = json.loads((RESOURCES / "textures/item_texture.json").read_text())["texture_data"]
         for tag in recipes.TAG_MEMBERS.values():
             for name in tag:
-                if name.startswith("enderio:") and (BEHAVIOR / "netease_items_beh" /
-                                                      (name[8:] + ".json")).exists():
+                if name.startswith("enderio:") and name[8:] in ITEM_FILES:
                     with self.subTest(item=name):
                         definition = RESOURCES / "netease_items_res" / (name[8:] + ".json")
                         item = json.loads(definition.read_text())["minecraft:item"]

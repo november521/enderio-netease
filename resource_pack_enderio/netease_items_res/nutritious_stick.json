@@ -1,0 +1,11 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:nutritious_stick"
+    },
+    "components": {
+      "minecraft:icon": "enderio_nutritious_stick"
+    }
+  }
+}

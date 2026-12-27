@@ -2,6 +2,11 @@
 import json
 
 
+WOODS = ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry")
+COLORS = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
+          "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")
+
+
 def _encode_nbt_strings(value):
     # The Python 2 native NBT reader requires UTF-8 byte strings, including
     # the __type__ and __value__ keys nested inside entity and item lists.

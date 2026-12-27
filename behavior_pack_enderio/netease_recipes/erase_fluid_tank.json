@@ -1,0 +1,20 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "ingredients": [
+      {
+        "item": "enderio:fluid_tank"
+      }
+    ],
+    "result": {
+      "item": "enderio:fluid_tank",
+      "count": 1
+    },
+    "description": {
+      "identifier": "enderio:erase_fluid_tank"
+    },
+    "tags": [
+      "crafting_table"
+    ]
+  }
+}

@@ -18,16 +18,19 @@ def write_returns(data, key, pending):
 
 
 class ProcessingMachine(NativeMachine):
+    def pending_returns(self, data):
+        return read_returns(data, self.returns_key)
+
     def return_at(self, inventory, slot, stack):
         # A short native write must not discard or duplicate debited items.
         pos = tuple(n + 0.5 for n in inventory.position)
         entity = self.server.CreateEngineItemEntity(stack, inventory.dimension, pos)
-        if not entity or entity == "-1":
+        if not entity or entity in ("-1", -1):
             data = self.data_at(inventory.dimension, inventory.position)
-            write_returns(data, self.returns_key, read_returns(data, self.returns_key) + [[slot, stack]])
+            write_returns(data, self.returns_key, self.pending_returns(data) + [[slot, stack]])
 
     def retry_returns(self, data, inventory):
-        pending = read_returns(data, self.returns_key)
+        pending = self.pending_returns(data)
         if not pending:
             return
         slot, stack = pending[0]

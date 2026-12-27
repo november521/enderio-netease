@@ -1,0 +1,239 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.enderio.bank_io_body",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [0, 8, 0],
+          "cubes": [
+            {
+              "origin": [-8, 0, -8],
+              "size": [16, 16, 16],
+              "uv": {
+                "north": {"uv": [0, 0], "uv_size": [16, 16]},
+                "east": {"uv": [0, 0], "uv_size": [16, 16]},
+                "south": {"uv": [0, 0], "uv_size": [16, 16]},
+                "west": {"uv": [0, 0], "uv_size": [16, 16]},
+                "up": {"uv": [0, 16], "uv_size": [16, -16]},
+                "down": {"uv": [0, 0], "uv_size": [16, 16]}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.bank_north_screen",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {"name": "block_origin", "pivot": [0, 0, 0]},
+        {
+          "name": "north_screen",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [
+            {
+              "origin": [-16, 0, -0.015625],
+              "size": [16, 16, 0],
+              "uv": {"north": {"uv": [0, 0], "uv_size": [16, 16]}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.bank_south_screen",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {"name": "block_origin", "pivot": [0, 0, 0]},
+        {
+          "name": "south_screen",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [
+            {
+              "origin": [-16, 0, 16.015625],
+              "size": [16, 16, 0],
+              "uv": {"south": {"uv": [0, 0], "uv_size": [16, 16]}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.bank_west_screen",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {"name": "block_origin", "pivot": [0, 0, 0]},
+        {
+          "name": "west_screen",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [{"origin": [0.015625, 0, 0], "size": [0, 16, 16], "uv": {"west": {"uv": [0, 0], "uv_size": [16, 16]}}}]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.bank_east_screen",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {"name": "block_origin", "pivot": [0, 0, 0]},
+        {
+          "name": "east_screen",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [
+            {
+              "origin": [-16.015625, 0, 0],
+              "size": [0, 16, 16],
+              "uv": {"east": {"uv": [0, 0], "uv_size": [16, 16]}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.bank_frame",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {"name": "block_origin", "pivot": [0, 0, 0]},
+        {
+          "name": "north_low",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [{"origin": [-10, 0, -0.015625], "size": [4, 8, 0], "uv": {"north": {"uv": [6, 0], "uv_size": [4, 8]}}}]
+        },
+        {
+          "name": "north_high",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [{"origin": [-10, 8, -0.015625], "size": [4, 8, 0], "uv": {"north": {"uv": [6, 8], "uv_size": [4, 8]}}}]
+        },
+        {
+          "name": "south_low",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [{"origin": [-10, 0, 16.015625], "size": [4, 8, 0], "uv": {"south": {"uv": [6, 0], "uv_size": [4, 8]}}}]
+        },
+        {
+          "name": "south_high",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [{"origin": [-10, 8, 16.015625], "size": [4, 8, 0], "uv": {"south": {"uv": [6, 8], "uv_size": [4, 8]}}}]
+        },
+        {
+          "name": "west_low",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [{"origin": [0.015625, 0, 6], "size": [0, 8, 4], "uv": {"west": {"uv": [6, 0], "uv_size": [4, 8]}}}]
+        },
+        {
+          "name": "west_high",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [{"origin": [0.015625, 8, 6], "size": [0, 8, 4], "uv": {"west": {"uv": [6, 8], "uv_size": [4, 8]}}}]
+        },
+        {
+          "name": "east_low",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [{"origin": [-16.015625, 0, 6], "size": [0, 8, 4], "uv": {"east": {"uv": [6, 0], "uv_size": [4, 8]}}}]
+        },
+        {
+          "name": "east_high",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [{"origin": [-16.015625, 8, 6], "size": [0, 8, 4], "uv": {"east": {"uv": [6, 8], "uv_size": [4, 8]}}}]
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.enderio.bank_fill",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [0, 0.5, 0]
+      },
+      "bones": [
+        {"name": "block_origin", "pivot": [0, 0, 0]},
+        {
+          "name": "north_charge",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [
+            {
+              "origin": [-9, 0, -0.0390625],
+              "size": [2, 16, 0],
+              "uv": {"north": {"uv": [7, 0], "uv_size": [2, 16]}}
+            }
+          ]
+        },
+        {
+          "name": "south_charge",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [
+            {
+              "origin": [-9, 0, 16.0390625],
+              "size": [2, 16, 0],
+              "uv": {"south": {"uv": [7, 0], "uv_size": [2, 16]}}
+            }
+          ]
+        },
+        {
+          "name": "west_charge",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [{"origin": [0.0390625, 0, 7], "size": [0, 16, 2], "uv": {"west": {"uv": [7, 0], "uv_size": [2, 16]}}}]
+        },
+        {
+          "name": "east_charge",
+          "parent": "block_origin",
+          "pivot": [-8, 0, 8],
+          "cubes": [{"origin": [-16.0390625, 0, 7], "size": [0, 16, 2], "uv": {"east": {"uv": [7, 0], "uv_size": [2, 16]}}}]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "fuels": {
+    "minecraft:blaze": {
+      "entity": "minecraft:blaze",
+      "fluid": "#minecraft:lava",
+      "power/mb": 800,
+      "tick/mb": 18
+    },
+    "minecraft:creeper": {
+      "entity": "minecraft:creeper",
+      "fluid": "enderio:fluid_rocket_fuel_still",
+      "power/mb": 800,
+      "tick/mb": 12
+    },
+    "minecraft:enderman": {
+      "entity": "minecraft:enderman",
+      "fluid": "enderio:fluid_dew_of_the_void_still",
+      "power/mb": 1200,
+      "tick/mb": 12
+    },
+    "minecraft:husk": {
+      "entity": "minecraft:husk",
+      "fluid": "enderio:fluid_nutrient_distillation_still",
+      "power/mb": 1000,
+      "tick/mb": 18
+    },
+    "minecraft:zombie": {
+      "entity": "minecraft:zombie",
+      "fluid": "enderio:fluid_nutrient_distillation_still",
+      "power/mb": 1000,
+      "tick/mb": 18
+    },
+    "minecraft:zombie_villager": {
+      "entity": "minecraft:zombie_villager",
+      "fluid": "enderio:fluid_nutrient_distillation_still",
+      "power/mb": 1000,
+      "tick/mb": 18
+    }
+  },
+  "fermenting": [
+    {
+      "type": "enderio:vat_fermenting",
+      "input": {
+        "amount": 1000,
+        "tag": "minecraft:water"
+      },
+      "left_reagent": "enderio:meat",
+      "output": {
+        "amount": 250,
+        "id": "enderio:fluid_nutrient_distillation_still"
+      },
+      "right_reagent": "enderio:crops",
+      "ticks": 200
+    },
+    {
+      "type": "enderio:vat_fermenting",
+      "input": {
+        "amount": 1000,
+        "tag": "minecraft:water"
+      },
+      "left_reagent": "enderio:seeds",
+      "output": {
+        "amount": 250,
+        "id": "enderio:fluid_hootch_still"
+      },
+      "right_reagent": "enderio:crops",
+      "ticks": 200
+    },
+    {
+      "type": "enderio:vat_fermenting",
+      "input": {
+        "amount": 1000,
+        "fluid": "enderio:fluid_hootch_still"
+      },
+      "left_reagent": "enderio:explosives",
+      "output": {
+        "amount": 1000,
+        "id": "enderio:fluid_rocket_fuel_still"
+      },
+      "right_reagent": "c:dusts/redstone",
+      "ticks": 400
+    },
+    {
+      "type": "enderio:vat_fermenting",
+      "input": {
+        "amount": 4000,
+        "fluid": "enderio:fluid_nutrient_distillation_still"
+      },
+      "left_reagent": "c:dusts/grains_of_pizeallity",
+      "output": {
+        "amount": 1000,
+        "id": "enderio:fluid_dew_of_the_void_still"
+      },
+      "right_reagent": "c:dusts/grains_of_the_end",
+      "ticks": 400
+    },
+    {
+      "type": "enderio:vat_fermenting",
+      "input": {
+        "amount": 1000,
+        "tag": "minecraft:water"
+      },
+      "left_reagent": "enderio:natural_lights",
+      "output": {
+        "amount": 1000,
+        "id": "enderio:fluid_liquid_sunshine_still"
+      },
+      "right_reagent": "enderio:sunflower",
+      "ticks": 200
+    },
+    {
+      "type": "enderio:vat_fermenting",
+      "input": {
+        "amount": 500,
+        "fluid": "enderio:fluid_liquid_sunshine_still"
+      },
+      "left_reagent": "enderio:amethyst",
+      "output": {
+        "amount": 1000,
+        "id": "enderio:fluid_liquid_darkness_still"
+      },
+      "right_reagent": "c:dusts/obsidian",
+      "ticks": 600
+    },
+    {
+      "type": "enderio:vat_fermenting",
+      "input": {
+        "amount": 1000,
+        "fluid": "enderio:fluid_hootch_still"
+      },
+      "left_reagent": "enderio:blaze_powder",
+      "output": {
+        "amount": 1000,
+        "id": "enderio:fluid_fire_water_still"
+      },
+      "right_reagent": "c:dusts/redstone",
+      "ticks": 400
+    },
+    {
+      "type": "enderio:vat_fermenting",
+      "input": {
+        "amount": 1000,
+        "fluid": "enderio:fluid_dew_of_the_void_still"
+      },
+      "left_reagent": "c:dusts/grains_of_pizeallity",
+      "output": {
+        "amount": 1000,
+        "id": "enderio:fluid_vapor_of_levity_still"
+      },
+      "right_reagent": "c:dusts/grains_of_prescience",
+      "ticks": 400
+    },
+    {
+      "type": "enderio:vat_fermenting",
+      "input": {
+        "amount": 1000,
+        "tag": "minecraft:water"
+      },
+      "left_reagent": "enderio:prismarine",
+      "output": {
+        "amount": 1000,
+        "id": "enderio:fluid_cloud_seed_still"
+      },
+      "right_reagent": "enderio:cloud_cold",
+      "ticks": 400
+    },
+    {
+      "type": "enderio:vat_fermenting",
+      "input": {
+        "amount": 1000,
+        "fluid": "enderio:fluid_cloud_seed_still"
+      },
+      "left_reagent": "enderio:lightning_rod",
+      "output": {
+        "amount": 500,
+        "id": "enderio:fluid_cloud_seed_concentrated_still"
+      },
+      "right_reagent": "enderio:wind_charges",
+      "ticks": 600
+    }
+  ],
+  "members": {
+    "c:dusts/grains_of_pizeallity": [
+      "enderio:pulsating_powder"
+    ],
+    "c:dusts/grains_of_prescience": [
+      "enderio:prescient_powder"
+    ],
+    "c:dusts/grains_of_the_end": [
+      "enderio:ender_crystal_powder"
+    ],
+    "c:dusts/obsidian": [
+      "enderio:powdered_obsidian"
+    ],
+    "c:dusts/redstone": [
+      "minecraft:redstone"
+    ],
+    "enderio:amethyst": [
+      "minecraft:amethyst_shard"
+    ],
+    "enderio:blaze_powder": [
+      "minecraft:blaze_powder"
+    ],
+    "enderio:cloud_cold": [
+      "minecraft:snow_layer",
+      "minecraft:snow",
+      "minecraft:snowball",
+      "minecraft:ice",
+      "minecraft:packed_ice",
+      "minecraft:blue_ice"
+    ],
+    "enderio:crops": [
+      "minecraft:beetroot",
+      "minecraft:cactus",
+      "minecraft:carrot",
+      "minecraft:cocoa_beans",
+      "minecraft:melon_block",
+      "minecraft:nether_wart",
+      "minecraft:potato",
+      "minecraft:pumpkin",
+      "minecraft:reeds",
+      "minecraft:sugar_cane",
+      "minecraft:wheat"
+    ],
+    "enderio:explosives": [
+      "minecraft:fire_charge",
+      "minecraft:firework_rocket",
+      "minecraft:firework_star",
+      "minecraft:gunpowder",
+      "minecraft:tnt"
+    ],
+    "enderio:lightning_rod": [
+      "minecraft:lightning_rod"
+    ],
+    "enderio:meat": [
+      "minecraft:beef",
+      "minecraft:chicken",
+      "minecraft:cooked_beef",
+      "minecraft:cooked_chicken",
+      "minecraft:cooked_mutton",
+      "minecraft:cooked_porkchop",
+      "minecraft:cooked_rabbit",
+      "minecraft:mutton",
+      "minecraft:porkchop",
+      "minecraft:rabbit",
+      "minecraft:rotten_flesh"
+    ],
+    "enderio:natural_lights": [
+      "minecraft:glow_berries",
+      "minecraft:glow_ink_sac",
+      "minecraft:glow_lichen",
+      "minecraft:glowstone",
+      "minecraft:glowstone_dust",
+      "minecraft:sea_lantern",
+      "minecraft:sea_pickle"
+    ],
+    "enderio:prismarine": [
+      "minecraft:prismarine_shard"
+    ],
+    "enderio:seeds": [
+      "minecraft:beetroot_seeds",
+      "minecraft:melon_seeds",
+      "minecraft:pumpkin_seeds",
+      "minecraft:torchflower_seeds",
+      "minecraft:wheat_seeds"
+    ],
+    "enderio:sunflower": [
+      "minecraft:sunflower",
+      "minecraft:torchflower"
+    ],
+    "enderio:wind_charges": [
+      "minecraft:wind_charge"
+    ]
+  },
+  "reagents": {
+    "minecraft:blue_ice": {
+      "#enderio:cloud_cold": 81.0
+    },
+    "minecraft:fire_charge": {
+      "#enderio:explosives": 0.5
+    },
+    "minecraft:firework_rocket": {
+      "#enderio:explosives": 0.4
+    },
+    "minecraft:firework_star": {
+      "#enderio:explosives": 0.4
+    },
+    "minecraft:glow_berries": {
+      "#enderio:natural_lights": 0.15
+    },
+    "minecraft:glow_ink_sac": {
+      "#enderio:natural_lights": 0.5
+    },
+    "minecraft:glow_lichen": {
+      "#enderio:natural_lights": 0.2
+    },
+    "minecraft:glowstone_dust": {
+      "#enderio:natural_lights": 0.25
+    },
+    "minecraft:gunpowder": {
+      "#enderio:explosives": 0.25
+    },
+    "minecraft:packed_ice": {
+      "#enderio:cloud_cold": 9.0
+    },
+    "minecraft:reeds": {
+      "#enderio:crops": 0.5
+    },
+    "minecraft:sea_pickle": {
+      "#enderio:natural_lights": 0.25
+    },
+    "minecraft:snow_layer": {
+      "#enderio:cloud_cold": 0.12
+    },
+    "minecraft:snowball": {
+      "#enderio:cloud_cold": 0.11
+    },
+    "minecraft:sugar_cane": {
+      "#enderio:crops": 0.5
+    },
+    "minecraft:torchflower": {
+      "#enderio:sunflower": 1.2
+    }
+  }
+}

@@ -3,7 +3,7 @@ import unittest
 
 from PIL import Image
 
-from pack_paths import BEHAVIOR, RESOURCES
+from pack_paths import BLOCK_FILES, RESOURCES
 
 
 def read_json(path):
@@ -19,7 +19,7 @@ class MachineBlockModelTests(unittest.TestCase):
 
         for machine in ("alloy_smelter", "stirling_generator", "sag_mill", "slice_and_splice"):
             with self.subTest(machine=machine):
-                block = read_json(BEHAVIOR / "netease_blocks" / (machine + ".json"))["minecraft:block"]
+                block = read_json(BLOCK_FILES[machine])["minecraft:block"]
                 components = block["components"]
                 item = components["minecraft:item_visual"]
                 self.assertEqual(components["minecraft:geometry"]["identifier"], geometry_id)
@@ -34,7 +34,7 @@ class MachineBlockModelTests(unittest.TestCase):
                     self.assertTrue(path.is_file(), path)
 
     def test_slice_and_splice_preview_matches_both_fronts_and_the_soul_casing(self):
-        block = read_json(BEHAVIOR / "netease_blocks/slice_and_splice.json")["minecraft:block"]
+        block = read_json(BLOCK_FILES["slice_and_splice"])["minecraft:block"]
         idle = block["components"]["minecraft:material_instances"]
         active = next(p["components"]["minecraft:material_instances"] for p in block["permutations"]
                       if "minecraft:material_instances" in p["components"])

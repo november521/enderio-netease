@@ -3,7 +3,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from pack_paths import BEHAVIOR, RESOURCES
+from pack_paths import BEHAVIOR, ITEM_FILES, RESOURCES
 
 with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
     from EnderIOScripts.sag_mill import grinding_balls as balls
@@ -38,7 +38,7 @@ class GrindingBallTests(unittest.TestCase):
                 identifier = "enderio:" + name
                 self.assertEqual(self.definitions[identifier], {
                     "OutputMultiplier": output, "BonusMultiplier": bonus, "PowerUse": power, "Durability": durability})
-                item = read_json(BEHAVIOR / "netease_items_beh" / (name + ".json"))["minecraft:item"]
+                item = read_json(ITEM_FILES[name])["minecraft:item"]
                 self.assertEqual(item["description"]["identifier"], identifier)
                 self.assertEqual(item["description"]["category"], "enderio")
                 components = item["components"]

@@ -93,6 +93,25 @@ class AlloySmelterTest(unittest.TestCase):
         self.assertEqual(energy.get_energy_stored(), 0)
         self.assertEqual(self.data[BLOCK]["faces"], {"up": "disable"})
 
+    def test_menu_sends_paid_steps_and_completion_between_regular_snapshots(self):
+        self.slots[0] = stack("minecraft:iron_ore", 6)
+        self.data[ENERGY] = 3000
+        menus = self.server.machine_menus
+        menus.can_use = lambda *args: True
+        menus.open(self.machine, "p", 0, POSITION)
+        session = dict(__id__="p", session=menus.sessions["p"].serial)
+        menus.on_action(dict(session, option="ready"))
+        self.tick(75)
+        states = [s for _, event, s in self.server.messages if event == "MachineMenuState" and not s.get("open")]
+        self.assertAlmostEqual(states[0]["progress_step"], 2 / 75)
+        self.assertNotIn("inputs", states[0])
+        self.assertEqual([s["progress"] for s in states if s.get("completed")], [1.0])
+        self.assertEqual(self.slots[3]["count"], 3)
+        menus.on_action(dict(session, option="close"))
+        self.server.messages.clear()
+        self.tick(8)
+        self.assertFalse(any(e == "MachineMenuState" for _, e, _ in self.server.messages))
+
     def test_old_partially_paid_alloy_with_empty_middle_slot_resumes(self):
         iron, copper = "minecraft:iron_ingot", "minecraft:copper_ingot"
         product = stack("enderio:conductive_alloy_ingot", 2)

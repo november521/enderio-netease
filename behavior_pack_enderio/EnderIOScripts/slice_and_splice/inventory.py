@@ -8,21 +8,6 @@ from EnderIOScripts.slice_and_splice import AXE_SLOT, INPUT_SLOTS, OUTPUT_SLOT, 
 class SlicerInventory(NativeInventory):
     single_slots = SINGLE_SLOTS
 
-    def durability(self, stack):
-        remaining = stack.get("durability")
-        if remaining is not None and remaining > 0:
-            return remaining
-        info = self.items.GetItemBasicInfo(item_name(stack), stack.get("newAuxValue", 0)) or {}
-        maximum = info.get("maxDurability", 0)
-        if not maximum:
-            return None
-        damage = (stack.get("userData") or {}).get("Damage")
-        if damage is None:
-            return maximum if remaining is None else remaining
-        if isinstance(damage, dict):
-            damage = damage.get("__value__", damage.get("value", 0))
-        return max(0, maximum - damage)
-
     def delivery(self, task):
         product = task["output"]
         output = self.read(OUTPUT_SLOT)
@@ -65,20 +50,7 @@ class SlicerInventory(NativeInventory):
             return True
         if life != step["durability"]:
             return False
-        replacement = dict(stack, durability=life - 1)
-        # A native tool can expose its wear both in itemDict and in the NBT payload.
-        tags = stack.get("userData") or {}
-        if "Damage" in tags:
-            damage = tags["Damage"]
-            tags = dict(tags)
-            if isinstance(damage, dict):
-                key = "__value__" if "__value__" in damage else "value"
-                if key in damage:
-                    tags["Damage"] = dict(damage)
-                    tags["Damage"][key] += 1
-            else:
-                tags["Damage"] = damage + 1
-            replacement["userData"] = tags
+        replacement = self.adjust_durability(stack, life, -1)
         if not self.write(slot, replacement):
             return False
         result = self.read(slot)

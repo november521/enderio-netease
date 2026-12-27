@@ -59,10 +59,10 @@
             "texture": "textures/ui/enderio/alloy/energy_error", "offset": [7, 27], "size": [18, 52], "visible": false, "layer": 3
           }},
           {"energy_hit@enderio_common.picker_input": {"offset": [7, 27], "size": [18, 52], "layer": 6}},
-          {"progress_left@enderio_alloy.progress": {"offset": [56, 56]}},
-          {"progress_right@enderio_alloy.progress": {"offset": [104, 56]}},
-          {"progress_hit_left@enderio_common.picker_input": {"offset": [56, 56], "size": [14, 14], "layer": 6}},
-          {"progress_hit_right@enderio_common.picker_input": {"offset": [104, 56], "size": [14, 14], "layer": 6}},
+          {"progress_left@enderio_alloy.progress": {"offset": [57, 57]}},
+          {"progress_right@enderio_alloy.progress": {"offset": [105, 57]}},
+          {"progress_hit_left@enderio_common.picker_input": {"offset": [57, 57], "size": [14, 14], "layer": 6}},
+          {"progress_hit_right@enderio_common.picker_input": {"offset": [105, 57], "size": [14, 14], "layer": 6}},
           {"left_input@enderio_machine.slot": {"$slot": 0, "offset": [54, 37]}},
           {"middle_input@enderio_machine.slot": {"$slot": 1, "offset": [79, 27]}},
           {"right_input@enderio_machine.slot": {"$slot": 2, "offset": [103, 37]}},
@@ -109,7 +109,8 @@
   },
   "background_slice@enderio_common.icon": {"texture": "textures/ui/enderio/alloy/background"},
   "progress@enderio_common.icon": {
-    "texture": "textures/ui/enderio/alloy/progress", "size": [14, 14], "clip_direction": "down", "clip_ratio": 1, "layer": 2
+    "texture": "textures/ui/enderio/alloy/progress", "size": [14, 14], "clip_direction": "down",
+    "clip_pixelperfect": false, "clip_ratio": 1, "layer": 2
   },
   "mode_choices@enderio_common.redstone_choices": {
     "size": [74, 30],

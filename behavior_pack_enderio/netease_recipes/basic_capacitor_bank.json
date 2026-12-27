@@ -1,0 +1,14 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {"identifier": "enderio:craft_basic_capacitor_bank"},
+    "tags": ["crafting_table"],
+    "pattern": ["ICI", "CRC", "ICI"],
+    "key": {
+      "I": {"tag": "c:ingots/iron"},
+      "C": {"item": "enderio:basic_capacitor"},
+      "R": {"tag": "c:storage_blocks/redstone"}
+    },
+    "result": {"item": "enderio:basic_capacitor_bank", "count": 1}
+  }
+}

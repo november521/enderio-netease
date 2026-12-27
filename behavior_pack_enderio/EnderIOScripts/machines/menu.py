@@ -1,10 +1,11 @@
 from collections import namedtuple
 
-from EnderIOScripts.machines import MENU_STATE
+from EnderIOScripts.machines import CRAFT_SYNC_TICKS, MENU_STATE
+from EnderIOScripts.machines.process_state import crafting_progress
 from EnderIOScripts.machines.quick_move import quick_move_stack
 
 
-_Session = namedtuple("_Session", "serial machine dimension position deadline")
+_Session = namedtuple("_Session", "serial machine dimension position deadline selected")
 
 
 class MachineMenus(object):
@@ -19,7 +20,7 @@ class MachineMenus(object):
         if machine.data_at(dimension, position) is None or not self.can_use(player, dimension, position):
             return
         self.serial += 1
-        session = _Session(self.serial, machine, dimension, position, self.server.machine_clock + 100)
+        session = _Session(self.serial, machine, dimension, position, self.server.machine_clock + 100, position)
         self.sessions[player] = session
         opening_state = getattr(machine, "opening_state", None)
         self.send_state(player, session, opening_state() if opening_state else {"open": True})
@@ -50,25 +51,39 @@ class MachineMenus(object):
             if option == "ready":
                 self.sessions[player] = session._replace(deadline=0)
             return
-        if option == "quick_move":
-            quick_move_stack(player, session, data, args)
+        if hasattr(session.machine, "group_action"):
+            session.machine.group_action(player, session, data, args)
+        elif option == "quick_move":
+            if session.machine.quick_slots:
+                quick_move_stack(player, session, data, args)
         elif option == "cycle_io":
             target = args.get("position")
             if isinstance(target, (list, tuple)) and tuple(target) == session.position:
-                faces = session.machine.io_config.cycle_mode(data, args.get("face"))
-                if faces is not None:
-                    self.server.machine_models.publish(session.dimension, session.position, faces)
+                self.cycle_io(session.machine, session.dimension, session.position, data, args.get("face"))
         elif option == "deposit_xp" and hasattr(session.machine, "deposit_xp"):
             session.machine.deposit_xp(data, player, session.dimension, session.position)
         elif option != "ready":
             session.machine.on_menu_action(data, option, args.get("value"))
+
+    def cycle_io(self, machine, dim, pos, data, face):
+        faces = machine.io_config.cycle_mode(data, face)
+        if faces is not None:
+            if hasattr(machine, "refresh_config"):
+                machine.refresh_config(dim, pos, data)
+            self.server.machine_models.publish(dim, pos, faces)
+            self.server.conduits.queue_port_refresh(dim, pos)
 
     def send_state(self, player, session, state):
         self.server.NotifyToClient(player, MENU_STATE, dict(
             state, screen=session.machine.screen, session=session.serial, position=session.position,
         ))
 
-    def sync(self, machine, dimension, position, snapshot):
+    def sync_progress(self, machine, dimension, position, phase, state):
+        # Like EIO's read-only FloatSyncSlot, send just the fraction between menus.
+        if self.sessions and phase % CRAFT_SYNC_TICKS == CRAFT_SYNC_TICKS // 2:
+            self.sync(machine, dimension, position, lambda: {"progress_step": crafting_progress(state)})
+
+    def sync(self, machine, dimension, position, snapshot, per_player=False):
         state = None
         for player, session in list(self.sessions.items()):
             if (session.machine, session.dimension, session.position) != (machine, dimension, position):
@@ -77,9 +92,12 @@ class MachineMenus(object):
                 self.close(player)
                 continue
             if not session.deadline:
-                if state is None:
+                if per_player:
+                    state = snapshot(session)
+                elif state is None:
                     state = snapshot()
-                self.send_state(player, session, state)
+                if state is not None:
+                    self.send_state(player, session, state)
 
     def check_sessions(self):
         for player, session in list(self.sessions.items()):

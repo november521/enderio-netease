@@ -1,0 +1,192 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:dark_steel_bars",
+      "category": "enderio"
+    },
+    "components": {
+      "netease:solid": {
+        "value": false
+      },
+      "netease:render_layer": {
+        "value": "alpha"
+      },
+      "netease:tier": {
+        "digger": "pickaxe"
+      },
+      "netease:connection": {
+        "blocks": [
+          "enderio:alloy_smelter",
+          "enderio:block_detector",
+          "enderio:clear_glass",
+          "enderio:clear_glass_d",
+          "enderio:clear_glass_e",
+          "enderio:conductive_alloy_block",
+          "enderio:creative_power",
+          "enderio:dark_steel_bars",
+          "enderio:dark_steel_block",
+          "enderio:end_steel_block",
+          "enderio:energetic_alloy_block",
+          "enderio:ensouled_chassis",
+          "enderio:fluid_tank",
+          "enderio:fused_quartz",
+          "enderio:fused_quartz_d",
+          "enderio:fused_quartz_e",
+          "enderio:industrial_insulation",
+          "enderio:pressurized_fluid_tank",
+          "enderio:pulsating_alloy_block",
+          "enderio:redstone_alloy_block",
+          "enderio:reinforced_obsidian_block",
+          "enderio:sag_mill",
+          "enderio:slice_and_splice",
+          "enderio:soul_binder",
+          "enderio:soul_engine",
+          "enderio:soularium_block",
+          "enderio:stirling_generator",
+          "enderio:vat",
+          "enderio:vibrant_alloy_block",
+          "enderio:void_chassis",
+          "minecraft:acacia_planks",
+          "minecraft:bamboo_planks",
+          "minecraft:bedrock",
+          "minecraft:birch_planks",
+          "minecraft:black_concrete",
+          "minecraft:black_stained_glass",
+          "minecraft:black_stained_glass_pane",
+          "minecraft:blue_concrete",
+          "minecraft:blue_stained_glass",
+          "minecraft:blue_stained_glass_pane",
+          "minecraft:brick_block",
+          "minecraft:brown_concrete",
+          "minecraft:brown_stained_glass",
+          "minecraft:brown_stained_glass_pane",
+          "minecraft:cherry_planks",
+          "minecraft:cobblestone",
+          "minecraft:crimson_planks",
+          "minecraft:cyan_concrete",
+          "minecraft:cyan_stained_glass",
+          "minecraft:cyan_stained_glass_pane",
+          "minecraft:dark_oak_planks",
+          "minecraft:deepslate",
+          "minecraft:diamond_block",
+          "minecraft:dirt",
+          "minecraft:glass",
+          "minecraft:glass_pane",
+          "minecraft:gold_block",
+          "minecraft:gray_concrete",
+          "minecraft:gray_stained_glass",
+          "minecraft:gray_stained_glass_pane",
+          "minecraft:green_concrete",
+          "minecraft:green_stained_glass",
+          "minecraft:green_stained_glass_pane",
+          "minecraft:iron_bars",
+          "minecraft:iron_block",
+          "minecraft:jungle_planks",
+          "minecraft:light_blue_concrete",
+          "minecraft:light_blue_stained_glass",
+          "minecraft:light_blue_stained_glass_pane",
+          "minecraft:light_gray_concrete",
+          "minecraft:light_gray_stained_glass",
+          "minecraft:light_gray_stained_glass_pane",
+          "minecraft:lime_concrete",
+          "minecraft:lime_stained_glass",
+          "minecraft:lime_stained_glass_pane",
+          "minecraft:magenta_concrete",
+          "minecraft:magenta_stained_glass",
+          "minecraft:magenta_stained_glass_pane",
+          "minecraft:mangrove_planks",
+          "minecraft:netherrack",
+          "minecraft:oak_planks",
+          "minecraft:obsidian",
+          "minecraft:orange_concrete",
+          "minecraft:orange_stained_glass",
+          "minecraft:orange_stained_glass_pane",
+          "minecraft:pink_concrete",
+          "minecraft:pink_stained_glass",
+          "minecraft:pink_stained_glass_pane",
+          "minecraft:polished_deepslate",
+          "minecraft:purple_concrete",
+          "minecraft:purple_stained_glass",
+          "minecraft:purple_stained_glass_pane",
+          "minecraft:red_concrete",
+          "minecraft:red_stained_glass",
+          "minecraft:red_stained_glass_pane",
+          "minecraft:redstone_block",
+          "minecraft:spruce_planks",
+          "minecraft:stone",
+          "minecraft:stonebrick",
+          "minecraft:warped_planks",
+          "minecraft:white_concrete",
+          "minecraft:white_stained_glass",
+          "minecraft:white_stained_glass_pane",
+          "minecraft:yellow_concrete",
+          "minecraft:yellow_stained_glass",
+          "minecraft:yellow_stained_glass_pane"
+        ]
+      },
+      "netease:aabb": {
+        "clip": [
+          {
+            "min": [0.4375, 0.0, 0.4375],
+            "max": [0.5625, 1.0, 0.5625]
+          },
+          {
+            "min": [0.4375, 0.0, 0.0],
+            "max": [0.5625, 1.0, 0.4375],
+            "enable": "query.is_connect(2)"
+          },
+          {
+            "min": [0.4375, 0.0, 0.5625],
+            "max": [0.5625, 1.0, 1.0],
+            "enable": "query.is_connect(3)"
+          },
+          {
+            "min": [0.0, 0.0, 0.4375],
+            "max": [0.4375, 1.0, 0.5625],
+            "enable": "query.is_connect(4)"
+          },
+          {
+            "min": [0.5625, 0.0, 0.4375],
+            "max": [1.0, 1.0, 0.5625],
+            "enable": "query.is_connect(5)"
+          }
+        ],
+        "collision": [
+          {
+            "min": [0.4375, 0.0, 0.4375],
+            "max": [0.5625, 1.0, 0.5625]
+          },
+          {
+            "min": [0.4375, 0.0, 0.0],
+            "max": [0.5625, 1.0, 0.4375],
+            "enable": "query.is_connect(2)"
+          },
+          {
+            "min": [0.4375, 0.0, 0.5625],
+            "max": [0.5625, 1.0, 1.0],
+            "enable": "query.is_connect(3)"
+          },
+          {
+            "min": [0.0, 0.0, 0.4375],
+            "max": [0.4375, 1.0, 0.5625],
+            "enable": "query.is_connect(4)"
+          },
+          {
+            "min": [0.5625, 0.0, 0.4375],
+            "max": [1.0, 1.0, 0.5625],
+            "enable": "query.is_connect(5)"
+          }
+        ]
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 1000
+      },
+      "minecraft:loot": "loot_tables/blocks/dark_steel_bars.json"
+    }
+  }
+}

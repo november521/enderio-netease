@@ -5,11 +5,11 @@ import sys
 import unittest
 from unittest.mock import Mock, patch
 
-from pack_paths import BEHAVIOR, RESOURCES
+from pack_paths import BEHAVIOR, BLOCK_FILES, RESOURCES
 from server_fixture import BLOCK_ID, BlockEntityData, Container, Engine, chunk_entry, chunk_event
 
 
-DEFINITION = json.loads((BEHAVIOR / "netease_blocks/conduit_bundle.json").read_text())["minecraft:block"]
+DEFINITION = json.loads(BLOCK_FILES["conduit_bundle"].read_text())["minecraft:block"]
 FACES = {
     "down": (0, -1, 0), "up": (0, 1, 0), "north": (0, 0, -1),
     "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0),

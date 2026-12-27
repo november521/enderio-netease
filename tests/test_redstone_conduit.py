@@ -4,7 +4,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from pack_paths import BEHAVIOR
+from pack_paths import BEHAVIOR, BLOCK_FILES
 from server_fixture import BlockEntityData, Engine
 
 with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
@@ -83,7 +83,7 @@ class RedstoneRoutingTests(unittest.TestCase):
         self.assertEqual((15, 33, 0), PROFILES[output_profile({0: (15, True), 5: (15, False)})])
         level, mask, _ = PROFILES[output_profile({1: (5, False), 5: (10, False)})]
         self.assertIn((level, mask), ((5, 2), (10, 32)))
-        block = json.loads((BEHAVIOR / "netease_blocks/redstone_conduit.json").read_bytes())["minecraft:block"]
+        block = json.loads(BLOCK_FILES["redstone_conduit"].read_bytes())["minecraft:block"]
         native_states = block["description"]["states"]
         count = 1
         for values in native_states.values():
@@ -166,7 +166,7 @@ class RedstoneHostTests(unittest.TestCase):
 
     def test_host_composition_codes_and_loot(self):
         self.assertEqual(len(REDSTONE_COMPOSITIONS), 64)
-        data = json.loads((BEHAVIOR / "netease_blocks/redstone_conduit.json").read_bytes())["minecraft:block"]
+        data = json.loads(BLOCK_FILES["redstone_conduit"].read_bytes())["minecraft:block"]
         loot = [p for p in data["permutations"] if "minecraft:loot" in p["components"]]
         for code, parts in enumerate(REDSTONE_COMPOSITIONS):
             bundle = new_bundle(OUTPUT_HOST, code)

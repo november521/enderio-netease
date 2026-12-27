@@ -1,5 +1,5 @@
 from EnderIOScripts.item_stack import stack_count
-from EnderIOScripts.machines.inventory import NativeInventory, count_change, stack_identity
+from EnderIOScripts.machines.inventory import NativeInventory, count_change
 from EnderIOScripts.soul_binder import INPUTS, MATERIAL, OUTPUTS, VIAL
 from EnderIOScripts.tools.soul_vial import empty_vial
 
@@ -34,19 +34,3 @@ class BinderInventory(NativeInventory):
             else:
                 return None
         return {"next": 0, "steps": steps, "experience": cost}
-
-    def apply_step(self, step):
-        if "product" not in step:
-            return super(BinderInventory, self).apply_step(step)
-        current = self.read(step["slot"])
-        stack = step["product"]
-        if current and stack_identity(current) != stack_identity(stack):
-            return False
-        if stack_count(current) == step["after"]:
-            return True
-        if stack_count(current) != step["before"]:
-            return False
-        if not self.write(step["slot"], dict(stack, count=step["after"])):
-            return False
-        result = self.read(step["slot"])
-        return stack_count(result) == step["after"] and stack_identity(result) == stack_identity(stack)

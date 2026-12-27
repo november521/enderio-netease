@@ -1,0 +1,122 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:vibrant_photovoltaic_module",
+      "category": "enderio",
+      "states": {
+        "enderio:join_n": [
+          false,
+          true
+        ],
+        "enderio:join_nw": [
+          false,
+          true
+        ],
+        "enderio:join_ne": [
+          false,
+          true
+        ],
+        "enderio:join_s": [
+          false,
+          true
+        ],
+        "enderio:join_sw": [
+          false,
+          true
+        ],
+        "enderio:join_se": [
+          false,
+          true
+        ],
+        "enderio:join_w": [
+          false,
+          true
+        ],
+        "enderio:join_e": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.enderio.photovoltaic_module",
+        "bone_visibility": {
+          "n": "!query.block_state('enderio:join_n')",
+          "nw": "!query.block_state('enderio:join_nw')",
+          "ne": "!query.block_state('enderio:join_ne')",
+          "s": "!query.block_state('enderio:join_s')",
+          "sw": "!query.block_state('enderio:join_sw')",
+          "se": "!query.block_state('enderio:join_se')",
+          "w": "!query.block_state('enderio:join_w')",
+          "e": "!query.block_state('enderio:join_e')"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "enderio:vibrant_side",
+          "render_method": "opaque"
+        },
+        "panel": {
+          "texture": "enderio:vibrant_top",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:loot": "loot_tables/blocks/vibrant_photovoltaic_module.json",
+      "netease:block_entity": {
+        "tick": true,
+        "movable": false
+      },
+      "netease:listen_block_remove": {
+        "value": true
+      },
+      "netease:solid": {
+        "value": false
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          3,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          3,
+          16
+        ]
+      },
+      "minecraft:item_visual": {
+        "geometry": "geometry.enderio.photovoltaic_module",
+        "material_instances": {
+          "*": {
+            "texture": "enderio:vibrant_side",
+            "render_method": "opaque"
+          },
+          "panel": {
+            "texture": "enderio:vibrant_top",
+            "render_method": "opaque"
+          }
+        }
+      }
+    }
+  }
+}

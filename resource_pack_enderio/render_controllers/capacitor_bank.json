@@ -1,0 +1,160 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.enderio.bank_body": {
+      "geometry": "Geometry.default",
+      "materials": [{"*": "Material.default"}],
+      "textures": ["Array.banks[variable.eio_tier]"],
+      "arrays": {"textures": {"Array.banks": ["Texture.basic", "Texture.advanced", "Texture.vibrant"]}}
+    },
+    "controller.render.enderio.bank_north_screen": {
+      "geometry": "Geometry.north_screen",
+      "materials": [{"*": "Material.default"}],
+      "textures": ["Array.tiles[variable.eio_north_style - 5]"],
+      "arrays": {
+        "textures": {
+          "Array.tiles": [
+            "Texture.tile_1x1_full",
+            "Texture.tile_small_l",
+            "Texture.tile_small_r",
+            "Texture.tile_small_lr",
+            "Texture.tile_small_u",
+            "Texture.tile_small_d",
+            "Texture.tile_small_ud",
+            "Texture.tile_corner_tl",
+            "Texture.tile_corner_tr",
+            "Texture.tile_corner_bl",
+            "Texture.tile_corner_br",
+            "Texture.tile_side_t",
+            "Texture.tile_side_b",
+            "Texture.tile_side_l",
+            "Texture.tile_side_r",
+            "Texture.tile_full"
+          ]
+        }
+      }
+    },
+    "controller.render.enderio.bank_south_screen": {
+      "geometry": "Geometry.south_screen",
+      "materials": [{"*": "Material.default"}],
+      "textures": ["Array.tiles[variable.eio_south_style - 5]"],
+      "arrays": {
+        "textures": {
+          "Array.tiles": [
+            "Texture.tile_1x1_full",
+            "Texture.tile_small_l",
+            "Texture.tile_small_r",
+            "Texture.tile_small_lr",
+            "Texture.tile_small_u",
+            "Texture.tile_small_d",
+            "Texture.tile_small_ud",
+            "Texture.tile_corner_tl",
+            "Texture.tile_corner_tr",
+            "Texture.tile_corner_bl",
+            "Texture.tile_corner_br",
+            "Texture.tile_side_t",
+            "Texture.tile_side_b",
+            "Texture.tile_side_l",
+            "Texture.tile_side_r",
+            "Texture.tile_full"
+          ]
+        }
+      }
+    },
+    "controller.render.enderio.bank_west_screen": {
+      "geometry": "Geometry.west_screen",
+      "materials": [{"*": "Material.default"}],
+      "textures": ["Array.tiles[variable.eio_west_style - 5]"],
+      "arrays": {
+        "textures": {
+          "Array.tiles": [
+            "Texture.tile_1x1_full",
+            "Texture.tile_small_l",
+            "Texture.tile_small_r",
+            "Texture.tile_small_lr",
+            "Texture.tile_small_u",
+            "Texture.tile_small_d",
+            "Texture.tile_small_ud",
+            "Texture.tile_corner_tl",
+            "Texture.tile_corner_tr",
+            "Texture.tile_corner_bl",
+            "Texture.tile_corner_br",
+            "Texture.tile_side_t",
+            "Texture.tile_side_b",
+            "Texture.tile_side_l",
+            "Texture.tile_side_r",
+            "Texture.tile_full"
+          ]
+        }
+      }
+    },
+    "controller.render.enderio.bank_east_screen": {
+      "geometry": "Geometry.east_screen",
+      "materials": [{"*": "Material.default"}],
+      "textures": ["Array.tiles[variable.eio_east_style - 5]"],
+      "arrays": {
+        "textures": {
+          "Array.tiles": [
+            "Texture.tile_1x1_full",
+            "Texture.tile_small_l",
+            "Texture.tile_small_r",
+            "Texture.tile_small_lr",
+            "Texture.tile_small_u",
+            "Texture.tile_small_d",
+            "Texture.tile_small_ud",
+            "Texture.tile_corner_tl",
+            "Texture.tile_corner_tr",
+            "Texture.tile_corner_bl",
+            "Texture.tile_corner_br",
+            "Texture.tile_side_t",
+            "Texture.tile_side_b",
+            "Texture.tile_side_l",
+            "Texture.tile_side_r",
+            "Texture.tile_full"
+          ]
+        }
+      }
+    },
+    "controller.render.enderio.bank_frame": {
+      "geometry": "Geometry.frame",
+      "materials": [{"*": "Material.default"}],
+      "textures": ["Texture.frame"],
+      "part_visibility": [
+        {"north_low": "variable.eio_north_style == 1 || variable.eio_north_style == 2"},
+        {"north_high": "variable.eio_north_style == 1 || variable.eio_north_style == 3"},
+        {"south_low": "variable.eio_south_style == 1 || variable.eio_south_style == 2"},
+        {"south_high": "variable.eio_south_style == 1 || variable.eio_south_style == 3"},
+        {"west_low": "variable.eio_west_style == 1 || variable.eio_west_style == 2"},
+        {"west_high": "variable.eio_west_style == 1 || variable.eio_west_style == 3"},
+        {"east_low": "variable.eio_east_style == 1 || variable.eio_east_style == 2"},
+        {"east_high": "variable.eio_east_style == 1 || variable.eio_east_style == 3"}
+      ]
+    },
+    "controller.render.enderio.bank_middle": {
+      "geometry": "Geometry.frame",
+      "materials": [{"*": "Material.default"}],
+      "textures": ["Texture.middle"],
+      "part_visibility": [
+        {"north_low": "variable.eio_north_style == 4 || variable.eio_north_style == 3"},
+        {"north_high": "variable.eio_north_style == 4 || variable.eio_north_style == 2"},
+        {"south_low": "variable.eio_south_style == 4 || variable.eio_south_style == 3"},
+        {"south_high": "variable.eio_south_style == 4 || variable.eio_south_style == 2"},
+        {"west_low": "variable.eio_west_style == 4 || variable.eio_west_style == 3"},
+        {"west_high": "variable.eio_west_style == 4 || variable.eio_west_style == 2"},
+        {"east_low": "variable.eio_east_style == 4 || variable.eio_east_style == 3"},
+        {"east_high": "variable.eio_east_style == 4 || variable.eio_east_style == 2"}
+      ]
+    },
+    "controller.render.enderio.bank_fill": {
+      "geometry": "Geometry.fill",
+      "materials": [{"*": "Material.default"}],
+      "textures": ["Texture.fill"],
+      "part_visibility": [
+        {"north_charge": "variable.eio_north_fill > 0.0"},
+        {"south_charge": "variable.eio_south_fill > 0.0"},
+        {"west_charge": "variable.eio_west_fill > 0.0"},
+        {"east_charge": "variable.eio_east_fill > 0.0"}
+      ]
+    }
+  }
+}

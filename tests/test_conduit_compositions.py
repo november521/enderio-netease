@@ -3,7 +3,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from pack_paths import BEHAVIOR, RESOURCES, ROOT
+from pack_paths import BEHAVIOR, BLOCK_FILES, RESOURCES, creative_items
 
 with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
     from EnderIOScripts.conduits.bundle import (COMPOSITIONS, PART_ITEMS, REDSTONE_PART, ITEM_TIERS,
@@ -22,7 +22,7 @@ class ConduitCompositionTests(unittest.TestCase):
         self.assertEqual(len(set(COMPOSITIONS)), 128)
         for host in PART_ITEMS.values():
             short = host.split(":")[1]
-            definition = load(BEHAVIOR / "netease_blocks" / (short + ".json"))["minecraft:block"]
+            definition = load(BLOCK_FILES[short])["minecraft:block"]
             drops = {}
             for perm in definition["permutations"]:
                 loot = perm["components"].get("minecraft:loot")
@@ -67,7 +67,7 @@ class ConduitCompositionTests(unittest.TestCase):
     def test_registered_graphics_names_and_crafting_entries(self):
         blocks = load(RESOURCES / "blocks.json")
         atlas = load(RESOURCES / "textures/terrain_texture.json")["texture_data"]
-        creative = load(ROOT / "docs/java-creative-order.json")
+        creative = creative_items()
         recipes = {}
         for path in (BEHAVIOR / "netease_recipes").glob("*.json"):
             d = load(path).get("minecraft:recipe_shaped", {})

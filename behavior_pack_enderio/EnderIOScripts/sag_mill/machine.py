@@ -1,4 +1,4 @@
-from EnderIOScripts.machines.process_state import ProcessState
+from EnderIOScripts.machines.process_state import ProcessState, crafting_progress
 from EnderIOScripts.item_stack import item_name
 from EnderIOScripts.sag_mill.grinding_balls import apply_wear, remaining_fraction
 from EnderIOScripts.sag_mill.recipes import roll_task
@@ -56,11 +56,10 @@ def snapshot(state, level, reason, facing, completed):
     ball = state.get("active", {})
     status = {"active": "active", "redstone": "disabled", "empty": "idle"}.get(reason, "error")
     capacity = CAPACITY * level * level
-    # Successful delivery clears the task before the menu is sampled.
-    progress = float(task["spent"]) / max(1, task["energy"]) if task else float(completed)
     return dict(redstone=state["redstone"], faces=state["faces"], installed=bool(level),
                 energy=min(state["energy"], capacity), capacity=capacity, usage=USAGE * level * level,
-                progress=progress, progress_input=[task["input"], task["aux"]] if task else [], completed=completed,
+                progress=crafting_progress(state, completed), completed=completed,
+                progress_input=[task["input"], task["aux"]] if task else [],
                 ball_remaining=remaining_fraction(ball), ball_data=ball.get("GrindingBal", {}),
                 delivering="delivery" in state,
                 status=status, reasons=[reason], active=reason == "active", facing=facing)
