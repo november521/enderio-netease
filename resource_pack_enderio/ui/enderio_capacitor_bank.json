@@ -1,0 +1,79 @@
+{
+  "namespace": "enderio_capacitor_bank",
+  "capacitor_bank_screen@common.inventory_screen_common": {
+    "cache_screen": false,
+    "close_on_player_hurt": true,
+    "$screen_content": "enderio_capacitor_bank.layout",
+    "$use_custom_pocket_toast|default": false,
+    "use_custom_pocket_toast": "$use_custom_pocket_toast",
+    "variables": [
+      {"requires": "$pocket_screen", "$screen_content": "enderio_capacitor_bank.pocket_layout", "$use_custom_pocket_toast": true}
+    ]
+  },
+  "pocket_layout@enderio_capacitor_bank.layout": {"$port_pocket": true},
+  "step@enderio_common.icon_button": {
+    "size": [18, 18],
+    "controls": [
+      {"default@enderio_common.icon": {"texture": "textures/ui/enderio/button_18", "size": [18, 18]}},
+      {"hover@enderio_common.icon": {"texture": "textures/ui/enderio/button_highlighted_18", "size": [18, 18]}},
+      {"pressed@enderio_common.icon": {"texture": "textures/ui/enderio/button_highlighted_18", "size": [18, 18]}},
+      {"arrow": {"type": "label", "text": "$arrow", "color": [1, 1, 1], "shadow": true, "layer": 3}}
+    ]
+  },
+  "layout": {
+    "type": "panel",
+    "$port_pocket|default": false,
+    "controls": [
+      {"container_gamepad_helpers@common.container_gamepad_helpers": {}},
+      {"selected_item_details_factory@common.selected_item_details_factory": {}},
+      {"item_lock_notification_factory@common.item_lock_notification_factory": {}},
+      {"gamepad_cursor_button@common.gamepad_cursor_button": {}},
+      {"inventory_selected_icon_button@common.inventory_selected_icon_button": {}},
+      {"inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {}},
+      {"flying_item_renderer@common.flying_item_renderer": {"layer": 32}},
+      {"panel": {
+        "type": "panel", "size": [176, 166], "anchor_from": "center", "anchor_to": "center", "clips_children": false,
+        "controls": [
+          {"close_tab_join@enderio_common.icon": {
+            "texture": "textures/ui/Black", "size": [4, 4], "anchor_from": "top_right", "anchor_to": "top_right",
+            "visible": false, "layer": 0
+          }},
+          {"background@enderio_common.icon": {
+            "texture": "textures/ui/enderio/capacitor_bank/background", "size": [176, 166],
+            "offset": [0, 0], "uv": [0, 0], "uv_size": [176, 166], "layer": 1
+          }},
+          {"no_drop@enderio_common.container_no_drop": {}},
+          {"bank_marker@enderio_common.empty": {"visible": false}},
+          {"bank_picker": {
+            "type": "panel", "anchor_from": "top_left", "anchor_to": "top_left",
+            "offset": [25, 23], "size": [126, 38], "visible": false, "layer": 5,
+            "controls": [
+              {"prev@enderio_capacitor_bank.step": {"$arrow": "<", "offset": [0, 0]}},
+              {"next@enderio_capacitor_bank.step": {"$arrow": ">", "offset": [108, 0]}},
+              {"title@enderio_common.label": {"text": "", "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 5]}},
+              {"coords@enderio_common.label": {"text": "", "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 24], "font_scale_factor": 0.8}}
+            ]
+          }},
+          {"energy@enderio_common.icon": {
+            "texture": "textures/ui/enderio/stirling/energy", "size": [9, 68], "offset": [8, 9],
+            "uv": [0, 6], "uv_size": [9, 16], "tiled": "y", "keep_ratio": false, "fill": true,
+            "clip_direction": "down", "clip_ratio": 1, "layer": 2
+          }},
+          {"energy_hit@enderio_common.touch_area": {
+            "offset": [5, 7], "size": [18, 72], "layer": 6, "controls": [{"idle@enderio_common.empty": {}}]
+          }},
+          {"inventory@enderio_machine.player_inventory": {"offset": [7, 83]}},
+          {"redstone@enderio_common.icon_button": {
+            "$icon": "textures/ui/enderio/redstone_always_active", "offset": [154, 6], "layer": 6
+          }},
+          {"io@enderio_machine_io.config_button": {"offset": [154, 24], "layer": 6}},
+          {"close_tab@enderio_machine.close_tab": {"visible": false}},
+          {"io_overlay@enderio_machine_io.io_overlay": {"$io_size": [162, 76], "offset": [7, 83]}}
+        ]
+      }},
+      {"compact_close_area@enderio_machine.compact_close_area": {}},
+      {"redstone_overlay@enderio_machine.redstone_overlay": {}},
+      {"tooltip_layer@enderio_common.tooltip_layer": {}}
+    ]
+  }
+}

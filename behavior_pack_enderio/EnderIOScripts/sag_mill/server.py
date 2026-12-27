@@ -4,7 +4,7 @@ from EnderIOScripts.item_stack import item_name
 from EnderIOScripts.machines.capacitors import capacitor_level
 from EnderIOScripts.machines.io_config import IOConfig
 from EnderIOScripts.machines.powered_processor import PoweredProcessor
-from EnderIOScripts.sag_mill import BALL_SLOT, BLOCK, CAPACITOR_SLOT, EFFECT, INPUT_SLOT, MENU_SYNC_TICKS, OUTPUT_SLOTS, SCREEN
+from EnderIOScripts.sag_mill import BALL_SLOT, BLOCK, CAPACITOR_SLOT, EFFECT, INPUT_SLOT, OUTPUT_SLOTS, SCREEN
 from EnderIOScripts.sag_mill.grinding_balls import CONFIG_PATH
 from EnderIOScripts.sag_mill.inventory import MillInventory
 from EnderIOScripts.sag_mill.machine import CAPACITY, DATA_KEY, STATE, advance, snapshot
@@ -25,7 +25,6 @@ class SagMill(PoweredProcessor):
 
     state_store = STATE
     capacity = CAPACITY
-    sync_interval = MENU_SYNC_TICKS
     capacitor_slot = CAPACITOR_SLOT
     inputs = INPUTS
     outputs = OUTPUT_SLOTS

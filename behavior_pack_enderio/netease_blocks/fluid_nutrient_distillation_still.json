@@ -1,0 +1,16 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:fluid_nutrient_distillation_still",
+      "base_block": "liquid",
+      "category": "none"
+    },
+    "components": {
+      "netease:liquid": {
+        "liquid_color": [99, 97, 0, 226],
+        "bucket_name": "enderio:nutrient_distillation_bucket"
+      }
+    }
+  }
+}

@@ -42,6 +42,7 @@
                 "size": [4, 4],
                 "anchor_from": "top_right",
                 "anchor_to": "top_right",
+                "visible": false,
                 "layer": 0
               }
             },
@@ -81,8 +82,8 @@
             {
               "generation@enderio_common.label": {
                 "text": "",
-                "offset": [25, 8],
-                "size": [126, 11],
+                "offset": [44, 8],
+                "size": [88, 11],
                 "color": [0.25, 0.25, 0.25],
                 "shadow": false,
                 "text_alignment": "center",
@@ -92,8 +93,8 @@
             {
               "efficiency@enderio_common.label": {
                 "text": "",
-                "offset": [25, 19],
-                "size": [126, 11],
+                "offset": [44, 19],
+                "size": [88, 11],
                 "color": [0.25, 0.25, 0.25],
                 "shadow": false,
                 "text_alignment": "center",
@@ -129,13 +130,14 @@
             {
               "energy_hit@enderio_common.touch_area": {"offset": [10, 12], "size": [23, 46], "layer": 6, "controls": [{"idle@enderio_common.empty": {}}]}
             },
-            {"close_tab@enderio_machine.close_tab": {}},
+            {"close_tab@enderio_machine.close_tab": {"visible": false}},
             {"io_overlay@enderio_machine_io.io_overlay": {
               "$io_size": [162, 76], "offset": [7, 83]
             }}
           ]
         }
       },
+      {"compact_close_area@enderio_machine.compact_close_area": {}},
       {"redstone_overlay@enderio_machine.redstone_overlay": {}},
       {"tooltip_layer@enderio_common.tooltip_layer": {}}
     ]

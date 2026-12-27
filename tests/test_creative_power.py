@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 import unittest
 
-from pack_paths import BEHAVIOR, RESOURCES, ROOT
+from pack_paths import BEHAVIOR, BLOCK_FILES, RESOURCES, ROOT, creative_items
 from server_fixture import BlockEntityData, Engine
 
 
@@ -16,7 +16,7 @@ TICK = dict(blockName=BLOCK, dimension=0, posX=8, posY=64, posZ=8)
 
 class CreativePowerTests(unittest.TestCase):
     def test_block_item_texture_and_drop(self):
-        block = json.loads((BEHAVIOR / "netease_blocks/creative_power.json").read_bytes())["minecraft:block"]
+        block = json.loads(BLOCK_FILES["creative_power"].read_bytes())["minecraft:block"]
         self.assertEqual(block["description"], {"identifier": BLOCK, "category": "enderio"})
         components = block["components"]
         self.assertTrue(components["netease:block_entity"]["tick"])
@@ -26,7 +26,7 @@ class CreativePowerTests(unittest.TestCase):
         atlas = json.loads((RESOURCES / "textures/terrain_texture.json").read_bytes())["texture_data"]
         texture = components["minecraft:material_instances"]["*"]["texture"]
         self.assertTrue((RESOURCES / (atlas[texture]["textures"] + ".png")).is_file())
-        order = json.loads((ROOT / "docs/java-creative-order.json").read_bytes())
+        order = creative_items()
         self.assertEqual(order.count(BLOCK), 1)
         self.assertFalse((BEHAVIOR / "netease_recipes/creative_power.json").exists())
 

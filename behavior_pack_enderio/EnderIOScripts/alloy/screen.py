@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
-from EnderIOScripts.machines.client.powered import ProcessingMachinePanel
+from EnderIOScripts.machines.client.progress import AnimatedProgressPanel
 
 
 MODES = {"furnace": u"仅烧炼", "all": u"合金和烧炼配方", "alloys": u"仅合金配方"}
 
 
-class AlloyPanel(ProcessingMachinePanel):
+class AlloyPanel(AnimatedProgressPanel):
+    progress_paths = ("/progress_left", "/progress_right")
+    progress_hits = ("/progress_hit_left", "/progress_hit_right")
     preview_entity = "enderio:alloy_io_preview"
     model_name = "enderio_alloy_io_preview"
 
@@ -13,8 +15,6 @@ class AlloyPanel(ProcessingMachinePanel):
         super(AlloyPanel, self).__init__(node, root, request, conduit_at)
         self.add_choice("mode", MODES)
         self.bind("/mode_overlay/cycle", self.cycle_mode, "mode")
-        for side in ("left", "right"):
-            self.bind("/panel/progress_hit_" + side, None, "progress")
 
     def cycle_mode(self, args):
         self.request("cycle_mode")
@@ -38,10 +38,3 @@ class AlloyPanel(ProcessingMachinePanel):
                 self.get("/background/" + old_mode).SetVisible(False)
             if mode != "all":
                 self.get("/background/" + mode).SetVisible(True)
-        for side in ("left", "right"):
-            self.clip("/progress_" + side, state["progress"])
-
-    def tip_content(self, topic):
-        if topic == "progress":
-            return (u"进度 %d\uff05" % int(self.state["progress"] * 100),)
-        return super(AlloyPanel, self).tip_content(topic)

@@ -2,7 +2,6 @@ BLOCK = "enderio:slice_and_splice"
 SCREEN = "enderio_slice_and_splice.slice_and_splice_screen"
 TITLE = "EnderIO Slice and Splice"
 EFFECT = "SliceAndSpliceEffect"
-MENU_SYNC_TICKS = 4
 INPUT_SLOTS = tuple(range(6))
 AXE_SLOT = 6
 SHEARS_SLOT = 7

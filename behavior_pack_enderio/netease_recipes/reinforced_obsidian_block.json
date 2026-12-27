@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "key": {
+      "B": {
+        "item": "enderio:dark_steel_bars"
+      },
+      "G": {
+        "tag": "c:dusts/grains_of_infinity"
+      },
+      "O": {
+        "tag": "c:obsidians"
+      }
+    },
+    "pattern": [
+      "GBG",
+      "BOB",
+      "GBG"
+    ],
+    "result": {
+      "item": "enderio:reinforced_obsidian_block",
+      "count": 1
+    },
+    "description": {
+      "identifier": "enderio:craft_reinforced_obsidian_block"
+    },
+    "tags": [
+      "crafting_table"
+    ]
+  }
+}

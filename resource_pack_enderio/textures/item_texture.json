@@ -224,9 +224,6 @@
     "enderio_broken_spawner": {
       "textures": "textures/items/broken_spawner"
     },
-    "enderio_energetic_photovoltaic_module": {
-      "textures": "textures/items/energetic_top"
-    },
     "enderio_farming_station": {
       "textures": "textures/items/farming_station_side"
     },
@@ -242,23 +239,50 @@
     "enderio_powered_spawner": {
       "textures": "textures/items/powered_spawner_front"
     },
-    "enderio_pulsating_photovoltaic_module": {
-      "textures": "textures/items/pulsating_top"
-    },
     "enderio_sentient_ender": {
       "textures": "textures/items/ender_resonator"
-    },
-    "enderio_soul_engine": {
-      "textures": "textures/items/soul_engine_front"
     },
     "enderio_soul_vial": {
       "textures": "textures/items/soul_vial"
     },
-    "enderio_vibrant_photovoltaic_module": {
-      "textures": "textures/items/vibrant_top"
-    },
     "enderio_soul_vial_filled": {
       "textures": "textures/items/soul_vial_filled"
+    },
+    "enderio_hootch_bucket": {
+      "textures": "textures/items/hootch_bucket"
+    },
+    "enderio_rocket_fuel_bucket": {
+      "textures": "textures/items/rocket_fuel_bucket"
+    },
+    "enderio_dew_of_the_void_bucket": {
+      "textures": "textures/items/dew_of_the_void_bucket"
+    },
+    "enderio_nutrient_distillation_bucket": {
+      "textures": "textures/items/nutrient_distillation_bucket"
+    },
+    "enderio_liquid_sunshine_bucket": {
+      "textures": "textures/items/liquid_sunshine_bucket"
+    },
+    "enderio_liquid_darkness_bucket": {
+      "textures": "textures/items/liquid_darkness_bucket"
+    },
+    "enderio_vapor_of_levity_bucket": {
+      "textures": "textures/items/vapor_of_levity_bucket"
+    },
+    "enderio_fire_water_bucket": {
+      "textures": "textures/items/fire_water_bucket"
+    },
+    "enderio_xp_juice_bucket": {
+      "textures": "textures/items/xp_juice_bucket"
+    },
+    "enderio_cloud_seed_bucket": {
+      "textures": "textures/items/cloud_seed_bucket"
+    },
+    "enderio_cloud_seed_concentrated_bucket": {
+      "textures": "textures/items/cloud_seed_concentrated_bucket"
+    },
+    "enderio_nutritious_stick": {
+      "textures": "textures/items/nutritious_stick"
     }
   }
 }

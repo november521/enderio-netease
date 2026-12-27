@@ -26,6 +26,10 @@ def can_input(mode):
     return mode in (NONE, PULL, BOTH)
 
 
+def can_output(mode):
+    return mode in (NONE, PUSH, BOTH)
+
+
 def can_pull(mode):
     return mode in (PULL, BOTH)
 
@@ -56,4 +60,6 @@ class IOConfig(object):
                 updated[face] = mode
                 state["faces"] = updated
                 data[self.state_key] = state
-                return updated
+                if self.get_modes(data) == updated:
+                    return updated
+                return None

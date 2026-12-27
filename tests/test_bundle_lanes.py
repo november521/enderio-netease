@@ -8,6 +8,9 @@ from pack_paths import BEHAVIOR, RESOURCES
 from test_port_client import make_port_screen
 
 with patch.object(sys, "path", [str(BEHAVIOR)] + sys.path):
+    from EnderIOScripts.conduits.fluid import DEFAULT_FLUID_CONFIG
+    from EnderIOScripts.conduits.item_config import CHANNELS, DEFAULT_ITEM_CONFIG
+    from EnderIOScripts.conduits.redstone import DEFAULT as REDSTONE_DEFAULT
     from EnderIOScripts.conduits.layout import layout_cores, pick_part, render_values
     from EnderIOScripts.conduits.picking import pick_bundle_port
     from EnderIOScripts.conduits.port_views import PORT_RENDER_FIELDS
@@ -25,6 +28,25 @@ class BundleLaneTests(unittest.TestCase):
                         for suffix in suffixes:
                             key = "controller.render.enderio." + name + suffix
                             self.assertEqual(controllers[key]["textures"], ["Texture.red"], key)
+
+    def test_channel_arrows_use_the_java_defaults_and_the_same_palette_in_previews(self):
+        for config, extract in ((DEFAULT_ITEM_CONFIG, "green"), (DEFAULT_FLUID_CONFIG, "green"),
+                                (REDSTONE_DEFAULT, "red")):
+            self.assertEqual((config["insert"], config["extract"]), (False, True))
+            self.assertEqual((config["insert_channel"], config["extract_channel"]), ("green", extract))
+        for name in ("conduit_ports", "conduit_port_visual", "io_neighbors"):
+            actor = json.loads((RESOURCES / "entity" / (name + ".entity.json")).read_bytes())
+            textures = actor["minecraft:client_entity"]["description"]["textures"]
+            for color in CHANNELS:
+                self.assertEqual(textures[color], "textures/entity/conduit_arrows/" + color)
+        for name, copies in (("conduit_ports", 1), ("io_neighbors", 6)):
+            path = RESOURCES / "render_controllers" / (name + ".json")
+            controllers = json.loads(path.read_bytes())["render_controllers"]
+            arrows = [c for c in controllers.values() if c["textures"][0].startswith("Array.channel[")]
+            # Item-only, two-lane item, and the three configurable families in mixed bundles.
+            self.assertEqual(len(arrows), copies * 6 * 2 * 5)
+            for c in arrows:
+                self.assertEqual(c["arrays"]["textures"]["Array.channel"], ["Texture." + k for k in CHANNELS])
 
     def test_clicking_each_connector_on_the_same_four_part_plate_selects_its_own_tab(self):
         north_port = 1 << 4

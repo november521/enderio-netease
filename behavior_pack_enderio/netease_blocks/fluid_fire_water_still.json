@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:fluid_fire_water_still",
+      "base_block": "liquid",
+      "category": "none"
+    },
+    "components": {
+      "netease:liquid": {
+        "liquid_color": [138, 73, 15, 177],
+        "bucket_name": "enderio:fire_water_bucket",
+        "spread_fire": true
+      },
+      "minecraft:block_light_emission": 0.3333333333333333,
+      "netease:random_tick": {
+        "enable": true,
+        "tick_to_script": true
+      }
+    }
+  }
+}

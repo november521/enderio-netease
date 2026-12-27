@@ -1,0 +1,16 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:xp_juice_bucket",
+      "category": "enderio",
+      "custom_item_type": "bucket"
+    },
+    "components": {
+      "netease:bucket": {
+        "fill_liquid": "enderio:flowing_fluid_xp_juice_still"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

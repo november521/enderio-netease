@@ -3,13 +3,13 @@ from functools import partial
 import mod.client.extraClientApi as clientApi
 
 from EnderIOScripts.item_stack import stack_count
-from EnderIOScripts.machines.client.view import ProcessingMachineView
+from EnderIOScripts.machines.client.view import LoopingMachineView
 from EnderIOScripts.slice_and_splice import SCREEN, TITLE
 from EnderIOScripts.slice_and_splice.recipes import accepts_slot
 from EnderIOScripts.slice_and_splice.screen import SlicerPanel
 
 
-class SlicerView(ProcessingMachineView):
+class SlicerView(LoopingMachineView):
     title = TITLE
     sound = "enderio.slice_and_splice.slice"
     effect_particles = ("enderio:machine_soul_flame",)

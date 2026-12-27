@@ -2,6 +2,7 @@ import random
 
 import mod.server.extraServerApi as serverApi
 
+from EnderIOScripts import redstone_control
 from EnderIOScripts.block_faces import FACES, OFFSETS
 from EnderIOScripts.item_stack import stack_count
 from EnderIOScripts.machines import COLLECTION
@@ -12,6 +13,7 @@ class NativeMachine(object):
     collection = COLLECTION
     particle_spread = 0.3
     quick_slots = ()
+    inventory_type = None
 
     def __init__(self, server):
         self.server = server
@@ -23,12 +25,16 @@ class NativeMachine(object):
         self.block_states = self.server.factory.CreateBlockState(self.server.level_id)
         self.load_recipes()
         self.server.iml.register_block(self.block, self.energy_port)
-        self.server.iml.register_block_capability(self.block, "item", self.item_port)
+        if self.inventory_type is not None:
+            self.server.iml.register_block_capability(self.block, "item", self.item_port)
 
     def load_recipes(self):
         """Machines with recipes load them before exposing their ports."""
 
     def data_at(self, dimension, position):
+        # A carried machine has no live ports until the saved state is restored.
+        if (dimension, tuple(position)) in self.server.power_placement.retry:
+            return None
         if self.server.block_at(dimension, position) == self.block:
             return self.server.block_entities.GetBlockEntityData(dimension, position)
         return None
@@ -46,6 +52,12 @@ class NativeMachine(object):
 
     def inventory(self, dimension, position):
         return self.inventory_type(self.items, dimension, position)
+
+    def on_menu_action(self, data, option, value):
+        if option == "redstone" and value in redstone_control.MODES:
+            state = self.state_store.read(data)
+            state["redstone"] = value
+            self.state_store.save(data, state)
 
     def can_insert(self, data, inventory, slot, stack, adding=False):
         if slot in inventory.single_slots and (stack_count(stack) != 1 or inventory.read(slot)):

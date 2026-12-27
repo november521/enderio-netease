@@ -1,39 +1,30 @@
 from EnderIOScripts.item_stack import stack_count
 from EnderIOScripts import redstone_control
+from EnderIOScripts.machines import CRAFT_SYNC_TICKS
 from EnderIOScripts.machines.automation import transfer
 from EnderIOScripts.machines.inventory import ProcessingPort
 from EnderIOScripts.machines.capacitors import capacitor_level
-from EnderIOScripts.machines.io_config import can_connect
+from EnderIOScripts.machines.io_config import DISABLED, can_connect
 from EnderIOScripts.machines.process_state import ProcessEnergyPort
 from EnderIOScripts.machines.processing import ProcessingMachine
 
 
-class PoweredProcessor(ProcessingMachine):
-    """Tick, store power and complete replayable native slot writes for one paid batch."""
+class BatchProcessor(ProcessingMachine):
+    """Native ports and replayable slot writes shared by powered and unpowered recipes."""
 
     def port(self, inventory, mode):
         return ProcessingPort(inventory, mode, self.inputs, self.outputs, self.accepts)
 
     def item_port(self, dimension, position, face):
-        data = self.data_at(dimension, position)
-        if data is None or (data[self.state_store.key] or {}).get("delivery"):
-            return None
-        mode = self.io_config.get_mode(data, face)
-        return self.port(self.inventory(dimension, position), mode) if can_connect(mode) else None
+        # External handlers can outlive a delivery, configuration change or chunk.
+        def live_mode():
+            data = self.data_at(dimension, position)
+            if data is None or (data[self.state_store.key] or {}).get("delivery"):
+                return DISABLED
+            return self.io_config.get_mode(data, face)
 
-    def energy_port(self, dimension, position, face):
-        data = self.data_at(dimension, position)
-        if data is None or not can_connect(self.io_config.get_mode(data, face)):
-            return None
-        level = capacitor_level(self.inventory(dimension, position).read(self.capacitor_slot))
-        capacity = self.capacity * level * level
-        return ProcessEnergyPort(self.server.iml, capacity, data, self.state_store.key)
-
-    def on_menu_action(self, data, option, value):
-        if option == "redstone" and value in redstone_control.MODES:
-            state = self.state_store.read(data)
-            state["redstone"] = value
-            self.state_store.save(data, state)
+        if can_connect(live_mode()):
+            return self.port(self.inventory(dimension, position), live_mode)
 
     def deliver(self, data, state, inventory):
         journal = state.get("delivery")
@@ -62,6 +53,16 @@ class PoweredProcessor(ProcessingMachine):
     def finish_delivery(self, state, journal):
         """Machines with extra consumables may commit their state here."""
         pass
+
+
+class PoweredProcessor(BatchProcessor):
+    def energy_port(self, dimension, position, face):
+        data = self.data_at(dimension, position)
+        if data is None or not can_connect(self.io_config.get_mode(data, face)):
+            return None
+        level = capacitor_level(self.inventory(dimension, position).read(self.capacitor_slot))
+        capacity = self.capacity * level * level
+        return ProcessEnergyPort(self.server.iml, capacity, data, self.state_store.key)
 
     def on_tick(self, args):
         if self.items is None or args["blockName"] != self.block:
@@ -92,7 +93,7 @@ class PoweredProcessor(ProcessingMachine):
                 state, reason = self.deliver(data, state, inv)
         # A short batch can finish and start again between two regular UI samples.
         completed = reason == "active" and "task" not in state
-        regular_update = phase % self.sync_interval == 0
+        regular_update = phase % CRAFT_SYNC_TICKS == 0
         if regular_update or completed:
             active = reason == "active"
             block = self.block_states.GetBlockStates(pos, dim) or {}
@@ -103,6 +104,8 @@ class PoweredProcessor(ProcessingMachine):
                 state, level, reason, block.get("minecraft:cardinal_direction", "north"), completed))
             if active and not phase:
                 self.emit(dim, pos, block)
+        elif reason == "active":
+            self.server.machine_menus.sync_progress(self, dim, pos, phase, state)
 
 
 class SingleInputProcessor(PoweredProcessor):

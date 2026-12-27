@@ -92,6 +92,10 @@ class MachineView(object):
             self.state = args
         elif (self.state is not None and self.state["session"] == args["session"]
               and not self.state.get("closed")):
+            if "progress_step" in args:
+                if self.panel and "progress" in self.state:
+                    self.panel.advance_progress(args["progress_step"])
+                return
             self.state = args
             if self.panel and not args.get("closed"):
                 self.panel.draw(args)
@@ -124,6 +128,7 @@ class MachineView(object):
         if self.panel is None:
             self.panel = self.create_panel(node, self.root, self.request)
             self.request("ready")
+        self.panel.layout_close_button()
         return self.panel
 
 
@@ -148,7 +153,7 @@ class LoopingMachineView(MachineView):
                         self.audio.StopCustomMusicById(sound, 0)
                     del self.sounds[key]
         panel = super(LoopingMachineView, self).update()
-        if panel is not None and "installed" in self.state:
+        if panel is not None and "faces" in self.state:
             panel.animate(self.state, self.clock)
         return panel
 
@@ -165,10 +170,11 @@ class LoopingMachineView(MachineView):
         position = tuple(args["pos"])
         key = dimension, position
         sound, _ = self.sounds.get(key, (None, 0))
-        if not sound:
+        if self.sound and not sound:
             center = position[0] + 0.5, position[1], position[2] + 0.5
             sound = self.audio.PlayCustomMusic(self.sound, center, 1.0, 1.0, True)
-        self.sounds[key] = sound, self.clock
+        if sound:
+            self.sounds[key] = sound, self.clock
         point = tuple(args["particle"])
         for particle in self.effect_particles:
             self.particles.Create(particle, point)
@@ -179,12 +185,3 @@ class LoopingMachineView(MachineView):
             if sound:
                 self.audio.StopCustomMusicById(sound, 0)
         self.sounds.clear()
-
-
-class ProcessingMachineView(LoopingMachineView):
-    """Common native container events for machines that lock slots during delivery."""
-
-    def update(self):
-        panel = super(ProcessingMachineView, self).update()
-        if panel is not None:
-            panel.layout_close_button()

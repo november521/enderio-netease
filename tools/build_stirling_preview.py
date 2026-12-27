@@ -4,6 +4,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from model_json import block_file
+
 
 ROOT = Path(__file__).resolve().parents[1]
 RESOURCE = ROOT / "resource_pack_enderio"
@@ -15,12 +17,12 @@ def read(path):
 
 
 def bake(machine, atlas_name):
-    block = read(ROOT / "behavior_pack_enderio/netease_blocks" / (machine + ".json"))["minecraft:block"]
+    block = read(block_file(ROOT / "behavior_pack_enderio", machine))["minecraft:block"]
     geometry = read(RESOURCE / "models/blocks/machine_cube.geo.json")["minecraft:geometry"][0]
     terrain = read(RESOURCE / "textures/terrain_texture.json")["texture_data"]
     idle = block["components"]["minecraft:material_instances"]
-    active = next(p["components"]["minecraft:material_instances"] for p in block["permutations"]
-                  if "minecraft:material_instances" in p["components"])
+    active = next((p["components"]["minecraft:material_instances"] for p in block["permutations"]
+                  if "minecraft:material_instances" in p["components"]), idle)
     cube = geometry["bones"][0]["cubes"][0]
     desc = geometry["description"]
     images = {}
@@ -59,3 +61,5 @@ if __name__ == "__main__":
     bake("sag_mill", "sag_mill_io_body")
     bake("slice_and_splice", "slice_and_splice_io_body")
     bake("soul_binder", "soul_binder_io_body")
+    bake("soul_engine", "soul_engine_io_body")
+    bake("vat", "vat_io_body")

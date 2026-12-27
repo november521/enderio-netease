@@ -2,7 +2,6 @@ BLOCK = "enderio:sag_mill"
 SCREEN = "enderio_sag_mill.sag_mill_screen"
 TITLE = "EnderIO SAG Mill"
 EFFECT = "SagMillEffect"
-MENU_SYNC_TICKS = 4
 INPUT_SLOT = 0
 OUTPUT_SLOTS = (1, 2, 3, 4)
 BALL_SLOT = 5

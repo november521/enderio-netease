@@ -2,6 +2,7 @@
 import math
 from functools import partial
 
+from EnderIOScripts.block_faces import BODY_YAW
 from EnderIOScripts.machines.client.screen import MachineScreen
 from EnderIOScripts.machines.io_config import mode_variables
 
@@ -26,13 +27,16 @@ class CapacitorEnergyWidget(object):
 
     def animate(self, state, clock):
         super(CapacitorEnergyWidget, self).animate(state, clock)
-        if not state["installed"]:
+        if self.has_energy and not state["installed"]:
             self.icon("/capacitor_arrow", "capacitor_arrow_%d" % (clock % 90 // 10))
             self.get("/capacitor_hint").SetPosition((12, 27 + round(math.sin(clock * 0.05) * 12)))
 
 
 class PoweredMachinePanel(MachineScreen):
     """Shared menu controls for EIO's horizontally oriented powered machines."""
+    panel_height = 166
+    close_switch_height = 0
+    has_energy = True
     preview_entity = None
     model_name = None
     textures = None
@@ -40,17 +44,37 @@ class PoweredMachinePanel(MachineScreen):
 
     def __init__(self, node, root, request, conduit_at):
         super(PoweredMachinePanel, self).__init__(node, root, request)
+        self.viewport = self.get_control("/tooltip_layer")
+        self.external_close = False
+        self.close_beside_controls = False
         self.choices = {}
         self.open_choice = None
         self.pending = {}
         self.add_io_config(self.preview_appearance, self.model_name, conduit_at)
         self.add_choice("redstone", REDSTONE)
-        self.bind("/panel/status", None, "status")
-        self.bind("/panel/energy_hit", None, "energy")
+        if self.status_labels:
+            self.bind("/panel/status", None, "status")
+        if self.has_energy:
+            self.bind("/panel/energy_hit", None, "energy")
+
+    def layout_close_button(self):
+        width, height = self.viewport.GetSize()
+        external = width >= 176 and height >= self.panel_height + 2 * 19
+        # Tall panels can be cropped. Keep the close button clear of their slots.
+        beside = height < self.close_switch_height
+        if beside != self.close_beside_controls:
+            self.get_control("/compact_close_area/close").SetFullPosition(
+                "x", {"absoluteValue": self.cropped_close_x if beside else self.compact_close_x})
+            self.close_beside_controls = beside
+        if external != self.external_close:
+            self.get("/close_tab_join").SetVisible(external)
+            self.get("/close_tab").SetVisible(external)
+            self.get_control("/compact_close_area").SetVisible(not external)
+            self.external_close = external
 
     def preview_appearance(self, state):
         values = mode_variables(state["faces"])
-        values["variable.eio_body_yaw"] = {"east": 90.0, "south": 180.0, "west": -90.0}.get(state["facing"], 0.0)
+        values["variable.eio_body_yaw"] = BODY_YAW.get(state["facing"], 0.0)
         values["variable.eio_active"] = float(state.get("active", False))
         return {"entity_identifier": self.preview_entity, "molang_dict": values}
 
@@ -78,9 +102,8 @@ class PoweredMachinePanel(MachineScreen):
         overlay = self.get_control("/" + name + "_overlay")
         picker = self.get_control("/" + name + "_overlay/picker")
         trigger = self.get("/" + name)
-        viewport = self.get_control("/tooltip_layer")
-        origin_x, origin_y = viewport.GetGlobalPosition()
-        view_width, _ = viewport.GetSize()
+        origin_x, origin_y = self.viewport.GetGlobalPosition()
+        view_width, _ = self.viewport.GetSize()
         x, y = trigger.GetGlobalPosition()
         button_width, button_height = trigger.GetSize()
         width, _ = picker.GetSize()
@@ -114,17 +137,22 @@ class PoweredMachinePanel(MachineScreen):
                 self.pending.pop(name)
                 if self.tip_topic is None:
                     self.show_tip(name, self.get("/" + name))
-        self.icon("/status/icon", "status_" + state["status"])
-        self.clip("/energy", state["energy"] / float(state["capacity"] or 1))
-        self.draw_capacitor(state["installed"])
+        if self.status_labels:
+            self.icon("/status/icon", "status_" + state["status"])
+        if self.has_energy:
+            capacity = state["capacity"] if state.get("installed", True) else 0
+            self.clip("/energy", state["energy"] / float(capacity) if capacity else 0)
+            if "installed" in state:
+                self.draw_capacitor(state["installed"])
 
     def draw_capacitor(self, installed):
         self.get("/energy_error").SetVisible(not installed)
 
     def tip_content(self, topic):
         if topic == "energy":
-            if self.state["installed"]:
-                return (u"{:,}/{:,} \u00b5I".format(self.state["energy"], self.state["capacity"]),)
+            capacity = self.state["capacity"]
+            if self.state["installed"] and capacity:
+                return (u"{:,}/{:,} \u00b5I".format(min(self.state["energy"], capacity), capacity),)
             return (u"缺少电容", u"插入电容后机器才能工作")
         if topic == "status":
             return tuple(self.status_labels[reason] for reason in self.state["reasons"])
@@ -141,29 +169,10 @@ class ProcessingMachinePanel(PoweredMachinePanel):
     textures = "textures/ui/enderio/alloy/"
     panel_height = 208
     compact_close_x = -5
+    close_switch_height = 202
+    cropped_close_x = -25
     status_labels = {
         "active": u"机器正在运行", "idle": u"机器已就绪", "empty": u"未输入物品",
         "redstone": u"机器已被红石信号关闭", "capacitor": u"安装电容才能使用机器",
         "energy": u"能量不足，机器无法工作", "full": u"输出槽空间不足",
     }
-
-    def __init__(self, node, root, request, conduit_at):
-        super(ProcessingMachinePanel, self).__init__(node, root, request, conduit_at)
-        self.external_close = False
-        self.close_beside_controls = False
-        self.viewport = self.get_control("/tooltip_layer")
-
-    def layout_close_button(self):
-        width, height = self.viewport.GetSize()
-        external = width >= 176 and height >= self.panel_height + 2 * 19
-        # When the centered panel itself is cropped, leave the I/O button clickable.
-        beside = height < self.panel_height - 6
-        if beside != self.close_beside_controls:
-            self.get_control("/compact_close_area/close").SetFullPosition(
-                "x", {"absoluteValue": -25 if beside else self.compact_close_x})
-            self.close_beside_controls = beside
-        if external != self.external_close:
-            self.get("/close_tab_join").SetVisible(external)
-            self.get("/close_tab").SetVisible(external)
-            self.get_control("/compact_close_area").SetVisible(not external)
-            self.external_close = external

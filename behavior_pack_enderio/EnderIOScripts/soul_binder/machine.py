@@ -1,4 +1,4 @@
-from EnderIOScripts.machines.process_state import ProcessState
+from EnderIOScripts.machines.process_state import ProcessState, crafting_progress
 from EnderIOScripts.soul_binder import BLOCK
 
 STATE = ProcessState(BLOCK)
@@ -46,11 +46,10 @@ def advance(state, level, enabled, key, recipe, vial):
 def snapshot(state, level, reason, facing, completed):
     capacity = CAPACITY * level * level
     task = state.get("task")
-    progress = float(task["spent"]) / task["energy"] if task else float(completed)
     status = {"active": "active", "redstone": "disabled", "empty": "idle"}.get(reason, "error")
     required = state.get("required_level", 0)
     return dict(redstone=state["redstone"], faces=state["faces"], installed=bool(level),
                 energy=min(state["energy"], capacity), capacity=capacity, usage=USAGE * level * level,
-                progress=progress, progress_input=task["recipe"] if task else "", completed=completed,
+                progress=crafting_progress(state, completed), progress_input=task["recipe"] if task else "", completed=completed,
                 xp=state.get("xp", 0), required_level=required, cost=experience_cost(required),
                 delivering="delivery" in state, status=status, reasons=[reason], active=reason == "active", facing=facing)

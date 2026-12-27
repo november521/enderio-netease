@@ -90,10 +90,10 @@
       }},
       {"compact_close_area": {
         "type": "panel", "anchor_from": "center", "anchor_to": "center",
-        "size": ["100%", "100%"], "max_size": [176, 208],
+        "size": [176, "100%"], "max_size": [176, 208],
         "controls": [
           {"close@enderio_machine.close_tab": {
-            "texture": "textures/ui/enderio/button_18", "size": [18, 18], "offset": [-5, 4]
+            "texture": "textures/ui/enderio/button_18", "size": [18, 18], "offset": [-8, 4]
           }}
         ]
       }},

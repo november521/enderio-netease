@@ -1,0 +1,36 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.enderio.tank_liquid": {
+      "arrays": {
+        "textures": {
+          "Array.liquids": [
+            "Texture.water",
+            "Texture.lava",
+            "Texture.nutrient_distillation",
+            "Texture.dew_of_the_void",
+            "Texture.vapor_of_levity",
+            "Texture.hootch",
+            "Texture.rocket_fuel",
+            "Texture.fire_water",
+            "Texture.xp_juice",
+            "Texture.liquid_sunshine",
+            "Texture.liquid_darkness",
+            "Texture.cloud_seed",
+            "Texture.cloud_seed_concentrated",
+            "Texture.tank_unknown"
+          ]
+        }
+      },
+      "geometry": "Geometry.liquid",
+      "materials": [
+        {
+          "*": "Material.liquid"
+        }
+      ],
+      "textures": [
+        "Array.liquids[variable.eio_fluid]"
+      ]
+    }
+  }
+}

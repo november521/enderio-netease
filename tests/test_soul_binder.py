@@ -78,10 +78,21 @@ class BinderTests(unittest.TestCase):
             self.assertNotIn("energy_error@enderio_common.icon", controls)
             if machine == "soul_binder":
                 self.assertNotIn("title@enderio_common.label", controls)
-                for name, y, width in (("xp_track", 64, 182), ("xp_bar", 69, 65)):
-                    region = controls[name + "@enderio_common.icon"]
-                    self.assertEqual(region["texture"], "textures/gui/icons")
-                    self.assertEqual((region["uv"], region["uv_size"]), ([0, y], [width, 5]))
+                digits = controls["xp_level@hud.progress_text_label"]
+                self.assertEqual(digits["text_alignment"], "center")
+                track = controls["xp_track@hud.empty_progress_bar"]
+                bar = controls["xp_bar@hud.full_progress_bar"]
+                marks = controls["xp_marks@hud.progress_bar_nub"]
+                # Remove the player HUD bindings so the menu controls both values.
+                self.assertEqual(bar["bindings"], [])
+                self.assertEqual(digits["bindings"], [])
+                center = track["offset"][0] + track["size"][0] / 2
+                for control in (bar, marks, digits):
+                    self.assertEqual(control["offset"][0] + control["size"][0] / 2, center)
+                self.assertLess(digits["offset"][1] + digits["size"][1], track["offset"][1])
+                self.assertEqual(marks["size"], [55, 5])
+                for region in (track, bar):
+                    self.assertNotIn("uv", region)
                     self.assertEqual((region["offset"], region["size"]), ([56, 68], [65, 5]))
 
     def test_native_slots_and_experience_action_on_mouse_and_touch(self):
@@ -115,39 +126,39 @@ class BinderTests(unittest.TestCase):
             get("/status/icon").asImage().SetSprite.assert_called_with("textures/ui/enderio/stirling/status_active")
             for path in ("/capacitor_hint", "/capacitor_arrow", "/capacitor_ghost"):
                 get(path).SetVisible.assert_called_with(False)
-            for path in ("/xp_left", "/xp_right", "/xp_up", "/xp_down", "/xp_level"):
-                get(path).asLabel().SetText.assert_called_with("4")
+            get("/xp_level").asLabel().SetText.assert_called_with("4")
             bar = get("/xp_bar").asImage().SetSpriteClipRatio
-            bar.assert_called_with(1 - 31 / 65)
-            self.assertEqual(view.panel.tip_content("xp"), ("经验液 400 / 800 mB", "点击补充所缺经验"))
+            bar.assert_called_with(0.5)
+            self.assertEqual(view.panel.tip_content("xp"), ("经验液储量 400 / 10000 mB",
+                                                           "配方需求 4 级（800 mB）", "还差 400 mB，点击补充"))
             trigger = view.panel.get("/xp_hit")
             trigger.GetGlobalPosition.return_value = (55, 57)
             trigger.GetSize.return_value = (67, 17)
             view.panel.deposit({})
             self.assertEqual(system.sent[-1][1], {"session": 7, "option": "deposit_xp"})
-            for xp, pixels in ((0, 0), (800, 64), (10000, 64)):
+            for xp, fill in ((0, 0.0), (200, 0.25), (800, 1.0), (10000, 1.0)):
                 view.on_state(dict(view.state, xp=xp))
-                bar.assert_called_with(1 - pixels / 65)
-            view.on_state(dict(view.state, installed=False, energy=0, capacity=0, xp=0, cost=0,
+                bar.assert_called_with(1 - fill)
+            view.on_state(dict(view.state, required_level=14, cost=5600))
+            get("/xp_level").asLabel().SetText.assert_called_with("14")
+            self.assertEqual(view.panel.tip_content("xp"), ("经验液储量 10000 / 10000 mB", "配方需求 14 级（5600 mB）"))
+            view.on_state(dict(view.state, installed=False, energy=0, capacity=0, xp=10000, cost=0,
                                required_level=0, status="error", reasons=["capacitor"]))
             view.clock = 34
             view.update()
             get("/xp_level").asLabel().SetText.assert_called_with("0")
-            bar.assert_called_with(1 - 1 / 65)
+            self.assertEqual(view.panel.tip_content("xp"), ("经验液储量 10000 / 10000 mB",))
+            bar.assert_called_with(1.0)
             get("/status/icon").asImage().SetSprite.assert_called_with("textures/ui/enderio/stirling/status_error")
             for path in ("/capacitor_hint", "/capacitor_arrow", "/capacitor_ghost"):
                 get(path).SetVisible.assert_called_with(True)
             get("/capacitor_hint").SetPosition.assert_called_with((12, 39))
             get("/capacitor_arrow").asImage().SetSprite.assert_called_with("textures/ui/enderio/stirling/capacitor_arrow_3")
-            if platform:
-                get("/close_tab").SetVisible.assert_called_with(True)
-                node.controls["/tooltip_layer"].GetSize.return_value = (320, 180)
-                view.update()
-                get("/close_tab").SetVisible.assert_called_with(False)
-                node.controls["/compact_close_area"].SetVisible.assert_called_with(True)
-            else:
-                get("/close_tab").SetVisible.assert_not_called()
-                node.controls["/compact_close_area"].SetVisible.assert_called_with(False)
+            get("/close_tab").SetVisible.assert_called_with(True)
+            node.controls["/tooltip_layer"].GetSize.return_value = (320, 180)
+            view.update()
+            get("/close_tab").SetVisible.assert_called_with(False)
+            node.controls["/compact_close_area"].SetVisible.assert_called_with(True)
 
     def test_rebinding_preserves_spawner_components_and_outputs_a_separate_empty_vial(self):
         from test_slicing import Items

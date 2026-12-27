@@ -1,0 +1,16 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:flowing_fluid_vapor_of_levity_still",
+      "base_block": "flowing_liquid",
+      "category": "none"
+    },
+    "components": {
+      "netease:liquid": {
+        "liquid_color": [69, 125, 112, 226],
+        "bucket_name": "enderio:vapor_of_levity_bucket"
+      }
+    }
+  }
+}

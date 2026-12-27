@@ -119,3 +119,43 @@ class FireCraftingTests(unittest.TestCase):
         with patch.object(fire.random, "random", return_value=0):
             self.tracker.update()
         self.server.CreateEngineItemEntity.assert_called_once()
+
+    def water_tick(self, name, dim=0):
+        self.tracker.on_fire_water(dict(fullName=name, posX=0, posY=-59, posZ=0, dimensionId=dim))
+
+    def test_fire_water_crafts_with_fire_spread_off_and_keeps_source_or_flow(self):
+        self.server.game.GetGameRulesInfoServer.return_value = {"option_info": {"fire_spreads": False}}
+        with patch.object(fire.random, "random", return_value=0.1), patch.object(fire.random, "randrange") as step:
+            for name in fire.FIRE_WATER:
+                self.world[self.pos] = name
+                self.world[self.base] = "minecraft:deepslate"
+                self.water_tick(name)
+                self.water_tick(name)
+                self.assertEqual(self.world, {self.pos: name, self.base: "minecraft:cobblestone"})
+                self.world[self.base] = "minecraft:bedrock"
+                self.water_tick(name)
+                self.assertEqual(self.world[self.base], "minecraft:bedrock")
+                self.assertFalse(self.tracker.fires)
+            step.assert_not_called()
+        drops = [call.args[0]["newItemName"] for call in self.server.CreateEngineItemEntity.call_args_list]
+        self.assertEqual(drops, ["enderio:grains_of_infinity"] * 2 + ["enderio:suspicious_seed"]
+                         + ["enderio:grains_of_infinity"] * 2 + ["enderio:suspicious_seed"])
+
+    def test_other_fluid_stale_and_unloaded_ticks_are_ignored(self):
+        self.world[self.pos] = "minecraft:water"
+        self.water_tick("minecraft:water")
+        self.water_tick(fire.SOURCE)
+        del self.world[self.pos]
+        self.water_tick(fire.SOURCE)
+        self.server.game.GetGameRulesInfoServer.assert_not_called()
+        self.server.CreateEngineItemEntity.assert_not_called()
+        self.server.blocks.SetBlockNew.assert_not_called()
+
+    def test_fire_water_leaves_ignition_to_native_liquid_even_when_fire_is_enabled(self):
+        self.server.game.GetGameRulesInfoServer.return_value = {"option_info": {"fire_spreads": True}}
+        for name in fire.FIRE_WATER:
+            self.world[self.pos] = name
+            self.world[self.base] = "minecraft:oak_planks"
+            self.water_tick(name)
+        self.server.game.GetGameRulesInfoServer.assert_not_called()
+        self.server.blocks.SetBlockNew.assert_not_called()

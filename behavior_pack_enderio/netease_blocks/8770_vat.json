@@ -1,0 +1,133 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:vat",
+      "base_block": "netease_container",
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ]
+        }
+      },
+      "category": "enderio"
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.enderio.machine_cube"
+      },
+      "minecraft:material_instances": {
+        "top": {
+          "texture": "enderio:vat_top",
+          "render_method": "opaque"
+        },
+        "back": {
+          "texture": "enderio:vat_back",
+          "render_method": "opaque"
+        },
+        "front": {
+          "texture": "enderio:vat_front",
+          "render_method": "opaque"
+        },
+        "bottom": {
+          "texture": "enderio:machine_bottom",
+          "render_method": "opaque"
+        },
+        "*": {
+          "texture": "enderio:machine_side",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 8
+      },
+      "minecraft:loot": "loot_tables/blocks/vat.json",
+      "minecraft:item_visual": {
+        "geometry": "geometry.enderio.machine_cube",
+        "material_instances": {
+          "top": {
+            "texture": "enderio:vat_top",
+            "render_method": "opaque"
+          },
+          "back": {
+            "texture": "enderio:vat_back",
+            "render_method": "opaque"
+          },
+          "front": {
+            "texture": "enderio:vat_front",
+            "render_method": "opaque"
+          },
+          "bottom": {
+            "texture": "enderio:machine_bottom",
+            "render_method": "opaque"
+          },
+          "*": {
+            "texture": "enderio:machine_side",
+            "render_method": "opaque"
+          }
+        }
+      },
+      "netease:block_entity": {
+        "tick": true,
+        "movable": false
+      },
+      "netease:listen_block_remove": {
+        "value": true
+      },
+      "netease:redstone": {
+        "type": "consumer"
+      },
+      "netease:block_container": {
+        "screen_name": "enderio_vat.vat_screen",
+        "custom_description": "EnderIO Vat",
+        "container_size": 2,
+        "hopper": {
+          "input": false,
+          "output": false
+        }
+      }
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

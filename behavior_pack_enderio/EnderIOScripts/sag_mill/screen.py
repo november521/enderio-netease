@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
 from EnderIOScripts.machines.client.progress import AnimatedProgressPanel
-from EnderIOScripts.sag_mill import MENU_SYNC_TICKS
 
 
 BALL_HEIGHT = 16
 
 
 class SagMillPanel(AnimatedProgressPanel):
-    sync_ticks = MENU_SYNC_TICKS
+    # Below this height the button would cross the ball and its durability bar.
+    close_switch_height = 178
+    cropped_close_x = -56
+    compact_close_x = -8
     preview_entity = "enderio:sag_mill_io_preview"
     model_name = "enderio_sag_mill_io_preview"
 

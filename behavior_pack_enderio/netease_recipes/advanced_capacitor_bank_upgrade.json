@@ -1,0 +1,17 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {"identifier": "enderio:craft_advanced_capacitor_bank_upgrade"},
+    "tags": ["crafting_table"],
+    "pattern": ["EEE", "BCB", "EEE"],
+    "key": {
+      "B": {"item": "enderio:basic_capacitor_bank"},
+      "C": {"item": "enderio:double_layer_capacitor"},
+      "E": {"tag": "c:ingots/energetic_alloy"}
+    },
+    "result": {
+      "item": "enderio:advanced_capacitor_bank",
+      "count": 1
+    }
+  }
+}

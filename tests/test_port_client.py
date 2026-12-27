@@ -696,6 +696,10 @@ class PortClientTest(unittest.TestCase):
             (client.sag_mill.screen, client_module.MACHINE_PROXY),
             (client.slicer.screen, client_module.MACHINE_PROXY),
             (client.soul_binder.screen, client_module.MACHINE_PROXY),
+            (client.engine.screen, client_module.MACHINE_PROXY),
+            (client.bank.screen, client_module.MACHINE_PROXY),
+            (client.vat.screen, client_module.MACHINE_PROXY),
+            (client.tank.screen, client_module.MACHINE_PROXY),
         ])
         self.assertNotIn("OnKeyPressInGame", client.events)
         with patch.object(client.stirling, "panel", Mock()) as panel:
@@ -709,6 +713,8 @@ class PortClientTest(unittest.TestCase):
             client.events["PushScreenEvent"]({"screenName": "chat_screen"})
             panel.io.preview.drag.leave.assert_called_once_with()
 
+        self.assertCountEqual(client.processing_views, (client.alloy, client.sag_mill, client.slicer,
+                                                        client.soul_binder, client.vat))
         mill = client.sag_mill
         client.events["MachineMenuState"]({"screen": mill.screen, "session": 3, "open": True})
         client.events["PushScreenEvent"]({"screenDef": mill.screen})
@@ -736,6 +742,11 @@ class PortClientTest(unittest.TestCase):
         payload = {"cancel": False}
         client.events["RightClickBeforeClientEvent"](payload)
         self.assertFalse(payload["cancel"])
+
+        client.UnListenForEvent = Mock()
+        client.Destroy()
+        removed = api.GetNativeScreenManagerCls().instance().UnRegisterScreenProxy.call_args_list
+        self.assertCountEqual([call.args for call in removed], [call.args for call in registered])
 
     def test_world_tap_picks_plate_at_touch_point_before_the_machine(self):
         origin = (8.5, 64.75, 6.5)

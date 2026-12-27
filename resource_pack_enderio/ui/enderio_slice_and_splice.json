@@ -56,10 +56,10 @@
           }},
           {"energy_hit@enderio_common.picker_input": {"offset": [7, 27], "size": [18, 52], "layer": 6}},
           {"progress@enderio_common.icon": {
-            "texture": "textures/ui/enderio/slice_and_splice/progress", "offset": [98, 61], "size": [24, 16],
+            "texture": "textures/ui/enderio/slice_and_splice/progress", "offset": [97, 61], "size": [24, 16],
             "clip_direction": "left", "clip_pixelperfect": false, "clip_ratio": 1, "layer": 2
           }},
-          {"progress_hit@enderio_common.picker_input": {"offset": [98, 61], "size": [24, 16], "layer": 6}},
+          {"progress_hit@enderio_common.picker_input": {"offset": [97, 61], "size": [24, 16], "layer": 6}},
           {"material_1@enderio_machine.slot": {"$slot": 0, "offset": [37, 51], "$slot_button": "enderio_machine.capacitor_slot_button"}},
           {"material_2@enderio_machine.slot": {"$slot": 1, "offset": [55, 51], "$slot_button": "enderio_machine.capacitor_slot_button"}},
           {"material_3@enderio_machine.slot": {"$slot": 2, "offset": [73, 51], "$slot_button": "enderio_machine.capacitor_slot_button"}},

@@ -114,7 +114,7 @@ class SlicerClientTests(unittest.TestCase):
         self.assertEqual({i for i, v in slots.items() if "$slot_button" in v}, set(range(10)) - {8})
         progress = entries["progress@enderio_common.icon"]
         self.assertEqual((progress["offset"], progress["size"], progress["clip_direction"]),
-                         ([98, 61], [24, 16], "left"))
+                         ([97, 61], [24, 16], "left"))
         self.assertFalse(progress["clip_pixelperfect"])
 
     def test_whole_cursor_stack_uses_native_place_one_action_on_material_slots(self):

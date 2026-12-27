@@ -8,6 +8,10 @@
     "ui/enderio_alloy.json",
     "ui/enderio_sag_mill.json",
     "ui/enderio_slice_and_splice.json",
-    "ui/enderio_soul_binder.json"
+    "ui/enderio_soul_binder.json",
+    "ui/enderio_soul_engine.json",
+    "ui/enderio_vat.json",
+    "ui/enderio_tank.json",
+    "ui/enderio_capacitor_bank.json"
   ]
 }

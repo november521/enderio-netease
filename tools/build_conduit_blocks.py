@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 
-from model_json import write
+from model_json import block_file, write
 
 
 BEHAVIOR = Path(__file__).resolve().parents[1] / "behavior_pack_enderio"
@@ -132,7 +132,7 @@ def loot_name(names):
 
 if __name__ == "__main__":
     for host in HOSTS:
-        write(BEHAVIOR / "netease_blocks" / (host + ".json"), native_host(host))
+        write(block_file(BEHAVIOR, host), native_host(host))
     for parts in COMPOSITIONS[1:]:
         names = [PART_ITEMS[p].split(":")[1] for p in parts]
         write_loot(loot_name(names), names)

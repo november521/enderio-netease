@@ -45,7 +45,7 @@ class MachineIOOverlay(object):
             self.cycle_face(self.position, face)
 
     def update(self, state):
-        position = tuple(state["position"])
+        position = tuple(state.get("selected", state["position"]))
         moved = self.position != position
         if moved:
             self.selected_face = None

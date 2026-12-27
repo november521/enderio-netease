@@ -1,0 +1,16 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:flowing_fluid_rocket_fuel_still",
+      "base_block": "flowing_liquid",
+      "category": "none"
+    },
+    "components": {
+      "netease:liquid": {
+        "liquid_color": [112, 112, 68, 177],
+        "bucket_name": "enderio:rocket_fuel_bucket"
+      }
+    }
+  }
+}

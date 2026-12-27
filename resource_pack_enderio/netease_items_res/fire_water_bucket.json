@@ -1,0 +1,12 @@
+{
+  "format_version": "1.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "enderio:fire_water_bucket",
+      "category": "enderio"
+    },
+    "components": {
+      "minecraft:icon": "enderio_fire_water_bucket"
+    }
+  }
+}

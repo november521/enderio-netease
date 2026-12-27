@@ -15,6 +15,7 @@ from EnderIOScripts.alloy.recipe_data import ALLOYS
 from EnderIOScripts.api.soul import SoulBindings
 from EnderIOScripts.conduits import bundle, energy, fluid, item_transfer
 from EnderIOScripts.fire_crafting.recipe import RECIPES as FIRE
+from EnderIOScripts.fluids import BUCKETS, CAPACITIES, RECIPES as TANK_RECIPES
 from EnderIOScripts.foundation.entity_capture_utils import can_capture
 
 
@@ -83,7 +84,7 @@ def pattern(row):
     return inputs, ingredient(output), output.get("count", 1)
 
 
-def check_native(recipes, ids, iml):
+def check_native(recipes, ids, iml, jar):
     tags = defaultdict(set)
     with ZipFile(iml) as z:
         values = [json.loads(z.read(n)) for n in z.namelist() if "/netease_tags/" in n and n.endswith(".json")]
@@ -99,6 +100,15 @@ def check_native(recipes, ids, iml):
                 yield from members(it[1:], seen + (name,))
             else:
                 yield it
+
+    # A nonempty glass tag can still be missing a supported tank ingredient.
+    for path in jar.namelist():
+        if path.startswith("data/c/tags/item/glass_blocks/") and path.endswith(".json"):
+            name = "c:glass_blocks/" + Path(path).stem
+            expected = set(json.loads(jar.read(path))["values"]) & ids
+            check(name, set(members(name)) & ids, expected)
+    if "minecraft:glass" not in members("c:glass_blocks"):
+        raise ValueError("Missing plain glass for the standard tank")
 
     checked = set()
     files = sorted((PACK / "netease_recipes").glob("*.json"))
@@ -122,7 +132,7 @@ def check_native(recipes, ids, iml):
     pending = sorted(k for k, row in recipes.items() if "/" not in k and k not in checked
                      and isinstance(row.get("result"), dict) and row["result"]["id"] in ids
                      and row["type"] != "enderio:alloy_smelting")
-    check("Known unported dependencies", pending, ["powered_spawner", "reinforced_obsidian_block"])
+    check("Known unported dependencies", pending, ["powered_spawner"])
     print("Crafting and furnace: {} native files, {} Java recipes, {} pending".format(
         len(files), len(checked), ", ".join(pending)))
 
@@ -150,6 +160,53 @@ def check_machines(recipes, data):
                row.get("block_after_burning"), [(ingredient(r["result"]), r["min_count"], r["max_count"],
                                                   r["chance"]) for r in row["results"]]))
     print("Alloys", len(alloy), "fire", len(FIRE), "balls", len(config("grinding_ball")["values"]))
+
+
+def check_power(recipes, data):
+    power = config("power")
+    fuels = {v["entity"]: v for k, v in data.items() if k.startswith("eio_soul/engine/")}
+    check("Engine souls and fuel data", power["fuels"], fuels)
+    check("Engine binding", set(fuels), set(config("soul_binding")["soul_data"]["engine"]))
+    # NetEase calls a snow block 'snow'. Snow layers get Java's reduced multiplier.
+    names = {"minecraft:snow": "minecraft:snow_layer", "minecraft:snow_block": "minecraft:snow"}
+    factors = {names.get(k, k): v for k, v in data["data_maps/item/vat_reagent"]["values"].items()}
+    factors["minecraft:reeds"] = factors["minecraft:sugar_cane"]
+    check("Vat reagent factors", power["reagents"], factors)
+    actual = {row["output"]["id"]: row for row in power["fermenting"]}
+    vats = {v["output"]["id"]: v for k, v in recipes.items() if k.startswith("fermenting/")}
+    check("Fermenting", actual, vats)
+    check("Unique vat recipes", len(power["fermenting"]), len(vats))
+    tags = {row[key] for row in vats.values() for key in ("left_reagent", "right_reagent")}
+    check("Vat reagent tags", set(power["members"]), tags)
+    for tag in tags:
+        members = data.get("tags/item/" + tag.split(":")[1], {}).get("values")
+        if members and tag.startswith("enderio:") and not any(x.startswith("#") for x in members):
+            check(tag, set(power["members"][tag]), {names.get(k, k) for k in members})
+    print("Engine fuels", len(fuels), "vat recipes", len(actual))
+
+
+def check_fluids(jar, recipes):
+    xp, = json.loads(jar.read("data/c/tags/fluid/experience.json"))["values"]
+    tank = {}
+    for path, row in recipes.items():
+        if not path.startswith(("tank_empty/", "tank_fill/")):
+            continue
+        liquid = row["fluid"]
+        kind = {"c:experience": xp}[liquid["tag"]] if "tag" in liquid else liquid["fluid"]
+        check(path, row["output"]["count"], 1)
+        delta = liquid["amount"] * {"empty": 1, "fill": -1}[row["mode"]]
+        item = row["input"]["item"]
+        if item in tank:
+            raise ValueError("Multiple tank recipes for " + item)
+        tank[item] = (kind, delta, row["output"]["id"])
+    check("Tank recipes", TANK_RECIPES, tank)
+    buckets = {"enderio:" + Path(path).stem for path in jar.namelist()
+               if path.startswith("assets/enderio/models/item/") and path.endswith("_bucket.json")}
+    check("Fluid buckets", set(BUCKETS.values()), buckets | {"minecraft:water_bucket", "minecraft:lava_bucket"})
+    tanks = {"enderio:" + Path(path).stem for path in jar.namelist()
+             if path.startswith("assets/enderio/blockstates/") and path.endswith("fluid_tank.json")}
+    check("Fluid tank blocks", set(CAPACITIES), tanks)
+    print("Tank tiers", len(tanks), "tank recipes", len(tank), "EIO buckets", len(buckets), "stored fluids", len(BUCKETS))
 
 
 def check_conduits(data):
@@ -194,16 +251,24 @@ def main():
     parser.add_argument("--vanilla", type=Path, help="NetEase behavior_packs/vanilla directory")
     parser.add_argument("--source-recipes", type=Path, help="EIO generated resources/data/enderio/recipe directory")
     args = parser.parse_args()
+    # The creative tab includes ungrouped registrations as well as folded variants.
+    ids = set()
+    for folder, kind in (("netease_items_beh", "item"), ("netease_blocks", "block")):
+        for path in (PACK / folder).rglob("*.json"):
+            desc = read(path)["minecraft:" + kind]["description"]
+            if desc.get("category") == "enderio":
+                ids.add(desc["identifier"])
     with ZipFile(args.jar) as z:
         data = {n[len("data/enderio/"):-5]: json.loads(z.read(n)) for n in z.namelist()
                 if n.startswith("data/enderio/") and n.endswith(".json")}
-    recipes = {k[len("recipe/"):]: row for k, row in data.items() if k.startswith("recipe/")}
+        recipes = {k[len("recipe/"):]: row for k, row in data.items() if k.startswith("recipe/")}
+        check_fluids(z, recipes)
+        check_native(recipes, ids, args.iml_zip, z)
     if args.source_recipes:
         check_source(recipes, args.source_recipes)
-    ids = set(read(ROOT / "docs/java-creative-order.json"))
-    check_native(recipes, ids, args.iml_zip)
     check_machines(recipes, data)
     check_conduits(data)
+    check_power(recipes, data)
     check_souls(data, args.vanilla)
 
 

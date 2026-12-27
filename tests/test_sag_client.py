@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 from PIL import Image
 
 from client_fixture import client_modules, make_client_screen
-from pack_paths import BEHAVIOR, RESOURCES
+from pack_paths import BLOCK_FILES, RESOURCES
 
 
 def machine_state(progress, **changes):
@@ -38,6 +38,18 @@ class SagMillClientTests(unittest.TestCase):
                            ball_items=["minecraft:flint", "enderio:dark_steel_grinding_ball"]))
         view.on_push({"screenDef": view.screen})
         view.update()
+
+    def test_close_clears_ball_and_durability_bar_on_short_screens(self):
+        view, node, _ = self.make_view(1)
+        self.open_view(view)
+        move = node.controls["/compact_close_area/close"].SetFullPosition
+        for height, offset in ((166, -56), (180, -8), (160, -56), (178, -8)):
+            node.controls["/tooltip_layer"].GetSize.return_value = (320, height)
+            view.update()
+            move.assert_called_with("x", {"absoluteValue": offset})
+            left = 176 + offset - 18
+            bottom = (208 - height) / 2 + 4 + 18
+            self.assertTrue(bottom <= 37 or (97 <= left and left + 18 <= 121))
 
     def test_slot_rules_use_current_session_and_retain_native_removal(self):
         for platform in (0, 1):
@@ -167,7 +179,7 @@ class SagMillClientTests(unittest.TestCase):
         name = "ui/enderio_sag_mill.json"
         self.assertIn(name, json.loads((RESOURCES / "ui/_ui_defs.json").read_bytes())["ui_defs"])
         ui = json.loads((RESOURCES / name).read_bytes())
-        block = json.loads((BEHAVIOR / "netease_blocks/sag_mill.json").read_bytes())["minecraft:block"]
+        block = json.loads(BLOCK_FILES["sag_mill"].read_bytes())["minecraft:block"]
         container = block["components"]["netease:block_container"]
         self.assertEqual(container["screen_name"], ui["namespace"] + ".sag_mill_screen")
         self.assertEqual(container["container_size"], 7)

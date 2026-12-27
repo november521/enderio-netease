@@ -9,7 +9,8 @@ class StirlingPanel(CapacitorEnergyWidget, PoweredMachinePanel):
 
     def draw_machine(self, state, previous):
         super(StirlingPanel, self).draw_machine(state, previous)
-        set_label_text(self.get("/generation").asLabel(), u"正在发电%.2f\u00b5I/t" % state["generation"])
+        rate = state["generation"] if state["installed"] and state["status"] == "active" else 0
+        set_label_text(self.get("/generation").asLabel(), u"发电功率 %d \u00b5I/t" % rate)
         efficiency = self.get("/efficiency")
         efficiency.SetVisible(state["installed"])
         set_label_text(efficiency.asLabel(), u"效率%d\uff05" % state["efficiency"])

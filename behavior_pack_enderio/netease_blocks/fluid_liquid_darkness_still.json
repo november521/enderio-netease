@@ -1,0 +1,16 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:fluid_liquid_darkness_still",
+      "base_block": "liquid",
+      "category": "none"
+    },
+    "components": {
+      "netease:liquid": {
+        "liquid_color": [24, 25, 25, 226],
+        "bucket_name": "enderio:liquid_darkness_bucket"
+      }
+    }
+  }
+}

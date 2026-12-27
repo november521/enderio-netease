@@ -1,5 +1,6 @@
 from EnderIOScripts import redstone_control
 from EnderIOScripts.item_stack import item_name, stack_count
+from EnderIOScripts.machines.process_state import crafting_progress
 
 
 DATA_KEY = "enderio:alloy_smelter"
@@ -69,11 +70,12 @@ def advance(state, energy, level, enabled, inputs, find):
     return energy - used, "active"
 
 
-def snapshot(state, energy, level, reason, facing):
+def snapshot(state, energy, level, reason, facing, completed=False):
     task = state.get("task")
-    progress = float(task["spent"]) / task["energy"] if task and task["energy"] else 0.0
     status = {"active": "active", "redstone": "disabled", "empty": "idle"}.get(reason, "error")
     capacity = CAPACITY * level * level
     return dict(mode=state["mode"], redstone=state["redstone"], faces=state["faces"], energy=min(energy, capacity),
-                installed=bool(level), capacity=capacity, usage=USAGE * level * level, progress=progress,
+                installed=bool(level), capacity=capacity, usage=USAGE * level * level,
+                progress=crafting_progress(state, completed),
+                progress_input=item_name(task["output"]) if task else "", completed=completed,
                 status=status, reasons=[reason], active=reason == "active", facing=facing)

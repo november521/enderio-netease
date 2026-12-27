@@ -3,6 +3,12 @@ import json
 import re
 
 
+def block_file(pack, name):
+    """Find one visible block by its stable name, independent of its registration number."""
+    path, = (pack / "netease_blocks").glob("[0-9][0-9][0-9][0-9]_" + name + ".json")
+    return path
+
+
 def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 

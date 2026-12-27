@@ -1,0 +1,17 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.enderio.tank_fill": {
+      "loop": true,
+      "bones": {
+        "liquid": {
+          "scale": [
+            1,
+            "math.clamp(variable.eio_fill, 0.0, 1.0)",
+            1
+          ]
+        }
+      }
+    }
+  }
+}

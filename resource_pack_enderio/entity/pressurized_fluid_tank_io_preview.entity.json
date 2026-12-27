@@ -1,0 +1,66 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "enderio:pressurized_fluid_tank_io_preview",
+      "materials": {
+        "default": "enderio_io_preview_solid",
+        "liquid": "enderio_io_preview_liquid"
+      },
+      "textures": {
+        "push": "textures/ui/enderio/machine_io/face_mode_push",
+        "pull": "textures/ui/enderio/machine_io/face_mode_pull",
+        "both": "textures/ui/enderio/machine_io/face_mode_both",
+        "disable": "textures/ui/enderio/machine_io/face_mode_disable",
+        "default": "textures/blocks/pressurized_fluid_tank",
+        "water": "textures/blocks/water_placeholder",
+        "lava": "textures/blocks/lava_placeholder",
+        "nutrient_distillation": "textures/blocks/nutrient_distillation_still",
+        "dew_of_the_void": "textures/blocks/dew_of_the_void_still",
+        "vapor_of_levity": "textures/blocks/vapor_of_levity_still",
+        "hootch": "textures/blocks/hootch_still",
+        "rocket_fuel": "textures/blocks/rocket_fuel_still",
+        "fire_water": "textures/blocks/fire_water_still",
+        "xp_juice": "textures/blocks/xp_juice_still",
+        "liquid_sunshine": "textures/blocks/liquid_sunshine_still",
+        "liquid_darkness": "textures/blocks/liquid_darkness_still",
+        "cloud_seed": "textures/blocks/cloud_seed_still",
+        "cloud_seed_concentrated": "textures/blocks/cloud_seed_concentrated_still",
+        "tank_unknown": "textures/blocks/tank_unknown"
+      },
+      "geometry": {
+        "default": "geometry.enderio.tank_io_body",
+        "decal": "geometry.enderio.io_decals",
+        "liquid": "geometry.enderio.tank_liquid"
+      },
+      "animations": {
+        "level": "animation.enderio.tank_fill",
+        "view": "animation.enderio.io_view"
+      },
+      "scripts": {
+        "animate": [
+          "view",
+          "level"
+        ]
+      },
+      "render_controllers": [
+        {
+          "controller.render.enderio.tank_liquid": "variable.eio_fill > 0.0"
+        },
+        "controller.render.enderio.io_body",
+        {
+          "controller.render.enderio.io_push": "variable.eio_down == 1 || variable.eio_up == 1 || variable.eio_north == 1 || variable.eio_south == 1 || variable.eio_west == 1 || variable.eio_east == 1"
+        },
+        {
+          "controller.render.enderio.io_pull": "variable.eio_down == 2 || variable.eio_up == 2 || variable.eio_north == 2 || variable.eio_south == 2 || variable.eio_west == 2 || variable.eio_east == 2"
+        },
+        {
+          "controller.render.enderio.io_both": "variable.eio_down == 3 || variable.eio_up == 3 || variable.eio_north == 3 || variable.eio_south == 3 || variable.eio_west == 3 || variable.eio_east == 3"
+        },
+        {
+          "controller.render.enderio.io_disable": "variable.eio_down == 4 || variable.eio_up == 4 || variable.eio_north == 4 || variable.eio_south == 4 || variable.eio_west == 4 || variable.eio_east == 4"
+        }
+      ]
+    }
+  }
+}

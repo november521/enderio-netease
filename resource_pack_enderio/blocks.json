@@ -1,9 +1,5 @@
 {
-  "format_version": [
-    1,
-    1,
-    0
-  ],
+  "format_version": [1, 1, 0],
   "enderio:conduit_bundle": {
     "textures": "enderio:conduit_bundle",
     "sound": "metal",
@@ -184,5 +180,260 @@
       "identifier": "enderio:stirling_io_model",
       "hand_model_use_client_entity": false
     }
+  },
+  "enderio:vat": {
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:stirling_io_model",
+      "hand_model_use_client_entity": false
+    }
+  },
+  "enderio:soul_engine": {
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:stirling_io_model",
+      "hand_model_use_client_entity": false
+    }
+  },
+  "enderio:energetic_photovoltaic_module": {
+    "sound": "metal"
+  },
+  "enderio:pulsating_photovoltaic_module": {
+    "sound": "metal"
+  },
+  "enderio:vibrant_photovoltaic_module": {
+    "sound": "metal"
+  },
+  "enderio:basic_capacitor_bank": {
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:capacitor_bank_model",
+      "hand_model_use_client_entity": false
+    }
+  },
+  "enderio:advanced_capacitor_bank": {
+    "sound": "metal",
+    "client_entity": {"identifier": "enderio:capacitor_bank_model", "hand_model_use_client_entity": false}
+  },
+  "enderio:vibrant_capacitor_bank": {
+    "sound": "metal",
+    "client_entity": {"identifier": "enderio:capacitor_bank_model", "hand_model_use_client_entity": false}
+  },
+  "enderio:fluid_hootch_still": {
+    "textures": {
+      "up": "enderio:fluid_hootch_still",
+      "down": "enderio:fluid_hootch_still",
+      "side": "enderio:flowing_fluid_hootch_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:flowing_fluid_hootch_still": {
+    "textures": {
+      "up": "enderio:fluid_hootch_still",
+      "down": "enderio:fluid_hootch_still",
+      "side": "enderio:flowing_fluid_hootch_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:fluid_rocket_fuel_still": {
+    "textures": {
+      "up": "enderio:fluid_rocket_fuel_still",
+      "down": "enderio:fluid_rocket_fuel_still",
+      "side": "enderio:flowing_fluid_rocket_fuel_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:flowing_fluid_rocket_fuel_still": {
+    "textures": {
+      "up": "enderio:fluid_rocket_fuel_still",
+      "down": "enderio:fluid_rocket_fuel_still",
+      "side": "enderio:flowing_fluid_rocket_fuel_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:fluid_dew_of_the_void_still": {
+    "textures": {
+      "up": "enderio:fluid_dew_of_the_void_still",
+      "down": "enderio:fluid_dew_of_the_void_still",
+      "side": "enderio:flowing_fluid_dew_of_the_void_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:flowing_fluid_dew_of_the_void_still": {
+    "textures": {
+      "up": "enderio:fluid_dew_of_the_void_still",
+      "down": "enderio:fluid_dew_of_the_void_still",
+      "side": "enderio:flowing_fluid_dew_of_the_void_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:fluid_nutrient_distillation_still": {
+    "textures": {
+      "up": "enderio:fluid_nutrient_distillation_still",
+      "down": "enderio:fluid_nutrient_distillation_still",
+      "side": "enderio:flowing_fluid_nutrient_distillation_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:flowing_fluid_nutrient_distillation_still": {
+    "textures": {
+      "up": "enderio:fluid_nutrient_distillation_still",
+      "down": "enderio:fluid_nutrient_distillation_still",
+      "side": "enderio:flowing_fluid_nutrient_distillation_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:fluid_liquid_sunshine_still": {
+    "textures": {
+      "up": "enderio:fluid_liquid_sunshine_still",
+      "down": "enderio:fluid_liquid_sunshine_still",
+      "side": "enderio:flowing_fluid_liquid_sunshine_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:flowing_fluid_liquid_sunshine_still": {
+    "textures": {
+      "up": "enderio:fluid_liquid_sunshine_still",
+      "down": "enderio:fluid_liquid_sunshine_still",
+      "side": "enderio:flowing_fluid_liquid_sunshine_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:fluid_liquid_darkness_still": {
+    "textures": {
+      "up": "enderio:fluid_liquid_darkness_still",
+      "down": "enderio:fluid_liquid_darkness_still",
+      "side": "enderio:flowing_fluid_liquid_darkness_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:flowing_fluid_liquid_darkness_still": {
+    "textures": {
+      "up": "enderio:fluid_liquid_darkness_still",
+      "down": "enderio:fluid_liquid_darkness_still",
+      "side": "enderio:flowing_fluid_liquid_darkness_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:fluid_vapor_of_levity_still": {
+    "textures": {
+      "up": "enderio:fluid_vapor_of_levity_still",
+      "down": "enderio:fluid_vapor_of_levity_still",
+      "side": "enderio:flowing_fluid_vapor_of_levity_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:flowing_fluid_vapor_of_levity_still": {
+    "textures": {
+      "up": "enderio:fluid_vapor_of_levity_still",
+      "down": "enderio:fluid_vapor_of_levity_still",
+      "side": "enderio:flowing_fluid_vapor_of_levity_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:fluid_fire_water_still": {
+    "textures": {
+      "up": "enderio:fluid_fire_water_still",
+      "down": "enderio:fluid_fire_water_still",
+      "side": "enderio:flowing_fluid_fire_water_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:flowing_fluid_fire_water_still": {
+    "textures": {
+      "up": "enderio:fluid_fire_water_still",
+      "down": "enderio:fluid_fire_water_still",
+      "side": "enderio:flowing_fluid_fire_water_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:fluid_xp_juice_still": {
+    "textures": {
+      "up": "enderio:fluid_xp_juice_still",
+      "down": "enderio:fluid_xp_juice_still",
+      "side": "enderio:flowing_fluid_xp_juice_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:flowing_fluid_xp_juice_still": {
+    "textures": {
+      "up": "enderio:fluid_xp_juice_still",
+      "down": "enderio:fluid_xp_juice_still",
+      "side": "enderio:flowing_fluid_xp_juice_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:fluid_cloud_seed_still": {
+    "textures": {
+      "up": "enderio:fluid_cloud_seed_still",
+      "down": "enderio:fluid_cloud_seed_still",
+      "side": "enderio:flowing_fluid_cloud_seed_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:flowing_fluid_cloud_seed_still": {
+    "textures": {
+      "up": "enderio:fluid_cloud_seed_still",
+      "down": "enderio:fluid_cloud_seed_still",
+      "side": "enderio:flowing_fluid_cloud_seed_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:fluid_cloud_seed_concentrated_still": {
+    "textures": {
+      "up": "enderio:fluid_cloud_seed_concentrated_still",
+      "down": "enderio:fluid_cloud_seed_concentrated_still",
+      "side": "enderio:flowing_fluid_cloud_seed_concentrated_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:flowing_fluid_cloud_seed_concentrated_still": {
+    "textures": {
+      "up": "enderio:fluid_cloud_seed_concentrated_still",
+      "down": "enderio:fluid_cloud_seed_concentrated_still",
+      "side": "enderio:flowing_fluid_cloud_seed_concentrated_still"
+    },
+    "blockshape": "water",
+    "sound": "water"
+  },
+  "enderio:fluid_tank": {
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:fluid_tank_model",
+      "hand_model_use_client_entity": false
+    }
+  },
+  "enderio:pressurized_fluid_tank": {
+    "sound": "metal",
+    "client_entity": {
+      "identifier": "enderio:fluid_tank_model",
+      "hand_model_use_client_entity": false
+    }
+  },
+  "enderio:dark_steel_bars": {
+    "textures": "enderio:dark_steel_bars",
+    "netease_model": "enderio:dark_steel_bars",
+    "sound": "metal"
   }
 }

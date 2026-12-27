@@ -1,0 +1,17 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "enderio:fluid_dew_of_the_void_still",
+      "base_block": "liquid",
+      "category": "none"
+    },
+    "components": {
+      "netease:liquid": {
+        "liquid_color": [21, 166, 62, 226],
+        "bucket_name": "enderio:dew_of_the_void_bucket"
+      },
+      "minecraft:block_light_emission": 0.2
+    }
+  }
+}

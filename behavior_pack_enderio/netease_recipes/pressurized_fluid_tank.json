@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "key": {
+      "B": {
+        "item": "enderio:dark_steel_bars"
+      },
+      "G": {
+        "tag": "c:glass_blocks/fused_quartz"
+      },
+      "I": {
+        "tag": "c:ingots/dark_steel"
+      }
+    },
+    "pattern": [
+      "IBI",
+      "BGB",
+      "IBI"
+    ],
+    "result": {
+      "item": "enderio:pressurized_fluid_tank",
+      "count": 1
+    },
+    "description": {
+      "identifier": "enderio:craft_pressurized_fluid_tank"
+    },
+    "tags": [
+      "crafting_table"
+    ]
+  }
+}

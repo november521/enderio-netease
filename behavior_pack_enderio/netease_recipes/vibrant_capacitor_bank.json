@@ -1,0 +1,18 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {"identifier": "enderio:craft_vibrant_capacitor_bank"},
+    "tags": ["crafting_table"],
+    "pattern": ["VOV", "BCB", "VOV"],
+    "key": {
+      "B": {"item": "enderio:advanced_capacitor_bank"},
+      "C": {"tag": "c:gems/vibrant_crystal"},
+      "O": {"item": "enderio:octadic_capacitor"},
+      "V": {"tag": "c:ingots/vibrant_alloy"}
+    },
+    "result": {
+      "item": "enderio:vibrant_capacitor_bank",
+      "count": 1
+    }
+  }
+}

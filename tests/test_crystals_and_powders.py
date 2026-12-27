@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from pack_paths import BEHAVIOR
+from pack_paths import BEHAVIOR, ITEM_FILES
 
 
 def read(folder, name):
@@ -59,5 +59,5 @@ class CrystalAndPowderTests(unittest.TestCase):
         for ids, label in ((powders, "半自磨机"), (bound, "灵魂绑定器"), ({"enderio:confusing_powder"}, "无制作配方")):
             for identifier in ids:
                 with self.subTest(identifier=identifier):
-                    item = read("netease_items_beh", identifier.split(":")[1])["minecraft:item"]
+                    item = json.loads(ITEM_FILES[identifier.split(":")[1]].read_bytes())["minecraft:item"]
                     self.assertIn(label, item["components"]["netease:customtips"]["value"])

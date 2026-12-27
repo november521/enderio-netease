@@ -35,7 +35,6 @@ class AlloyView(MachineView):
         panel = super(AlloyView, self).update()
         if panel is None:
             return
-        panel.layout_close_button()
         if self.state.get("installed") is not None:
             self.clock += 1
             if self.clock % 200 == 0:
